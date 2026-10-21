@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – ثالث ابتدائي – ف2 – الدرس الثاني: الضوء</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#DD8E22;--g-dark:#8C5709;--g-light:#FDF2E1}
+.card{border-color:#F3D9AE}
+.cover{background:linear-gradient(140deg,#8C5709 0%,#DD8E22 55%,#F0B65E 100%)}
+.endS{background:linear-gradient(140deg,#8C5709,#DD8E22)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>الضوء</h1><div class="rule"></div>
+<div class="meta">الصف الثالث الابتدائي<br>الوحدة السادسة: الشغل والطاقة<br>الفصل الثاني عشر: أشكال من الطاقة — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أعرِّفُ الضَّوءَ وأذكرُ مصادرَهُ، وأصفُ انتشارَهُ في خطوطٍ مستقيمةٍ.</li><li>أفسِّرُ انعكاسَ الضَّوءِ وانكسارَهُ وتكوُّنَ الظِّلِّ.</li><li>أصنِّفُ الأجسامَ إلى شفَّافةٍ وشبهِ شفَّافةٍ وغيرِ شفَّافةٍ.</li><li>أفسِّرُ ألوانَ الطَّيفِ ورؤيةَ الألوانِ، وكيفَ نرى بالعينِ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ١٥٦</span></div>
+<div class="body"><div class="box ask" style="font-size:40px;">عندما أنظرُ في المرآةِ أرى صورتي. كيفَ يحدثُ هذا؟</div><div class="qa"><p class="q">الإجابة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span><b>إجابة نموذجية مقترحة:</b> يسقطُ الضَّوءُ على جسمي ثمَّ على المرآةِ <b>فينعكسُ</b> عنها ويدخلُ عينيَّ، فأرى صورتي.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ١٥٨</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الضَّوءُ</h3><p>شكلٌ منْ أشكالِ الطَّاقةِ نحسُّ بهِ بالعينِ.</p></div><div class="card"><h3>انعكاسُ الضَّوءِ</h3><p>ارتدادُ الضَّوءِ عنِ الأجسامِ وتغيُّرُ اتِّجاهِهِ.</p></div><div class="card"><h3>جسمٌ غيرُ شفَّافٍ</h3><p>يمنعُ نفاذَ الضَّوءِ.</p></div><div class="card"><h3>الظِّلُّ</h3><p>منطقةٌ معتمةٌ تتشكَّلُ عندَ حجبِ الضَّوءِ.</p></div><div class="card"><h3>أجسامٌ شفَّافةٌ</h3><p>تسمحُ بنفاذِ معظمِ الضَّوءِ.</p></div><div class="card"><h3>أجسامٌ شبهُ شفَّافةٍ</h3><p>تمرِّرُ جزءًا بسيطًا منَ الضَّوءِ.</p></div><div class="card"><h3>انكسارُ الضَّوءِ</h3><p>انحرافُ الضَّوءِ عنْ مسارِهِ.</p></div><div class="card"><h3>المنشورُ الزُّجاجيُّ</h3><p>يحلِّلُ الضَّوءَ إلى ألوانِهِ السَّبعةِ.</p></div><div class="card"><h3>ألوانُ الطَّيفِ</h3><p>ألوانُ الضَّوءِ السَّبعةُ.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>استخلاص النتائج</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>كيفَ ينتشرُ الضَّوءُ؟</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="box idea" style="font-size:26px;"><b>أتوقَّعُ:</b> ماذا يحدثُ للضَّوءِ عندَ سقوطِهِ على المرآةِ؟ <span class="muted">(أحتاجُ إلى: مصباحٍ، مرآةٍ، ورقةٍ)</span></div><ul class="list num"><li>أحملُ مرآةً وأضعُها أمامي، ثمَّ أطلبُ إلى زميلي تسليطَ الضَّوءِ على المرآةِ.</li><li><b>ألاحظُ.</b> ماذا يحدثُ لشعاعِ المصباحِ المضاءِ.</li><li><b>أجرِّبُ.</b> أختارُ موقعًا على الحائطِ. هلْ يُمكنُ أنْ أجعلَ الضَّوءَ يرتدُّ عنْ سطحِ المرآةِ ويسقطُ على الموقعِ المحدَّدِ؟ أوضِّحُ ذلكَ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلصُ النتائج</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – ماذا يحدثُ لشعاعِ الضَّوءِ عندَ سقوطِهِ على المرآةِ؟ ماذا يحدثُ عندما أحرِّكُ المرآةَ؟ ماذا يحدثُ عندما أحرِّكُ المصباحَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>يرتدُّ (ينعكسُ)</b> الشُّعاعُ عنِ المرآةِ. وعندَ تحريكِ المرآةِ أوِ المصباحِ <b>يتغيَّرُ اتِّجاهُ</b> الضَّوءِ المنعكسِ ومكانُ البقعةِ المضيئةِ على الحائطِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلصُ النتائج — تابع</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أتواصلُ: أعملُ رسمًا يوضِّحُ كيفَ يتحرَّكُ الضَّوءُ عندما يسقطُ على المرآةِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> سهمٌ مستقيمٌ منَ المصباحِ إلى المرآةِ، ثمَّ سهمٌ مستقيمٌ آخرُ يرتدُّ منَ المرآةِ إلى الحائطِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلصُ النتائج — تابع</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشفُ أكثرَ — أجرِّبُ: أجلسُ بجانبِ زميلي تاركًا مسافةَ مترٍ بيني وبينَهُ. ثمَّ أمسكُ المرآةَ بطريقةٍ تمكِّنُني منْ رؤيةِ زميلي. هلْ يُمكنُني رؤيةُ نفسي وزميلي في المرآةِ في الوقتِ نفسِهِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> نعم، إذا أملتُ المرآةَ بزاويةٍ مناسبةٍ ينعكسُ الضَّوءُ منْ كلَينا إلى عينيَّ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما الضَّوءُ؟</h2><span class="src">ص ١٥٨</span></div>
+<div class="body"><div class="box idea" style="font-size:27px;"><b>الضَّوءُ</b> شكلٌ منْ أشكالِ الطَّاقةِ، نحسُّ بهِ بالعينِ. ومصادرُ الضَّوءِ عديدةٌ، منها الشَّمسُ والمصابيحُ الكهربائيَّةُ والنَّارُ وغيرُها منَ المصادرِ.</div><p class="t">ينتقلُ الضَّوءُ منْ مصدرِهِ في خطوطٍ مستقيمةٍ. فعندَ إضاءةِ المصباحِ أرى أشعَّةً مستقيمةً منَ الضَّوءِ.</p><p class="t">وكذلكَ أشعَّةُ الشَّمسِ تسيرُ ملايينَ الكيلومتراتِ في خطوطٍ مستقيمةٍ حتَّى تصطدمَ بجسمٍ ما.</p><div class="box note" style="font-size:24px;">ينتقلُ الضَّوءُ في خطوطٍ مستقيمةٍ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الانعكاسُ</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><p class="t">يحدثُ <b>انعكاسُ الضَّوءِ</b> عندَ سقوطِ الضَّوءِ على بعضِ الأجسامِ وارتدادِهِ عنها، فيغيِّرُ اتِّجاهَهُ، ثمَّ يستمرُّ في السَّيرِ في خطوطٍ مستقيمةٍ.</p><p class="t">يرتدُّ الضَّوءُ عنِ الأجسامِ بالطَّريقةِ نفسِها التي ترتدُّ بها الكرةُ عنِ الأرضِ. فعندما أدفعُ الكرةَ إلى أسفلَ فإنَّها ترتدُّ إلى أعلى. وعندما يسقطُ الضَّوءُ على جسمٍ ما فإنَّهُ يرتدُّ في اتِّجاهٍ مختلفٍ، وفي خطوطٍ مستقيمةٍ. ولكيْ نرى الأجسامَ لا بدَّ للضَّوءِ أنْ ينعكسَ عنْ هذهِ الأجسامِ، ويدخلَ العينَ.</p><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note" style="font-size:22px;">ينعكسُ الضَّوءُ عندَ سقوطِهِ على بعضِ الأجسامِ في مختلفِ الاتِّجاهاتِ.</div></div><div style="flex:1 1 0"><div class="box note" style="font-size:22px;">سطوحُ المرايا ملساءُ وساطعةٌ؛ فهيَ تعكسُ الضَّوءَ السَّاقطَ عليها.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٩</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">أستخلصُ النَّتائجَ: كيفَ يُمكنُ للمرآةِ أنْ تُساعدَني على رؤيةِ ما ورائي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إرشاداتُ النَّصِّ:</b> المرآةُ تعكسُ الضَّوءَ. <b>النَّتيجةُ:</b> الضَّوءُ القادمُ منَ الأجسامِ التي ورائي يسقطُ على المرآةِ <b>فينعكسُ</b> إلى عينيَّ فأراها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٩ — تابع</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: هلْ يُمكنُني الرُّؤيةُ في الظَّلامِ؟ أوضِّحُ إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>لا</b>؛ لأنَّني لأرى الأجسامَ لا بدَّ أنْ <b>ينعكسَ الضَّوءُ</b> عنها ويدخلَ عينيَّ، وفي الظَّلامِ لا يوجدُ ضوءٌ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ماذا يحدثُ عندما يسقطُ الضَّوءُ على أجسامٍ مختلفةٍ؟</h2><span class="src">ص ١٦٠ – ١٦١</span></div>
+<div class="body"><p class="t">عندما يسقطُ الضَّوءُ على أجسامٍ مختلفةٍ تظهرُ لنا خاصِّيَّةُ نفاذيَّةِ الضَّوءِ وعدمِها، لذا تُقسَّمُ الأجسامُ إلى:</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ماذا يحدثُ عندما يسقطُ الضَّوءُ على أجسامٍ مختلفةٍ؟ — تابع</h2><span class="src">ص ١٦٠ – ١٦١</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:22%">النوع</th><th>خاصِّيَّته</th><th>أمثلة</th></tr><tr><td>أجسامٌ غيرُ شفَّافةٍ</td><td>تمنعُ نفاذَ الأشعَّةِ الضَّوئيَّةِ، ولا يُمكنُني الرُّؤيةُ منْ خلالِها.</td><td>الجدرانُ، وألواحُ الخشبِ</td></tr><tr><td>أجسامٌ شفَّافةٌ</td><td>تسمحُ بنفاذِ معظمِ الضَّوءِ منْ خلالِها، فنرى الأجسامَ خلفَها بوضوحٍ.</td><td>الزُّجاجُ، والهواءُ</td></tr><tr><td>أجسامٌ شبهُ شفَّافةٍ</td><td>تمرِّرُ جزءًا بسيطًا منَ الضَّوءِ، وتشتِّتُ أغلبَ الضَّوءِ السَّاقطِ عليها؛ لذلكَ لا نستطيعُ رؤيةَ الأجسامِ خلفَها بوضوحٍ.</td><td>البلاستيكُ، والزُّجاجُ البلُّوريُّ</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ماذا يحدثُ عندما يسقطُ الضَّوءُ على أجسامٍ مختلفةٍ؟ — تابع</h2><span class="src">ص ١٦٠ – ١٦١</span></div>
+<div class="body"><div class="box idea" style="font-size:23px;">وتكوِّنُ الأجسامُ غيرُ الشَّفَّافةِ الظِّلالَ. <b>والظِّلُّ</b> منطقةٌ معتمةٌ تتشكَّلُ عندَ حجبِ الضَّوءِ عنها. وغالبًا ما نرى الظِّلَّ في يومٍ مشمسٍ. ولأنَّ جسمي غيرُ شفَّافٍ ويمنعُ نفاذَ الضَّوءِ فإنَّهُ يكوِّنُ ظلالًا مشابهةً تمامًا لجسمي.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الانكسارُ</h2><span class="src">ص ١٦١</span></div>
+<div class="body"><p class="t">هلْ قلمُ الرَّصاصِ في الشَّكلِ مكوَّنٌ منْ قطعتَينِ؟ الإجابةُ: لا، لقدْ تأثَّرَ شكلُ قلمِ الرَّصاصِ بظاهرةِ انكسارِ الضَّوءِ.</p><div class="box idea" style="font-size:25px;"><b>انكسارُ الضَّوءِ</b> هوَ انحرافُهُ عنْ مسارِهِ. وهيَ ظاهرةٌ طبيعيَّةٌ تحدثُ عندما ينتقلُ الضَّوءُ بينَ وسطَينِ شفَّافَينِ مختلفَينِ. ومنْ هذهِ الأوساطِ الزُّجاجُ والهواءُ والماءُ. في الصُّورةِ المجاورةِ ينكسرُ الضَّوءُ عندَ نقطةِ التقاءِ الهواءِ بالماءِ.</div><div class="box note" style="font-size:23px;">الانكسارُ يجعلُ قلمَ الرَّصاصِ يبدو كأنَّهُ قطعتانِ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦١</h2><span class="src">ص ١٦١</span></div>
+<div class="body"><div class="qa"><p class="q">أستخلصُ النَّتائجَ: أذكرُ ثلاثةَ أشياءَ أحتاجُ إليها لعملِ الظِّلِّ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>مصدرُ ضوءٍ</b> (كالمصباحِ)، و<b>جسمٌ غيرُ شفَّافٍ</b>، و<b>سطحٌ</b> يقعُ عليهِ الظِّلُّ (كالجدارِ أوِ الأرضِ).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦١ — تابع</h2><span class="src">ص ١٦١</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: لماذا ينفذُ الضَّوءُ عبرَ النَّافذةِ ولا ينفذُ عبرَ الجدارِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنَّ زجاجَ النَّافذةِ <b>جسمٌ شفَّافٌ</b> يسمحُ بنفاذِ الضَّوءِ، أمَّا الجدارُ فـ<b>جسمٌ غيرُ شفَّافٍ</b> يمنعُهُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المنشورُ الزُّجاجيُّ · ألوانُ الطَّيفِ</h2><span class="src">ص ١٦٢</span></div>
+<div class="body"><p class="t">ما لونُ ضوءِ الشَّمسِ؟ قدْ أقولُ إنَّ لونَ ضوءِ الشَّمسِ أصفرُ أو أبيضُ. لكنَّ الحقيقةَ أنَّ ضوءَ الشَّمسِ يتكوَّنُ منْ عدَّةِ ألوانٍ. وللتَّحقُّقِ منْ ذلكَ يُمكنُنا استخدامُ منشورٍ زجاجيٍّ، <b>فالمنشورُ الزُّجاجيُّ</b> قطعةٌ منَ الزُّجاجِ تحلِّلُ الضَّوءَ إلى ألوانِهِ السَّبعةِ. ما الألوانُ السَّبعةُ؟ إنَّها كما في قوسِ المطرِ.</p><div class="box idea" style="font-size:24px;"><b>ألوانُ الطَّيفِ:</b> تتكوَّنُ (ألوانُ الطَّيفِ) منْ جميعِ ألوانِ الضَّوءِ السَّبعةِ، فعندَ مرورِ الضَّوءِ الأبيضِ خلالَ المنشورِ الزُّجاجيِّ فإنَّهُ يتحلَّلُ إلى تلكَ الألوانِ السَّبعةِ. وعندما تتجمَّعُ الألوانُ السَّبعةُ معَ بعضِها فإنَّكَ ترى ضوءًا أبيضَ مرَّةً أخرى.</div><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note" style="font-size:22px;">تعملُ قطراتُ الماءِ في السَّماءِ كمنشورٍ زجاجيٍّ. فعندما تحلِّلُ القطراتُ الضَّوءَ يتكوَّنُ قوسُ المطرِ.</div></div><div style="flex:1 1 0"><div class="box note" style="font-size:22px;"><b>حقيقةٌ:</b> يتكوَّنُ الضَّوءُ الأبيضُ منْ جميعِ ألوانِ الضَّوءِ السَّبعةِ.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>رؤيةُ الألوانِ</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><p class="t">عندما يسقطُ الضَّوءُ على أوراقِ الشَّجرِ نراها خضراءَ؛ لأنَّ الورقةَ تمتصُّ كلَّ الألوانِ ما عدا اللَّونَ الأخضرَ الذي تعكسُهُ الورقةُ، فترى العينُ اللَّونَ الأخضرَ.</p><p class="t">وعندما يسقطُ الضَّوءُ على الوردةِ الحمراءِ فإنَّها تمتصُّ جميعَ الألوانِ ما عدا اللَّونَ الأحمرَ الذي تعكسُهُ الوردةُ فنراهُ. أمَّا الجسمُ الذي يمتصُّ كلَّ الضَّوءِ السَّاقطِ عليهِ فيبدو أسودَ اللَّونِ. وأمَّا الجسمُ الذي يعكسُ كلَّ الضَّوءِ السَّاقطِ عليهِ فيبدو أبيضَ اللَّونِ.</p><div class="box ask" style="font-size:23px;"><b>أقرأُ الشَّكلَ:</b> لماذا يبدو لونُ ورقةِ الشَّجرِ أخضرَ؟ <span class="muted">إرشادٌ: أنظرُ إلى لونِ الضَّوءِ المنعكسِ.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>رؤيةُ الألوانِ — تابع</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنَّ الورقةَ <b>تمتصُّ</b> كلَّ ألوانِ الضَّوءِ ما عدا <b>الأخضرَ</b> الذي <b>تعكسُهُ</b> فيدخلُ العينَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>مزجُ الألوانِ</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><ul class="list num"><li><b>أتوقَّعُ.</b> أنظرُ إلى الصُّورةِ. ماذا يحدثُ لألوانِ الطَّبقِ عندما أديرُهُ.</li><li>أقسمُ طبقًا منَ الورقِ الأبيضِ إلى ثمانيةِ أجزاءٍ متساويةٍ. وألوِّنُ كلَّ جزءٍ منَ الطَّبقِ بلونٍ مختلفٍ.</li><li><b>ألاحظُ.</b> أضعُ بحذرٍ قلمَ رصاصٍ في فتحةٍ بوسطِ الطَّبقِ. وأمسكُ الطَّبقَ بعيدًا عنْ جسمي ثمَّ أديرُهُ. ما اللَّونُ الذي أراهُ عندما أديرُ الطَّبقَ؟</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>مزجُ الألوانِ — تابع</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – ما اللَّونُ الذي أراهُ عندما أديرُ الطَّبقَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> تمتزجُ الألوانُ فيبدو الطَّبقُ <b>أبيضَ أو رماديًّا فاتحًا</b>؛ لأنَّ الألوانَ تتجمَّعُ معًا كما يتجمَّعُ ضوءُ الألوانِ السَّبعةِ فيعطي الأبيضَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٣</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><div class="qa"><p class="q">أستخلصُ النَّتائجَ: ما الألوانُ التي تشكِّلُ ضوءَ الشَّمسِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ألوانُ الطَّيفِ السَّبعةُ</b> كما في قوسِ المطرِ: الأحمرُ، البرتقاليُّ، الأصفرُ، الأخضرُ، الأزرقُ، النِّيليُّ، البنفسجيُّ. <span class="muted">(أسماءُ الألوانِ توضيحٌ إضافيٌّ.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٣ — تابع</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: لماذا يبدو الموزُ أصفرَ اللَّونِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنَّ الموزَ <b>يعكسُ اللَّونَ الأصفرَ</b> ويمتصُّ بقيَّةَ الألوانِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيفَ نرى الأجسامَ؟</h2><span class="src">ص ١٦٤</span></div>
+<div class="body"><p class="t">إنَّها نعمةُ الإبصارِ، وهيَ منْ أجلِّ وأعظمِ النِّعمِ التي حبانا بها اللهُ عزَّ وجلَّ. فالعينُ هيَ عضوُ الإبصارِ الحسَّاسُ الثَّمينُ، ولكيْ نرى الأجسامَ لا بدَّ للضَّوءِ أنْ ينعكسَ عنْ هذهِ الأجسامِ ويدخلَ العينَ.</p><p class="t">عندَ سقوطِ الضَّوءِ على العينِ يمرُّ أوَّلًا بنسيجٍ شفَّافٍ يغطِّي العينَ يُسمَّى <b>القرنيَّةَ</b>. ثمَّ يمرُّ بفتحةٍ سوداءَ في وسطِ العينِ تُسمَّى <b>البؤبؤَ</b> (الحدقةَ).</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيفَ نرى الأجسامَ؟ — تابع</h2><span class="src">ص ١٦٤</span></div>
+<div class="body"><p class="t">الجزءُ الملوَّنُ منَ العينِ يُسمَّى <b>القزحيَّةَ</b>. وهناكَ عضلاتٌ تعملُ على توسيعِ أو تضييقِ القزحيَّةِ المحيطةِ بالبؤبؤِ لتتحكَّمَ في كمِّيَّةِ الضَّوءِ الذي يدخلُ فيهِ. وبعدَها يمرُّ الضَّوءُ بالعدسةِ التي تكسرُهُ، وتركِّزُهُ في مؤخَّرِ العينِ، فينقلُ العصبُ البصريُّ المعلوماتِ عنِ الضَّوءِ إلى الدِّماغِ الذي يستخدمُها لتكوينِ الصُّورةِ.</p><div class="box note" style="font-size:22px;"><b>نشاطٌ أسريٌّ:</b> ساعدْ طفلَكَ في جمعِ مجموعةٍ منَ الأجسامِ وتقسيمِها إلى شفَّافةٍ – غيرِ شفَّافةٍ – شبهِ شفَّافةٍ. وكيفَ نرى الأجسامَ منْ خلالِها؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٤</h2><span class="src">ص ١٦٤</span></div>
+<div class="body"><div class="qa"><p class="q">أستخلصُ النَّتائجَ: كيفَ يسمحُ لي الضَّوءُ المنعكسُ برؤيةِ هذهِ الصَّفحةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يسقطُ الضَّوءُ على الصَّفحةِ <b>فينعكسُ</b> عنها ويدخلُ عينيَّ عبرَ القرنيَّةِ والبؤبؤِ والعدسةِ، ثمَّ ينقلُ العصبُ البصريُّ المعلوماتِ إلى الدِّماغِ فأرى الصَّفحةَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٤ — تابع</h2><span class="src">ص ١٦٤</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: كيفَ يتغيَّرُ حجمُ بؤبؤِ العينِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تعملُ <b>عضلاتُ القزحيَّةِ</b> على توسيعِ البؤبؤِ أو تضييقِهِ لتتحكَّمَ في كمِّيَّةِ الضَّوءِ الدَّاخلِ؛ <span class="muted">(توضيحٌ إضافيٌّ: يتَّسعُ في الضَّوءِ الخافتِ ويضيقُ في الضَّوءِ السَّاطعِ.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>انتشارُ الضَّوءِ</h3><p>ينتشرُ الضَّوءُ في خطوطٍ مستقيمةٍ. ويُمكنُ للأجسامِ أنْ تعكسَ الضَّوءَ أو تمتصَّهُ.</p></div><div class="card"><h3>الألوانُ</h3><p>يتكوَّنُ الضَّوءُ الأبيضُ منْ عدَّةِ ألوانٍ. ويُمكنُني رؤيةُ لونِ الجسمِ كاللَّونِ المنعكسِ عنهُ.</p></div><div class="card"><h3>الرُّؤيةُ</h3><p>عندما يدخلُ الضَّوءُ العينَ منعكسًا عنِ الأجسامِ نراها.</p></div></div><div class="box note" style="font-size:22px;"><b>المطويَّاتُ — أنظِّمُ أفكاري:</b> أعملُ مطويَّةً ألخِّصُ فيها ما تعلَّمتُهُ عنِ الضَّوءِ: ينتشرُ … — يتكوَّنُ الضَّوءُ منْ … — عندما يدخلُ الضَّوءُ عيني …</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفرداتُ: ما المقصودُ بألوانِ الطَّيفِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ألوانُ الطَّيفِ</b> هيَ ألوانُ الضَّوءِ السَّبعةُ التي يتكوَّنُ منها الضَّوءُ الأبيضُ، وتظهرُ عندَ مرورِهِ خلالَ المنشورِ الزُّجاجيِّ أو في قوسِ المطرِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أستخلصُ النَّتائجَ: لماذا يبدو لونُ سيَّارةِ الإسعافِ أحمرَ، ولونُ سيَّارةِ الإطفاءِ أصفرَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الاستنتاجُ:</b> سيَّارةُ الإسعافِ <b>تعكسُ اللَّونَ الأحمرَ</b> وتمتصُّ بقيَّةَ الألوانِ، وسيَّارةُ الإطفاءِ <b>تعكسُ الأصفرَ</b>. <b>إرشادُ النَّصِّ:</b> نرى لونَ الجسمِ كاللَّونِ المنعكسِ عنهُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التَّفكيرُ النَّاقدُ: كيفَ يُمكنُني جعلُ ظلِّ الكراتِ الزُّجاجيَّةِ يبدو كظلِّ كراتِ التِّنسِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أقرِّبُ الكراتِ الزُّجاجيَّةَ الصَّغيرةَ <b>منْ مصدرِ الضَّوءِ</b> فيكبرُ ظلُّها حتَّى يصبحَ بحجمِ ظلِّ كرةِ التِّنسِ. <span class="muted">(توضيحٌ إضافيٌّ مرتبطٌ بنشاطِ «الدُّمى والظِّلُّ».)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥)</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختارُ الإجابةَ الصَّحيحةَ: يُعدُّ ورقُ الألومنيومِ مثالًا على:<br>أ – جسمٍ شبهِ شفَّافٍ.   ب – الظِّلِّ.   جـ – جسمٍ شفَّافٍ.   د – جسمٍ غيرِ شفَّافٍ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – جسمٌ غيرُ شفَّافٍ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥) — تابع</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – السُّؤالُ الأساسيُّ: كيفَ يُساعدُنا الضَّوءُ على رؤيةِ الأجسامِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يسقطُ الضَّوءُ على الأجسامِ <b>فينعكسُ</b> عنها ويدخلُ العينَ، فتنقلُ العينُ المعلوماتِ عبرَ العصبِ البصريِّ إلى الدِّماغِ فنرى الأجسامَ وألوانَها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والفن · العلوم والكتابة</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">الدُّمى والظِّلُّ: أستخدمُ يديَّ ومصباحًا يدويًّا لعملِ الظِّلِّ. أحاولُ عملَ أشكالٍ مختلفةٍ وحيواناتٍ. أحرِّكُ يديَّ بالقربِ منَ الضَّوءِ ثمَّ أُبعدُها عنْ مصدرِ الضَّوءِ. ماذا يحدثُ للظِّلِّ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> عندما أقرِّبُ يديَّ منَ المصباحِ <b>يكبرُ الظِّلُّ</b>، وعندما أبعدُهما <b>يصغرُ الظِّلُّ</b> ويصبحُ أوضحَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والفن · العلوم والكتابة — تابع</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">أكتبُ معلومةً: أبحثُ عنْ كيفيَّةِ حمايةِ جسمي منْ أشعَّةِ الشَّمسِ، وأهمِّيَّةِ ارتداءِ الملابسِ البيضاءِ صيفًا، ثمَّ أكتبُ عنْ كلٍّ منها.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أحمي جسمي بالبقاءِ في الظِّلِّ وقتَ الظَّهيرةِ، ولبسِ القبَّعةِ، وشربِ الماءِ. والملابسُ البيضاءُ <b>تعكسُ</b> معظمَ ضوءِ الشَّمسِ فتبقى أبردَ، أمَّا السَّوداءُ فتمتصُّهُ فتسخنُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>كيفَ تؤثِّرُ أشعَّةُ الشَّمسِ في الأجسامِ البيضاءِ والأجسامِ السَّوداءِ؟ (استقصاءٌ مبنيٌّ)</h2><span class="src">ص ١٦٦</span></div>
+<div class="body"><p class="t"><b>أحتاجُ إلى:</b> قماشٍ أسودِ اللَّونِ، قماشٍ أبيضِ اللَّونِ، مقياسَي حرارةٍ.</p><ul class="list num"><li>أحضرُ قطعتَي قماشٍ منَ النَّوعِ نفسِهِ بلونَينِ مختلفَينِ (أسودَ، وأبيضَ)، وأسجِّلُ درجةَ حرارةِ كلِّ قطعةٍ. ثمَّ ألفُّ ميزانَ الحرارةِ الأوَّلَ في القماشةِ السَّوداءِ، وألفُّ الميزانَ الثَّانيَ في القماشةِ البيضاءِ.</li><li>أضعُ مقياسَي الحرارةِ الملفوفَينِ عندَ نافذةٍ مشمسةٍ، وأنتظرُ مدَّةَ ١٥ دقيقةً.</li><li><b>أقارنُ.</b> ألمسُ كلَّ قطعةِ قماشٍ بيدي بعدَ ١٥ دقيقةً. أيُّ القطعتَينِ أشعرُ بحرارتِها أكثرَ منَ الأخرى؟</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>كيفَ تؤثِّرُ أشعَّةُ الشَّمسِ في الأجسامِ البيضاءِ والأجسامِ السَّوداءِ؟ (استقصاءٌ مبنيٌّ) — تابع</h2><span class="src">ص ١٦٦</span></div>
+<div class="body"><ul class="list num" style="counter-reset:n 3"><li><b>أتوقَّعُ.</b> أيُّ قطعتَي القماشِ درجةُ حرارتِها أعلى؟ ولماذا؟</li><li><b>أسجِّلُ البياناتِ.</b> أخرجُ مقياسَي الحرارةِ منْ قطعتَي القماشِ، وأسجِّلُ درجةَ حرارةِ كلٍّ منهما.</li><li>أقارنُ بينَ درجاتِ الحرارةِ. ماذا حدثَ لدرجةِ حرارةِ الأقمشةِ؟ هلْ كانَ توقُّعي صحيحًا؟</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أستخلصُ النتائج</h2><span class="src">ص ١٦٧</span></div>
+<div class="body"><div class="qa"><p class="q">٣ و٤ – أيُّ القطعتَينِ أشعرُ بحرارتِها أكثرَ؟ وأيُّهما درجةُ حرارتِها أعلى؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>القماشةُ السَّوداءُ</b>؛ لأنَّ الجسمَ الأسودَ <b>يمتصُّ</b> كلَّ الضَّوءِ السَّاقطِ عليهِ، أمَّا الأبيضُ فـ<b>يعكسُهُ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أستخلصُ النتائج — تابع</h2><span class="src">ص ١٦٧</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – ماذا حدثَ لدرجةِ حرارةِ الأقمشةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> ارتفعتْ درجةُ حرارةِ القطعتَينِ، وكانَ الارتفاعُ في القماشةِ <b>السَّوداءِ أكبرَ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أستخلصُ النتائج — تابع</h2><span class="src">ص ١٦٧</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أقارنُ: ما الألوانُ الغامقةُ والألوانُ الفاتحةُ الأخرى التي يُمكنُني أنْ أختبرَها؟ أضعُ خطَّةً، ثمَّ أختبرُها.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> أختبرُ قماشًا أزرقَ داكنًا وبنِّيًّا (غامقٌ) وأصفرَ وورديًّا فاتحًا (فاتحٌ) بالطَّريقةِ نفسِها، متَّبعًا خطواتِ الطَّريقةِ العلميَّةِ: <b>أسألُ سؤالًا ← أكوِّنُ فرضيَّةً ← أفحصُ فرضيَّتي ← أستخلصُ النَّتائجَ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">ينتقلُ الضَّوءُ في خطوطٍ:</p><div class="opts"><button class="opt" type="button">منحنية</button><button class="opt" type="button">مستقيمة</button><button class="opt" type="button">دائرية</button><button class="opt" type="button">متعرِّجة</button></div><div class="fb"></div></div><div class="quiz" data-right="2"><p class="q">جسمٌ شفَّافٌ:</p><div class="opts"><button class="opt" type="button">الجدار</button><button class="opt" type="button">الخشب</button><button class="opt" type="button">الزُّجاج</button><button class="opt" type="button">ورق الألومنيوم</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">قلمٌ في كأسِ ماءٍ يبدو مكسورًا بسببِ:</p><div class="opts"><button class="opt" type="button">الانعكاس</button><button class="opt" type="button">الانكسار</button><button class="opt" type="button">الظِّل</button><button class="opt" type="button">الامتصاص</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">يحلِّلُ الضَّوءَ إلى ألوانِهِ السَّبعةِ:</p><div class="opts"><button class="opt" type="button">المرآة</button><button class="opt" type="button">المنشور الزُّجاجي</button><button class="opt" type="button">الجدار</button><button class="opt" type="button">العدسة المكبِّرة</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">الجسمُ الذي يمتصُّ كلَّ الضَّوءِ يبدو:</p><div class="opts"><button class="opt" type="button">أبيض</button><button class="opt" type="button">أسود</button><button class="opt" type="button">أحمر</button><button class="opt" type="button">أخضر</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="2"><p class="q">الجزءُ الملوَّنُ منَ العينِ:</p><div class="opts"><button class="opt" type="button">القرنيَّة</button><button class="opt" type="button">البؤبؤ</button><button class="opt" type="button">القزحيَّة</button><button class="opt" type="button">العدسة</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>ما الفرقُ بينَ انعكاسِ الضَّوءِ وانكسارِهِ؟</li><li>أذكرُ مثالًا لجسمٍ شفَّافٍ وآخرَ شبهِ شفَّافٍ وثالثٍ غيرِ شفَّافٍ.</li><li>لماذا تبدو ورقةُ الشَّجرِ خضراءَ؟</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مختبر: شفَّافٌ أمْ شبهُ شفَّافٍ أمْ غيرُ شفَّافٍ؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">اخترْ جسمًا</span><button class="fBtn" data-o="0">الزُّجاجُ</button><button class="fBtn" data-o="1">الهواءُ</button><button class="fBtn" data-o="2">البلاستيكُ (شبهُ الشَّفَّافِ)</button><button class="fBtn" data-o="3">الزُّجاجُ البلُّوريُّ</button><button class="fBtn" data-o="4">الجدارُ</button><button class="fBtn" data-o="5">لوحُ الخشبِ</button></div><svg viewBox="0 0 1000 280" style="width:100%;max-height:40vh"><rect width="1000" height="280" rx="22" fill="#263238"/><path d="M60 120 L130 100 L130 180 L60 160Z" fill="#ffd54f"/><path id="t3s2aL1" d="M130 100 L470 60 L470 220 L130 180Z" fill="#fff59d" opacity=".5"/><rect id="t3s2aO" x="470" y="50" width="40" height="180" rx="6" fill="#90caf9" opacity=".4" stroke="#ccc"/><path id="t3s2aL2" d="M510 60 L900 20 L900 260 L510 220Z" fill="#fff59d" opacity=".5"/><circle cx="720" cy="140" r="34" fill="#e53935"/><text x="720" y="200" font-size="18" fill="#fff" text-anchor="middle">تفَّاحةٌ خلفَ الجسمِ</text></svg><div class="box idea" id="t3s2aD" style="font-size:24px">اخترْ جسمًا لترى ما يحدثُ للضَّوءِ.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: لماذا نرى الألوانَ؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" data-o="0">ورقةُ شجرٍ</button><button class="fBtn" data-o="1">وردةٌ حمراءُ</button><button class="fBtn" data-o="2">موزةٌ</button><button class="fBtn" data-o="3">جسمٌ أسودُ</button><button class="fBtn" data-o="4">جسمٌ أبيضُ</button></div><svg viewBox="0 0 1000 280" style="width:100%;max-height:40vh"><rect width="1000" height="280" rx="22" fill="#f4f6f8"/><g id="t3s2bR"></g><circle id="t3s2bB" cx="520" cy="200" r="50" fill="#999"/><circle cx="880" cy="70" r="26" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="880" cy="70" r="10" fill="#333"/><g id="t3s2bE"></g></svg><div class="box idea" id="t3s2bD" style="font-size:24px">الضَّوءُ الأبيضُ يتكوَّنُ منَ الألوانِ السَّبعةِ. اخترْ جسمًا.</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p><b>قوسُ المطرِ</b> يتكوَّنُ عندما تعملُ قطراتُ الماءِ في السَّماءِ كمنشورٍ زجاجيٍّ. (من الكتاب ص ١٦٢)</p></div><div class="fFact"><div class="n">٢</div><p>أشعَّةُ الشَّمسِ تسيرُ <b>ملايينَ الكيلومتراتِ</b> في خطوطٍ مستقيمةٍ. (من الكتاب ص ١٥٨)</p></div><div class="fFact"><div class="n">٣</div><p>تتحكَّمُ <b>القزحيَّةُ</b> في كمِّيَّةِ الضَّوءِ الدَّاخلِ إلى العينِ. (من الكتاب ص ١٦٤)</p></div></div><div class="fCap">جميع الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t3s2f"><div class="fCard"><div class="fIn"><div class="fF"><span>الضَّوءُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>طاقةٌ نحسُّ بها بالعينِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الانعكاسُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>ارتدادُ الضَّوءِ عنِ الأجسامِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الانكسارُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>انحرافُ الضَّوءِ بينَ وسطَينِ شفَّافَينِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الظِّلُّ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>منطقةٌ معتمةٌ خلفَ جسمٍ غيرِ شفَّافٍ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المنشورُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>يحلِّلُ الضَّوءَ الأبيضَ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>البؤبؤُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>فتحةٌ سوداءُ وسطَ العينِ.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t3s2fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: كيفَ نرى؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t3s2gP"><button class="fChip" type="button" data-i="2">يمرُّ بالبؤبؤِ</button><button class="fChip" type="button" data-i="1">يمرُّ بالقرنيَّةِ</button><button class="fChip" type="button" data-i="4">ينقلُ العصبُ البصريُّ المعلوماتِ إلى الدِّماغِ</button><button class="fChip" type="button" data-i="0">الضَّوءُ ينعكسُ عنِ الجسمِ</button><button class="fChip" type="button" data-i="3">تكسرُهُ العدسةُ</button></div><div class="fSlots" id="t3s2gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div><div class="fSlot">٥</div></div><div class="fFb" id="t3s2gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t3s2gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّبْ كيفَ نرى الأجسامَ (ص ١٦٤).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>مسرحُ الظِّلِّ</h4><p>اصنعْ أشكالَ حيواناتٍ بالظِّلِّ معَ أسرتِكَ.</p></div><div class="fBox warm"><h4>ملابسُ الصَّيفِ</h4><p>البسِ الملابسَ الفاتحةَ صيفًا لأنَّها تعكسُ الضَّوءَ.</p></div><div class="fBox "><h4>أحمي عينيَّ</h4><p>لا أنظرُ إلى الشَّمسِ مباشرةً، وأقرأُ في ضوءٍ مناسبٍ.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أعرِّفُ الضَّوءَ وأذكرُ مصادرَهُ، وأصفُ انتشارَهُ في خطوطٍ مستقيمةٍ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أفسِّرُ انعكاسَ الضَّوءِ وانكسارَهُ وتكوُّنَ الظِّلِّ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصنِّفُ الأجسامَ إلى شفَّافةٍ وشبهِ شفَّافةٍ وغيرِ شفَّافةٍ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أفسِّرُ ألوانَ الطَّيفِ ورؤيةَ الألوانِ، وكيفَ نرى بالعينِ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الثالث الابتدائي — الجزء الثاني من المقرر<br>الوحدة السادسة: الشغل والطاقة · الفصل الثاني عشر: أشكال من الطاقة · الدرس الثاني: الضوء<br>المصدر: كتاب الطالب، صفحات الكتاب: ١٥٦ – ١٦٧ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t3s2a',O=[["الزُّجاجُ",0],["الهواءُ",0],["البلاستيكُ (شبهُ الشَّفَّافِ)",1],["الزُّجاجُ البلُّوريُّ",1],["الجدارُ",2],["لوحُ الخشبِ",2]],N=["شفَّافٌ: يسمحُ بنفاذِ معظمِ الضَّوءِ، فنرى ما خلفَهُ بوضوحٍ.","شبهُ شفَّافٍ: يمرِّرُ جزءًا بسيطًا منَ الضَّوءِ ويشتِّتُ أغلبَهُ، فلا نرى ما خلفَهُ بوضوحٍ.","غيرُ شفَّافٍ: يمنعُ نفاذَ الضَّوءِ، ويتكوَّنُ خلفَهُ ظلٌّ."];function $(i){return document.getElementById(c+i);}if(!$('D'))return;var sl=$('D').closest('.slide');function sel(sl,a,k){var b=sl.querySelectorAll('[data-'+a+']');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',+b[j].getAttribute('data-'+a)==k);}
+function bind(sl,a,f){var b=sl.querySelectorAll('[data-'+a+']');for(var j=0;j<b.length;j++)b[j].onclick=function(){f(+this.getAttribute('data-'+a));};}
+bind(sl,'o',function(k){sel(sl,'o',k);var t=O[k][1];$('L2').setAttribute('opacity',[0.5,0.18,0][t]);$('O').setAttribute('fill',['#90caf9','#cfd8dc','#795548'][t]);$('O').setAttribute('opacity',[0.35,0.75,1][t]);
+$('D').innerHTML='<b>'+O[k][0]+'</b> — '+N[t];});})();
+(function(){var c='t3s2b',C=["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#3949ab","#8e24aa"],O=[["ورقةُ شجرٍ",3,"خضراءَ"],["وردةٌ حمراءُ",0,"حمراءَ"],["موزةٌ",2,"صفراءَ"],["جسمٌ أسودُ",-1,"سوداءَ"],["جسمٌ أبيضُ",7,"بيضاءَ"]];function $(i){return document.getElementById(c+i);}if(!$('D'))return;var sl=$('D').closest('.slide');function sel(sl,a,k){var b=sl.querySelectorAll('[data-'+a+']');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',+b[j].getAttribute('data-'+a)==k);}
+function bind(sl,a,f){var b=sl.querySelectorAll('[data-'+a+']');for(var j=0;j<b.length;j++)b[j].onclick=function(){f(+this.getAttribute('data-'+a));};}
+var g='';for(var i=0;i<7;i++)g+='<line x1="60" y1="'+(20+i*8)+'" x2="'+(490+i*4)+'" y2="'+(170+i*3)+'" stroke="'+C[i]+'" stroke-width="5"/>';$('R').innerHTML=g;
+bind(sl,'o',function(k){sel(sl,'o',k);var o=O[k],e='';if(o[1]==7){for(var i=0;i<7;i++)e+='<line x1="550" y1="165" x2="'+(860-i*3)+'" y2="'+(80+i*3)+'" stroke="'+C[i]+'" stroke-width="4"/>';$('B').setAttribute('fill','#fff');}
+else if(o[1]<0){$('B').setAttribute('fill','#222');}else{e='<line x1="550" y1="165" x2="860" y2="85" stroke="'+C[o[1]]+'" stroke-width="7"/>';$('B').setAttribute('fill',C[o[1]]);}
+$('E').innerHTML=e;$('D').innerHTML='<b>'+o[0]+'</b>: '+(o[1]==7?'يعكسُ كلَّ الألوانِ فيبدو أبيضَ.':o[1]<0?'يمتصُّ كلَّ الضَّوءِ السَّاقطِ عليهِ فيبدو أسودَ.':'يمتصُّ كلَّ الألوانِ ما عدا لونًا واحدًا يعكسُهُ، فتراهُ العينُ '+o[2]+'.');});})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t3s2f');
+EG.order({pool:'t3s2gP', slots:'t3s2gS', fb:'t3s2gFb', reset:'t3s2gR', n:5});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

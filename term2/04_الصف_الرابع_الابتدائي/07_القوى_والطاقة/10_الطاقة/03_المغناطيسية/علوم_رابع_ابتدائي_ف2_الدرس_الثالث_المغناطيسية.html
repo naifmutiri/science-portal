@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – رابع ابتدائي – ف2 – الدرس الثالث: المغناطيسية</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#5E9E1E;--g-dark:#3B650F;--g-light:#EFF7E5}
+.card{border-color:#CFE5B4}
+.cover{background:linear-gradient(140deg,#3B650F 0%,#5E9E1E 55%,#8FC456 100%)}
+.endS{background:linear-gradient(140deg,#3B650F,#5E9E1E)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>المغناطيسية</h1><div class="rule"></div>
+<div class="meta">الصف الرابع الابتدائي<br>الوحدة السابعة: القوى والطاقة<br>الفصل العاشر: الطاقة — الدرس الثالث</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أصف المغناطيس وقطبيه، وأفسِّر التجاذب والتنافر.</li><li>أصف المجال المغناطيسي والمجال المغناطيسي الأرضي واستخدام البوصلة.</li><li>أوضِّح كيف يعمل المغناطيس الكهربائي وكيف أزيد قوَّته.</li><li>أقارن بين المحرِّك الكهربائي والمولِّد الكهربائي.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ١٦٠</span></div>
+<div class="body"><div class="box ask" style="font-size:32px;">تعمل كلٌّ من الكهرباء والمغناطيسية معًا لرفع هذه الموادِّ ونقلها من مكانٍ إلى آخر. والمغناطيسية قوةٌ تجذب الأشياء. كيف تعمل هذه القوة غير المرئية؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ١٦٢</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>تنافر</h3><p>تدفع المغناطيسات بعضها بعضًا متباعدة.</p></div><div class="card"><h3>قطب</h3><p>أحد طرفَي المغناطيس، وتكون قوَّته عنده أكبر ما يكون.</p></div><div class="card"><h3>تجاذب</h3><p>تسحب المغناطيسات بعضها نحو بعض.</p></div></div><div class="cards"><div class="card"><h3>مجال مغناطيسي</h3><p>منطقةٌ محيطةٌ بالمغناطيس تظهر فيها آثار قوَّته.</p></div><div class="card"><h3>مغناطيس كهربائي</h3><p>سلكٌ ملفوفٌ حول قلبٍ من الحديد يمرُّ فيه تيار.</p></div><div class="card"><h3>المحرِّك الكهربائي</h3><p>يحوِّل الطاقة الكهربائية إلى طاقةٍ حركية.</p></div><div class="card"><h3>المولِّد الكهربائي</h3><p>يحوِّل الطاقة الحركية إلى طاقةٍ كهربائية.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>المشكلة والحل</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>كيف تؤثِّر المغناطيسات بعضها في بعض؟</h2><span class="src">ص ١٦١</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>أتوقَّع:</b> للمغناطيس قطبان، قطبٌ شماليٌّ يرمز إليه بالرمز N، وقطبٌ جنوبيٌّ يرمز إليه بالرمز S. كيف أجعل مغناطيسين يتجاذبان؟ كيف أجعل أحدهما يتباعد عن الآخر؟ أتوقَّع نوع الأقطاب المتقابلة في كلِّ حالة. <span class="muted">(نشاطٌ استقصائي — أحتاج إلى: مغناطيسين)</span></div><ul class="list num"><li><b>ألاحظ.</b> أقرِّب القطب الشمالي لمغناطيسٍ من القطب الشمالي لمغناطيسٍ آخر. ماذا حدث؟ أسجِّل ملاحظاتي.</li><li><b>ألاحظ.</b> ماذا يحدث عندما أقرِّب قطبين جنوبيين أحدهما إلى الآخر؟ أسجِّل ملاحظاتي.</li><li>أقرِّب القطب الشمالي لمغناطيسٍ إلى القطب الجنوبي لمغناطيسٍ آخر. ماذا حدث؟ أسجِّل ملاحظاتي.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستنتج</h2><span class="src">ص ١٦١</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أتواصل: ماذا حدث عندما قرَّبتُ قطبين متشابهين لمغناطيسين؟ ماذا حدث عندما قرَّبتُ قطبين مختلفين لمغناطيسين أحدهما إلى الآخر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>القطبان <b>المتشابهان تنافرا</b> (تباعد المغناطيسان)، والقطبان <b>المختلفان تجاذبا</b> (التصق المغناطيسان).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستنتج — تابع</h2><span class="src">ص ١٦١</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشف أكثر: هل قوة الجذب عند طرفَي المغناطيس أكبر منها عند مواضع أخرى فيه؟ كيف أجد المناطق التي تكون عندها قوة جذب المغناطيس أكبر ما يكون؟ أعمل خطَّةً وأجرِّب.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> نعم، القوة أكبر عند <b>القطبين</b>. أقرِّب مشابك الورق إلى مواضع مختلفةٍ على المغناطيس وأعدُّ المشابك التي ينجذب كلُّ موضعٍ إليها؛ فأجد أن الطرفين يجذبان أكثر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المغناطيس؟</h2><span class="src">ص ١٦٢</span></div>
+<div class="body"><p class="t">نحن نعرف أن المغناطيسات يؤثِّر بعضها في بعض. فعند تقريب مغناطيسين أحدهما إلى الآخر نلاحظ أنه قد يسحب أو يجذب كلٌّ منهما الآخر، وفي حالاتٍ أخرى عند تقريب مغناطيسين أحدهما من الآخر فإن كلًّا منهما يدفع الآخر أو <b>يتنافران</b> متباعدين. وتسمَّى قوة التجاذب أو التنافر هذه القوة المغناطيسية.</p><p class="t">المغناطيس — كما سبق ودرسنا — يجذب الأجسام المصنوعة من الحديد أو النيكل أو الكوبلت. كما أن المغناطيس يكوِّن حوله مجالًا يعرف بالمجال المغناطيسي.</p><p class="t">المغناطيسات التي نستعملها — وربما نلعب بها كثيرًا — ذات أشكالٍ وأحجامٍ مختلفة، بعضها على شكل حدوة فرس، وبعضها على شكل حلقة، وغير ذلك.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المغناطيس؟ — تابع</h2><span class="src">ص ١٦٢</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>مغناطيس شكل U</h3></div><div class="card"><h3>مغناطيس حدوة الفرس</h3></div><div class="card"><h3>مغناطيسٌ حلقي</h3></div><div class="card"><h3>قضيبٌ مغناطيسي</h3></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>قطبا المغناطيس · الجسيمات المغناطيسية</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><p class="t"><b>قطبا المغناطيس:</b> للمغناطيس قطبان، أحدهما يسمَّى القطب الشمالي، ويرمز إليه عادةً بالرمز (ش أو N) والآخر يسمَّى القطب الجنوبي، ويرمز إليه بالرمز (ج أو S). وتكون قوة المغناطيس أكبر ما تكون عند كلِّ <b>قطب</b>.</p><p class="t">ماذا يحدث إذا علَّقنا مغناطيسين تعليقًا حرًّا من وسطيهما؟ سنجد أن الأقطاب المتشابهة تتنافر، أمَّا الأقطاب المختلفة <b>فتتجاذب</b>. فالقطب الشمالي للمغناطيس يتنافر مع القطب الشمالي لمغناطيسٍ آخر، ولكنه يتجاذب مع قطبه الجنوبي. أي أن الأقطاب تشبه الشحنات الكهربائية في التنافر والتجاذب.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>قطبا المغناطيس · الجسيمات المغناطيسية — تابع</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><p class="t"><b>الجسيمات المغناطيسية:</b> كما في جميع العناصر، فإن الحديد والنيكل والكوبلت مكوَّنةٌ من جسيماتٍ صغيرة. وكلُّ جسيمٍ يعمل عمل مغناطيس، وله قطبان. في الأجسام المصنوعة من الحديد تتحرَّك الجسيمات المغناطيسية في اتجاهاتٍ مختلفة. وعند تقريب قطعة حديدٍ إلى مغناطيسٍ تصطفُّ هذه الجسيمات في اتجاهٍ واحد. فتصبح الأقطاب الشمالية لها في اتجاهٍ واحدٍ مكوِّنةً قطبًا شماليًّا، وبذلك تصبح الأقطاب الجنوبية في الاتجاه الآخر مكوِّنةً القطب الجنوبي. ممَّا يجعل قطعة الحديد مغناطيسًا.</p><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note" style="font-size:24px;">الأقطاب المتشابهة تتنافر.</div></div><div style="flex:1 1 0"><div class="box note" style="font-size:24px;">الأقطاب المختلفة تتجاذب.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٣</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><div class="qa"><p class="q">مشكلةٌ وحلّ: كيف يمكن لمغناطيسين أن يتنافرا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المشكلة:</b> جعل المغناطيسين يتنافران. <b>خطوات الحل:</b> أقرِّب القطبين المتشابهين (شمالي مع شمالي أو جنوبي مع جنوبي). <b>الحل:</b> يتنافر المغناطيسان.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٣ — تابع</h2><span class="src">ص ١٦٣</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: ما وجه الشبه بين الشحنات الكهربائية وقطبَي المغناطيس؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>كلاهما نوعان، و<b>المتشابهان يتنافران</b> و<b>المختلفان يتجاذبان</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المجال المغناطيسي؟</h2><span class="src">ص ١٦٤</span></div>
+<div class="body"><p class="t">إذا أردنا تحريك عربةٍ فعلينا أن نلمسها؛ لكي ندفعها أو نسحبها. أمَّا المغناطيس فإنه يستطيع سحب أو دفع بعض الأجسام دون لمسها. هناك منطقةٌ محيطةٌ بالمغناطيس تظهر فيها آثار قوَّته المغناطيسية. تسمَّى هذه المنطقة <b>المجال المغناطيسي</b>. ولكلِّ مغناطيسٍ مجاله المغناطيسي الذي يحيط به.</p><p class="t"><b>المجال المغناطيسي الأرضي:</b> لقد عرف الإنسان منذ قرونٍ بعيدةٍ أن كوكب الأرض مغناطيسٌ عملاق، يحيط به مجالٌ مغناطيسي. وبهذا نكتشف سرًّا آخر من أسرار خلق الله عزَّ وجلّ، ونتعرَّف بديع صنعه. تُرى، كيف نشأ هذا المجال؟ وما مصدره؟ يعتقد العلماء أن باطن الأرض يحتوي حديدًا منصهرًا، وهذا الحديد يشكِّل المجال المغناطيسي المحيط بالأرض.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المجال المغناطيسي؟ — تابع</h2><span class="src">ص ١٦٤</span></div>
+<div class="body"><p class="t">والمجال المغناطيسي الأرضي — شأنه شأن أيِّ مجالٍ مغناطيسيٍّ آخر — له قطبان مغناطيسيان: شماليٌّ وجنوبي. والقطب المغناطيسي الشمالي للأرض قريبٌ إلى قطبها الجنوبي الجغرافي، ولكنه لا ينطبق عليه. وكذلك القطب الجنوبي المغناطيسي للأرض قريبٌ إلى قطبها الشمالي الجغرافي، ولكنه أيضًا لا ينطبق عليه.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>تخطيط المجال المغناطيسي · استخدام البوصلة</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><p class="t"><b>تخطيط المجال المغناطيسي:</b> إننا لا نستطيع رؤية المجال المغناطيسي. ولكي نراه نستخدم برادة الحديد. نحضر قضيبًا مغناطيسيًّا ونضع فوقه لوحًا من الورق المقوَّى أو الزجاج، وننثر برادة الحديد فوقها، وعندما نطرق طرقاتٍ خفيفةً عليها نلاحظ تشكُّل خطوط المجال المغناطيسي.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>تخطيط المجال المغناطيسي · استخدام البوصلة — تابع</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><p class="t"><b>استخدام البوصلة:</b> تتكوَّن البوصلة من إبرةٍ خفيفةٍ ممغنطة، ويمكن بواسطتها تحديد القطب الشمالي المغناطيسي للأرض؛ فهو يجذب القطب الجنوبي لإبرة البوصلة، فيتَّجه نحو الشمال دائمًا. لماذا يشير رأس الإبرة المغناطيسية للبوصلة إلى اتجاه الشمال دائمًا؟ يجذب القطب المغناطيسي الشمالي للأرض القطب الجنوبي لإبرة البوصلة. وهذه الخاصية ذات أهميةٍ بالغةٍ لشخصٍ أضاع تحديد مكانه. فالبوصلة تساعدك على تحديد اتجاهات الشرق والجنوب والغرب وأيِّ اتجاهاتٍ أخرى تريد تحديدها.</p><p class="t">يمكنك صناعة بوصلةٍ باستعمال قضيبٍ مغناطيسيٍّ وخيط؛ وذلك بتعليق قضيب المغناطيس بالخيط وجعله يتدلَّى بحرية؛ حيث يتأثَّر مباشرةً بمجال المغناطيس الأرضي.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٥</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">مشكلةٌ وحلّ: كيف يمكن استخدام قضيبٍ مغناطيسيٍّ لتحديد الاتجاهات في الصحراء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المشكلة:</b> تحديد الاتجاهات. <b>خطوات الحل:</b> أعلِّق القضيب المغناطيسي بخيطٍ من وسطه ليتدلَّى بحرية. <b>الحل:</b> يستقرُّ القضيب في اتجاه الشمال والجنوب بتأثير المجال المغناطيسي الأرضي، فأحدِّد الشمال ثم بقية الاتجاهات.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٥ — تابع</h2><span class="src">ص ١٦٥</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: أجسام الطيور تحتوي على مغناطيسٍ طبيعي. كيف يمكن أن يساعدها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> يساعدها على <b>تحديد الاتجاهات</b> مثل البوصلة، فتعرف طريقها في أثناء هجرتها لمسافاتٍ بعيدة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المغناطيس الكهربائي؟</h2><span class="src">ص ١٦٦ – ١٦٧</span></div>
+<div class="body"><p class="t">عرفنا سابقًا أن التيار الكهربائي ينتج عن حركة الشحنات الكهربائية، وعندما تسري الشحنات الكهربائية فإنها تنتج مجالًا مغناطيسيًّا. وهذا يعني أنه يمكن استخدام التيار الكهربائي لصنع مغناطيس.</p><p class="t"><b>تأثير التيار الكهربائي:</b> عند مرور تيارٍ كهربائيٍّ في سلكٍ ينشأ حوله مجالٌ مغناطيسي. وكلَّما زاد التيار الكهربائي المارُّ في السلك زادت قوة المجال المغناطيسي المتولِّد حوله. وعند فصل التيار الكهربائي يتلاشى المجال المغناطيسي.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المغناطيس الكهربائي؟ — تابع</h2><span class="src">ص ١٦٦ – ١٦٧</span></div>
+<div class="body"><p class="t"><b>تأثير عدد اللفَّات:</b> إذا قمنا بلفِّ السلك على شكل ملفٍّ حلزوني، ومرَّرنا تيارًا كهربائيًّا في الملفِّ يصبح المجال المغناطيسي حول الملفِّ أقوى من السابق. في هذه الحالة تعمل كلُّ لفَّةٍ بوصفها مغناطيسًا صغيرًا، ويحدث التجاذب والتنافر على طول الملفِّ في الاتجاه نفسه.</p><p class="t"><b>تأثير الحديد:</b> يمكن تقوية المجال المغناطيسي أكثر بلفِّ السلك حول قلبٍ من الحديد، حيث يعمل الحديد على تركيز خطوط المجال المغناطيسي. <b>المغناطيس الكهربائي</b> في أبسط صوره عبارةٌ عن سلكٍ ملفوفٍ حول قلبٍ من الحديد، ويمرُّ فيه تيارٌ كهربائي. وينتج عن ذلك مجالٌ مغناطيسي، وبذلك تنتظم الجسيمات المكوِّنة لمادة الحديد وتساعد على تقوية هذا المجال.</p><div class="box note" style="font-size:22px;">يوجد مجالٌ مغناطيسيٌّ حول أيِّ سلكٍ يسري فيه تيارٌ كهربائي. وتستخدم أسلاكٌ ملتفَّةٌ حول قضيب حديدٍ في المغناطيس الكهربائي البسيط.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>عمل المغناطيس الكهربائي</h2><span class="src">ص ١٦٦</span></div>
+<div class="body"><ul class="list num"><li><b>أتوقَّع.</b> ما الذي يكوِّن مغناطيسًا كهربائيًّا أقوى: زيادة شدَّة التيار الكهربائي أم زيادة عدد اللفَّات؟</li><li>أستخدم سلكًا معزولًا طوله ٤٠ سم، وألفُّه ٢٠ لفَّةً حول مسمار حديد، وأصل طرفيه ببطارية كما في الشكل، وأقرِّب منه مشابك ورقية. ما عدد المشابك التي جذبها؟</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>عمل المغناطيس الكهربائي — تابع</h2><span class="src">ص ١٦٦</span></div>
+<div class="body"><ul class="list num" style="counter-reset:n 2"><li>أقوم بتوصيل سلكٍ معزولٍ آخر، طوله ١٠ سم لعمل دائرةٍ كهربائيةٍ على التوازي، وأصله ببطاريةٍ أخرى. ما عدد المشابك التي جذبها؟</li><li><b>أستخدم الأرقام.</b> أزيل البطارية الثانية، وأضاعف عدد لفَّات السلك حول المسمار، ثم أصل طرفَي السلك بالبطارية الأولى. ما عدد المشابك التي جذبها؟</li><li>هل كان توقُّعي صحيحًا؟ أفسِّر نتائجي.</li></ul><div class="box warn" style="font-size:22px;">أحذر. قد يصبح السلك ساخنًا.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>عمل المغناطيس الكهربائي — تابع</h2><span class="src">ص ١٦٦</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – هل كان توقُّعي صحيحًا؟ أفسِّر نتائجي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> كلا التغييرين يزيد عدد المشابك المنجذبة؛ فزيادة <b>التيار</b> وزيادة <b>عدد اللفَّات</b> تقوِّيان المغناطيس الكهربائي. وأقارن الأعداد التي سجَّلتها لأعرف أيُّهما كان أثره أكبر في تجربتي.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المحرِّك الكهربائي</h2><span class="src">ص ١٦٧</span></div>
+<div class="body"><p class="t">هناك أجهزةٌ تستخدم المغناطيس الكهربائي، منها المحرِّك الكهربائي، وهو جهازٌ يحوِّل الطاقة الكهربائية إلى طاقةٍ حركية.</p><p class="t">يتكوَّن <b>المحرِّك الكهربائي</b> البسيط من ثلاثة أجزاءٍ رئيسة، هي: مصدر طاقةٍ كهربائية، ومغناطيس، وملفٌّ سلكيٌّ مثبَّتٌ على محور الدوران. ومحور الدوران قضيبٌ حرُّ الدوران.</p><p class="t">يزوِّد مصدر الطاقة المحرِّك بالتيار الكهربائي. يمرُّ التيار في أسلاك الملفِّ مكوِّنًا مغناطيسًا كهربائيًّا. فيتحرَّك المغناطيس الكهربائي جيئةً وذهابًا بتأثير مغناطيس المحرِّك. وباستمرار تأثير القوة المغناطيسية يستمرُّ الملفُّ في الدوران في المجال المغناطيسي. ومحور الدوران عادةً ما يكون متَّصلًا بعجلةٍ أو تروسٍ أو أيِّ أداةٍ دوَّارةٍ أخرى.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المحرِّك الكهربائي — تابع</h2><span class="src">ص ١٦٧</span></div>
+<div class="body"><div class="box ask" style="font-size:24px;"><b>أقرأ الشكل:</b> ماذا يحدث لمحور الدوران عندما يدور الملفّ؟ <span class="muted">إرشاد: أنظر كيف تمَّ توصيل الملفّ.</span></div><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>يدور محور الدوران</b> مع الملفِّ؛ لأن الملفَّ مثبَّتٌ عليه، فتنتقل الحركة إلى العجلة أو الأداة المتَّصلة به.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٧</h2><span class="src">ص ١٦٧</span></div>
+<div class="body"><div class="qa"><p class="q">مشكلةٌ وحلّ: كيف يمكن زيادة قوة المجال المغناطيسي لمغناطيسٍ كهربائي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>بزيادة <b>التيار الكهربائي</b> المارِّ في السلك، وزيادة <b>عدد لفَّات</b> السلك، ولفِّ السلك حول <b>قلبٍ من الحديد</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٧ — تابع</h2><span class="src">ص ١٦٧</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: هل يتغيَّر المغناطيس الكهربائي عند استخدام قلبٍ من الخشب؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نعم، يصبح أضعف</b>؛ لأن الخشب لا يركِّز خطوط المجال المغناطيسي كما يفعل الحديد.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المولِّد الكهربائي؟</h2><span class="src">ص ١٦٨</span></div>
+<div class="body"><p class="t">المولِّد الكهربائي عكس المحرِّك الكهربائي؛ <b>فالمولِّد الكهربائي</b> يحوِّل الطاقة الحركية إلى طاقةٍ كهربائية. يتكوَّن المولِّد الكهربائي من الأجزاء نفسها التي يتكوَّن منها المحرِّك الكهربائي، وهي مصدر الطاقة الكهربائية، والمغناطيس، والملفُّ السلكي المثبَّت على محور الدوران.</p><p class="t">وعندما يتحرَّك محور الدوران ليدير الملفَّ بين قطبَي مغناطيسٍ فإن المجال المغناطيسي بين القطبين يولِّد تيارًا كهربائيًّا في أسلاك الملفّ؛ حيث إن استمرار حركة الملفِّ في المجال المغناطيسي يدفع الشحنات الكهربائية داخل السلك إلى الحركة مكوِّنةً تيارًا كهربائيًّا.</p><div class="box ask" style="font-size:24px;"><b>أقرأ الشكل — كيف تعمل المولِّدات الكهربائية؟</b> كيف يضيء المصباح في الشكل؟ <span class="muted">إرشاد: أنظر إلى حركة الملفِّ بين قطبَي المغناطيس.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المولِّد الكهربائي؟ — تابع</h2><span class="src">ص ١٦٨</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تدير طاقة <b>الرياح أو الماء</b> المروحة ومحور الدوران، فيدور <b>الملفُّ بين قطبَي المغناطيس</b>، فيتولَّد تيارٌ كهربائيٌّ يسري في أسلاك التوصيل إلى المصباح فيضيء.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٨</h2><span class="src">ص ١٦٨</span></div>
+<div class="body"><div class="qa"><p class="q">مشكلةٌ وحلّ: كيف تحوِّل المولِّدات الكهربائية الطاقة الحركية إلى كهرباء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تُدار الملفَّات بين قطبَي مغناطيسٍ (بالرياح أو الماء أو غيرها)، فيدفع المجال المغناطيسي الشحنات في أسلاك الملفِّ إلى الحركة، فيتولَّد <b>تيارٌ كهربائي</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٦٨ — تابع</h2><span class="src">ص ١٦٨</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: فيمَ تتشابه المحرِّكات والمولِّدات الكهربائية؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تتكوَّن من <b>الأجزاء نفسها</b> (مغناطيس، ملفٌّ سلكيٌّ على محور دوران، ومصدر/دائرة كهربائية)، وكلاهما يعتمد على العلاقة بين الكهرباء والمغناطيسية؛ لكنَّ عملهما متعاكس.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المغناطيسات</h3><p>المغناطيسات أجسامٌ لها القدرة على جذب بعض المعادن، وتولِّد مجالاتٍ مغناطيسية.</p></div><div class="card"><h3>المحرِّكات الكهربائية</h3><p>المحرِّكات الكهربائية تحوِّل الطاقة الكهربائية إلى طاقةٍ ميكانيكية.</p></div><div class="card"><h3>المولِّدات الكهربائية</h3><p>المولِّدات الكهربائية تحوِّل الطاقة الميكانيكية إلى طاقةٍ كهربائية.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات — أنظِّم أفكاري:</b> أعمل مطوية الكتاب، وألخِّص فيها ما قرأتُ عن المغناطيسية: المغناطيسات — المحرِّكات الكهربائية — المولِّدات الكهربائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفردات: المغناطيس الناشئ عن مرور تيارٍ كهربائيٍّ في سلكٍ يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المغناطيس الكهربائي</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – مشكلةٌ وحلّ: كيف تجعل المغناطيس الكهربائي أقوى؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المشكلة:</b> مغناطيسٌ كهربائيٌّ ضعيف. <b>خطوات الحل:</b> أزيد التيار (بطاريةٌ إضافية)، وأزيد عدد اللفَّات، وأستخدم قلبًا من الحديد. <b>الحل:</b> مغناطيسٌ كهربائيٌّ أقوى يجذب مشابك أكثر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التفكير الناقد: عندما يمرُّ تياران كهربائيان في سلكين في اتجاهٍ واحدٍ فإن السلكين يتجاذبان. لماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأن كلَّ سلكٍ يمرُّ فيه تيارٌ ينشأ حوله <b>مجالٌ مغناطيسي</b>، فيؤثِّر كلُّ مجالٍ في السلك الآخر، وعندما يكون التياران في اتجاهٍ واحدٍ تكون القوة بينهما <b>تجاذبًا</b>. <span class="muted">(توضيحٌ إضافي.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥)</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختار الإجابة الصحيحة: ما الذي يحوِّل الطاقة الكهربائية إلى طاقةٍ حركية؟<br>أ – المولِّد الكهربائي.   ب – المحمصة الكهربائية.   جـ – المروحة الكهربائية.   د – المصباح الكهربائي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ – المروحة الكهربائية (فيها محرِّكٌ كهربائي).</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥) — تابع</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – السؤال الأساسي: ما العلاقة بين الكهرباء والمغناطيسية؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التيار الكهربائي يولِّد مجالًا مغناطيسيًّا</b> (المغناطيس الكهربائي والمحرِّك)، و<b>حركة ملفٍّ في مجالٍ مغناطيسيٍّ تولِّد تيارًا كهربائيًّا</b> (المولِّد). فهما مرتبطان، ويستخدم الإنسان هذه العلاقة في كثيرٍ من الأجهزة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والكتابة · العلوم والصحة</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="qa"><p class="q">الألعاب المغناطيسية: يوجد في بعض الألعاب مغناطيسات. أختار إحدى الألعاب، وأصف اللعبة ودور المغناطيس فيها.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> لعبة صيد الأسماك المغناطيسية: في طرف السنَّارة مغناطيسٌ صغير، وفي كلِّ سمكةٍ قطعةٌ حديدية، فيجذب المغناطيس السمكة فأصطادها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والكتابة · العلوم والصحة — تابع</h2><span class="src">ص ١٦٩</span></div>
+<div class="body"><div class="qa"><p class="q">المغناطيس الكهربائي في الطبّ: أبحث كيف يستخدم المغناطيس الكهربائي في بعض الأجهزة الطبية، وأكتب تقريرًا عن ذلك.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> يُستخدم في جهاز <b>التصوير بالرنين المغناطيسي</b> لتصوير أعضاء الجسم من الداخل دون جراحة، ويُستخدم أيضًا لإزالة الشظايا الحديدية الصغيرة من العين.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">قراءة علمية</span><h2>عمل المحرِّكات</h2><span class="src">ص ١٧٠ – ١٧١</span></div>
+<div class="body"><p class="t">تشارك المجمِّدات (الثلَّاجات)، والمكانس الكهربائية، ومجفِّفات الشعر، والمراوح في احتواء كلٍّ منها على محرِّكٍ كهربائي. ونحن نستخدم المحرِّكات اليوم بفضل كلٍّ من جوزيف هنري وميشيل فاراداي. ففي عام ١٨٣١م اكتشف هذان العالمان كيف تُستخدم المغناطيسات الكهربائية. وقد تمكَّن الناس اليوم من تحويل الطاقة الكهربائية إلى حركة.</p><p class="t">عمل توماس دافنبورت حدَّادًا في مدينة فيرمونت. وقد تعلَّم عن المغناطيسات الكهربائية، وبعد سنواتٍ قليلةٍ من اكتشافات هنري وفاراداي قام بصنع أوَّل محرِّكٍ بسيط، يعتمد استخدامه على المغناطيسات الكهربائية؛ لفصل الحديد عن الحديد الخام.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">قراءة علمية</span><h2>عمل المحرِّكات — تابع</h2><span class="src">ص ١٧٠ – ١٧١</span></div>
+<div class="body"><p class="t">لم يمضِ وقتٌ طويلٌ حتى بدأ الناس في اختراع آلاتٍ حديثةٍ استخدمت المحرِّكات. فالغسالات الكهربائية تمَّ اختراعها بداية القرن الماضي، واستخدمت محرِّكًا لغسل الملابس، ومحرِّكًا آخر يتحكَّم في دخول وخروج الماء. بعض السيارات البدائية اعتمدت في حركتها على الطاقة الكهربائية. أمَّا اليوم فتستخدم السيارات الجديدة المحرِّكات الكهربائية بالإضافة إلى محرِّكات البنزين (الهجينة). تفيدنا المحرِّكات بطرقٍ عدَّة. هل هناك آلاتٌ أخرى تستخدم المحرِّكات الكهربائية؟</p></div></section>
+<section class="slide"><div class="head"><span class="tag">قراءة علمية</span><h2>عمل المحرِّكات — تابع</h2><span class="src">ص ١٧٠ – ١٧١</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:16%">العام</th><th>الحدث</th></tr><tr><td>١٨٣١م</td><td>جوزيف هنري ومايكل فاراداي استخدما المغناطيسات الكهربائية في الحصول على حركة.</td></tr><tr><td>١٨٨٢م</td><td>شويلر ويلر اخترع المروحة الكهربائية.</td></tr><tr><td>١٨٩٩م</td><td>شركة بيكر للسيارات صنعت المحرِّكات الهجينة التي استُخدمت في صناعة أوَّل سيارةٍ تعمل بهذا النوع من المحرِّكات.</td></tr><tr><td>١٩٠١م</td><td>سيسل بوث اخترع عربة الكنس الكهربائية البريطانية الحمراء.</td></tr><tr><td>١٩٠٨م</td><td>شركة هرلي أنتجت الغسالات الكهربائية.</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">قراءة علمية</span><h2>أكتب عن: مشكلةٌ وحلّ</h2><span class="src">ص ١٧١</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>مشكلةٌ وحلّ:</b> المشكلة هي أن بعض الأشياء التي تحتاج إلى حلّ. الحلُّ هو خطَّةٌ تساعدني على التخلُّص من المشكلة.</div><div class="qa"><p class="q">ما المشكلة التي قام توماس دافنبورت بحلِّها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المشكلة:</b> فصل الحديد عن الحديد الخام. <b>الحل:</b> صنع أوَّل محرِّكٍ بسيطٍ يعتمد على المغناطيسات الكهربائية.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">قراءة علمية</span><h2>أكتب عن: مشكلةٌ وحلّ — تابع</h2><span class="src">ص ١٧١</span></div>
+<div class="body"><div class="qa"><p class="q">أكتب عن مشكلةٍ لديَّ؛ كالفوضى في غرفةٍ ما. كيف يمكن لجهازٍ كهربائيٍّ يستخدم محرِّكًا كهربائيًّا أن يساعدني على حلِّ هذه المشكلة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> <b>المشكلة:</b> غبارٌ وأوساخٌ على أرضية غرفتي. <b>الحل:</b> استخدام <b>المكنسة الكهربائية</b> التي يدير محرِّكها مروحةً تشفط الأوساخ بسرعة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣)</h2><span class="src">ص ١٧٢</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الدرس الأول</h3><p>الحرارة تنتقل من جسمٍ إلى جسمٍ أبرد منه. وتنتقل الحرارة بالتوصيل والحمل والإشعاع.</p></div><div class="card"><h3>الدرس الثاني</h3><p>التيار الكهربائي شحناتٌ كهربائيةٌ تسري في مسارٍ مغلق.</p></div><div class="card"><h3>الدرس الثالث</h3><p>المغناطيس يجذب بعض الموادّ. المغناطيس الكهربائي ملفٌّ يمرُّ فيه تيارٌ كهربائي.</p></div></div><div class="box note" style="font-size:22px;">أكمل كلًّا من الجمل التالية بالعبارة المناسبة: <b>محرِّكٌ كهربائي — التفريغ الكهربائي — موادُّ عازلة — مجالٌ مغناطيسي — الدائرة الكهربائية — الحمل</b></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ١٧٢</span></div>
+<div class="body"><div class="qa"><p class="q">١ – حركة الكهرباء الساكنة تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التفريغ الكهربائي</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ١٧٢</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – تنتقل الحرارة في السوائل والغازات بـ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الحمل</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ١٧٢</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – سريان التيار الكهربائي في مسارٍ مغلقٍ يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الدائرة الكهربائية</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (٤ – ٦)</h2><span class="src">ص ١٧٢</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – الأرض محاطةٌ بـ……… غير مرئي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>مجالٍ مغناطيسي</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (٤ – ٦) — تابع</h2><span class="src">ص ١٧٢</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – يدور الخلَّاط الكهربائي بفعل ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>محرِّكٍ كهربائي</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (٤ – ٦) — تابع</h2><span class="src">ص ١٧٢</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – تُصنع مقابض أواني الطبخ من ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>موادَّ عازلة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والمفاهيم العلمية (٧ – ٩)</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – السبب والنتيجة: لمس طالبٌ مقبض الباب الحديدي، فأحسَّ بلسعةٍ كهربائيةٍ خفيفة. كيف حدث ذلك؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>السبب:</b> تجمَّعت شحناتٌ كهربائيةٌ ساكنةٌ على جسمه (مثلًا من المشي على السجَّاد). <b>النتيجة:</b> عند لمس المقبض انتقلت الشحنات إليه سريعًا (<b>تفريغٌ كهربائي</b>) فأحسَّ باللسعة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والمفاهيم العلمية (٧ – ٩) — تابع</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – أستنتج: لديَّ جسمان؛ أحدهما ينجذب إلى المغناطيس، والآخر لا ينجذب إليه. ما الذي أستنتجه عن كلٍّ منهما؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الجسم الذي ينجذب مصنوعٌ من <b>الحديد أو النيكل أو الكوبلت</b>، والآخر مصنوعٌ من مادةٍ <b>لا تنجذب</b> إلى المغناطيس (مثل الخشب أو البلاستيك).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والمفاهيم العلمية (٧ – ٩) — تابع</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – التفكير الناقد: ما أنسب الموادِّ لصناعة أكواب المشروبات الساخنة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الموادُّ العازلة</b> مثل الفلين أو البلاستيك أو الكرتون المقوَّى؛ لأنها تحافظ على حرارة المشروب ولا تحرق اليد.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والمفاهيم العلمية (١٠ – ١٢)</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – قصَّةٌ شخصية: أكتب قصَّةً أبيِّن فيها أهمية الكهرباء في حياتنا.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> قصَّة يومٍ انقطعت فيه الكهرباء: لم يعمل المكيِّف ولا الثلاجة ولا الإنارة، ولم أستطع شحن جهازي… ثم عادت الكهرباء فشعرتُ بقيمتها وتعلَّمتُ ترشيد استهلاكها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والمفاهيم العلمية (١٠ – ١٢) — تابع</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">١١ – صوابٌ أم خطأ: يعمل المحرِّك الكهربائي على تحويل الطاقة الحركية إلى طاقةٍ كهربائية. هل هذه العبارة صوابٌ أم خطأ؟ أوضِّح إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>خطأ</b>؛ المحرِّك يحوِّل الطاقة <b>الكهربائية إلى حركية</b>، أمَّا الذي يحوِّل الحركية إلى كهربائية فهو <b>المولِّد</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والمفاهيم العلمية (١٠ – ١٢) — تابع</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٢ – أختار الإجابة الصحيحة: وجه الشبه بين الشمس والمصباح الكهربائي أن كليهما:<br>أ – ينتج كهرباء.   ب – يضيء بنفسه.   جـ – يعكس الضوء.   د – يصدر ضوءًا وحرارة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – يصدر ضوءًا وحرارة.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>الفكرة العامة · التقويم الأدائي</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٣ – الفكرة العامة: كيف نستخدم الطاقة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>نستخدم <b>الطاقة الحرارية</b> في التدفئة والطبخ، و<b>الطاقة الكهربائية</b> في الإضاءة وتشغيل الأجهزة، ونحوِّلها بالمحرِّكات إلى <b>حركة</b>، ونولِّدها بالمولِّدات من حركة الرياح والماء، ونستخدم المغناطيس الكهربائي في رفع الموادِّ والأجهزة الطبية.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>الفكرة العامة · التقويم الأدائي — تابع</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><p class="t"><b>التقويم الأدائي — إنتاج الطاقة:</b> معظم الأجهزة المنزلية تحوِّل الكهرباء إلى أشكالٍ أخرى من الطاقة. ما الأجهزة التي تعمل بالكهرباء في منزلي؟ ١. أكتب ستَّة أجهزةٍ أخرى في الجدول. ٢. أكتب أشكال الطاقة التي ينتجها كلُّ جهازٍ من أشكال الطاقة: الصوت، والضوء، والحركة. ٣. أكتب اسم جهازٍ واحدٍ على الأقلِّ لكلِّ شكلٍ من أشكال الطاقة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>الفكرة العامة · التقويم الأدائي — تابع</h2><span class="src">ص ١٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة نموذجية مقترحة للجدول</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>المكواة ← <b>الحرارة</b> (مثال الكتاب)، المصباح ← الضوء، المروحة ← الحركة، المذياع ← الصوت، الغسالة ← الحركة، الفرن الكهربائي ← الحرارة، التلفاز ← الضوء والصوت.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣)</h2><span class="src">ص ١٧٤</span></div>
+<div class="body"><div class="qa"><p class="q">١ – إذا تلامس جسمان مختلفان في درجتَي حرارتهما فإن:<br>أ – الحرارة تنتقل من الجسم البارد إلى الجسم الساخن.   ب – الحرارة تنتقل من الجسم الساخن إلى الجسم البارد.   جـ – كلا الجسمين يحافظان على طاقتيهما الحرارية.   د – كلا الجسمين يخسر طاقة الحرارة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – الحرارة تنتقل من الجسم الساخن إلى الجسم البارد.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ١٧٤</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أيُّ العبارات التالية تصف بصورةٍ صحيحةٍ سلوك المغناطيسات عندما تكون الأقطاب المتقابلة متشابهة؟<br>أ – تتنافر.   ب – تتجاذب.   جـ – لا تتأثَّر.   د – تهتزُّ جيئةً وذهابًا.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – تتنافر.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ١٧٤</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – الأداة التي تشير إلى جهة القطب الشمالي الأرضي هي:<br>أ – المحرِّك الكهربائي.   ب – القطب الجنوبي.   جـ – القطب الشمالي.   د – البوصلة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – البوصلة.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٤ – ٥)</h2><span class="src">ص ١٧٤ – ١٧٥</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أيُّ من الدوائر الأربع التالية يعمل فيها المصباح والمروحة الكهربائية معًا؟ (أشكال أ – د لدوائر فيها بطاريات ومفتاح ومصباح ومروحة)</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> الدائرة التي يكون فيها <b>مسارٌ مغلقٌ متصل</b> يمرُّ بالبطارية والمصباح والمروحة دون قطع (والمفتاح مغلق). <span class="muted">(ملاحظة للمعلم: تفاصيل الأسلاك في الرسوم صغيرة؛ يُحدَّد الحرف من الكتاب الورقي.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٤ – ٥) — تابع</h2><span class="src">ص ١٧٤ – ١٧٥</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أنظر إلى الشكل (بطاريةٌ يخرج منها سلكا توصيلٍ ١ و٢، وسلكٌ ملتفٌّ حول بوصلة). كيف يمكن أن تجعل إبرة البوصلة تتحرَّك؟<br>أ – أزيل سلك التوصيل الملتفَّ حول البوصلة.   ب – أفصل البطارية عن أسلاك التوصيل.   جـ – أصل سلك التوصيل ١ مع سلك التوصيل ٢.   د – أصل طرف سلك التوصيل ١ مع طرف سلك التوصيل ٢.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ / د – بإغلاق الدائرة (وصل السلكين ١ و٢) فيسري التيار وينشأ مجالٌ مغناطيسيٌّ يحرِّك الإبرة.</b></div></div><div class="box note" style="font-size:22px;"><b>ملاحظة للمعلم:</b> الخياران (جـ) و(د) متقاربان في المعنى (كلاهما يغلق الدائرة)؛ يُرجى اعتماد الحرف وفق مفتاح الإجابة الرسمي.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٧)</h2><span class="src">ص ١٧٥</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أنظر إلى المغناطيس الكهربائي في الشكل (سلكٌ ملفوفٌ حول مسمار يجذب مشابك). أقترح طريقتين يمكنني أن أزيد بهما من قوة المغناطيس.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>(١) <b>زيادة عدد لفَّات</b> السلك حول المسمار. (٢) <b>زيادة التيار</b> الكهربائي (بإضافة بطارية).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٧) — تابع</h2><span class="src">ص ١٧٥</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – ما طرق انتقال الحرارة الثلاث؟ أوضِّح مثالًا يصف انتقال الحرارة في كلِّ طريقة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التوصيل:</b> انتقال الحرارة من اللهب إلى الوعاء. <b>الحمل:</b> انتقال الحرارة في الماء داخل الإبريق. <b>الإشعاع:</b> وصول حرارة الشمس إلى الأرض.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٧) — تابع</h2><span class="src">ص ١٧٥</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">السؤال</th><th>المرجع (ص)</th></tr><tr><td>١</td><td>١٤٠</td></tr><tr><td>٢</td><td>١٦٣</td></tr><tr><td>٣</td><td>١٦٥</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٧) — تابع</h2><span class="src">ص ١٧٥</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">السؤال</th><th>المرجع (ص)</th></tr><tr><td>٤</td><td>١٥٣ – ١٥٤</td></tr><tr><td>٥</td><td>١٦٦ – ١٦٧</td></tr><tr><td>٦</td><td>١٦٦ – ١٦٧</td></tr><tr><td>٧</td><td>١٤٢ – ١٤٣</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (١ – ٢)</h2><span class="src">ص ١٧٦</span></div>
+<div class="body"><div class="qa"><p class="q">١ – ما الذي يقيسه الجهاز المستخدم بالسيارات الذي تراه بالصورة (عدَّاد)؟<br>أ – الاحتكاك.   ب – الجاذبية.   جـ – السرعة.   د – التسارع.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ – السرعة.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (١ – ٢) — تابع</h2><span class="src">ص ١٧٦</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – عندما يركب طفلٌ عربةً ويتزحلق في أثناء لعبه كما في الصورة فإنه ينزلق بسرعةٍ أكبر. ما العبارة التي تفسِّر سبب انزلاقه بسرعةٍ أكبر عندما كان يركب العربة؟<br>أ – قلَّلت عجلات العربة من مقدار الاحتكاك الذي يؤثِّر على المنزلق.   ب – زادت عجلات العربة من مقدار الاحتكاك الذي يؤثِّر على المنزلق.   جـ – قلَّلت عجلات العربة من مقدار الوزن الذي يؤثِّر على المنزلق.   د – زادت عجلات العربة من مقدار الوزن الذي يؤثِّر على المنزلق.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – قلَّلت عجلات العربة من مقدار الاحتكاك.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (٣ – ٤)</h2><span class="src">ص ١٧٦</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – أيُّ التغيُّرات التالية تطرأ عندما تتدحرج كرةٌ معدنيةٌ صاعدةً التلّ؟<br>أ – تزيد سرعتها.   ب – تقلُّ سرعتها.   جـ – يكون التسارع صفرًا.   د – يكون تسارعها أكبر ما يمكن.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – تقلُّ سرعتها.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (٣ – ٤) — تابع</h2><span class="src">ص ١٧٦</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – في سباقٍ للدراجات، يدفع متسابقان درَّاجتين متساويتين في الكتلة بنفس القوة، لكنَّ المتسابق الأول كتلته أقلُّ من كتلة المتسابق الثاني. أيُّ العبارات التالية المتعلِّقة بالقوى والتسارع صحيحة؟<br>أ – إذا أثَّر متسابقان بقوةٍ متساويةٍ يفوز المتسابق ذو الكتلة الأكبر.   ب – إذا أثَّر متسابقان بقوةٍ متساويةٍ يفوز المتسابق ذو الكتلة الأقلّ.   جـ – إذا أثَّر متسابقان بقوةٍ متساويةٍ يتعادل كلا المتسابقين.   د – لا ارتباط بين الكتلة والقوة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – يفوز المتسابق ذو الكتلة الأقلّ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (٥ – ٧)</h2><span class="src">ص ١٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – إذا كان المطلوب تدفئة الغرفة بشكلٍ منتظم، فمن الأفضل وضع فتحات التدفئة قرب ……<br>أ – أرضية الغرفة.   ب – سقف الغرفة.   جـ – نافذة الغرفة.   د – زاوية الغرفة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – أرضية الغرفة؛ لأن الهواء الساخن يصعد إلى أعلى (الحمل) فيدفئ الغرفة كلَّها.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (٥ – ٧) — تابع</h2><span class="src">ص ١٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – كلُّ الموادِّ التالية مناسبةٌ لصناعة أكواب المشروبات الساخنة، ماعدا:<br>أ – الفلين.   ب – البلاستيك.   جـ – الكرتون المقوَّى.   د – الحديد.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – الحديد (موصلٌ جيِّدٌ للحرارة).</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (٥ – ٧) — تابع</h2><span class="src">ص ١٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أحضر سمير مغناطيسًا ووضع بجانبه قطعة خشب، مسمار حديد، وقلم رصاص. أيٌّ من هذه الأجسام ستنجذب إلى المغناطيس؟<br>أ – جميع الأجسام.   ب – مسمار الحديد.   جـ – مسمار الحديد وقلم الرصاص.   د – قطعة الخشب وقلم الرصاص.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – مسمار الحديد.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">القطبان الشمالي والجنوبي لمغناطيسين:</p><div class="opts"><button class="opt" type="button">يتنافران</button><button class="opt" type="button">يتجاذبان</button><button class="opt" type="button">لا يتأثَّران</button><button class="opt" type="button">يختفيان</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">تنجذب إبرة البوصلة بسبب:</p><div class="opts"><button class="opt" type="button">الكهرباء الساكنة</button><button class="opt" type="button">المجال المغناطيسي الأرضي</button><button class="opt" type="button">الجاذبية</button><button class="opt" type="button">الحرارة</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="2"><p class="q">لتقوية المغناطيس الكهربائي:</p><div class="opts"><button class="opt" type="button">نقلِّل اللفَّات</button><button class="opt" type="button">نستخدم قلبًا خشبيًّا</button><button class="opt" type="button">نزيد عدد اللفَّات</button><button class="opt" type="button">نفصل البطارية</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">المولِّد الكهربائي يحوِّل الطاقة:</p><div class="opts"><button class="opt" type="button">الكهربائية إلى حركية</button><button class="opt" type="button">الحركية إلى كهربائية</button><button class="opt" type="button">الحرارية إلى ضوئية</button><button class="opt" type="button">الضوئية إلى صوتية</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">مادةٌ ينجذب إليها المغناطيس:</p><div class="opts"><button class="opt" type="button">الخشب</button><button class="opt" type="button">النيكل</button><button class="opt" type="button">البلاستيك</button><button class="opt" type="button">الزجاج</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">يحتوي على محرِّكٍ كهربائي:</p><div class="opts"><button class="opt" type="button">المصباح</button><button class="opt" type="button">المروحة</button><button class="opt" type="button">المكواة</button><button class="opt" type="button">الترمومتر</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>متى يتجاذب مغناطيسان؟ ومتى يتنافران؟</li><li>أذكر ثلاث طرقٍ لتقوية المغناطيس الكهربائي.</li><li>ما الفرق بين المحرِّك والمولِّد الكهربائي؟</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: المجال المغناطيسي والبوصلة</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">اسحب البوصلة أو انقر في أيِّ مكانٍ حول المغناطيس</span><button class="fBtn ghost" id="t2e3aF">أظهر/أخفِ خطوط المجال</button></div><svg id="t2e3aS" viewBox="0 0 1000 400" style="width:100%;max-height:50vh;cursor:crosshair;touch-action:none"><rect width="1000" height="400" rx="22" fill="#f7f5ee"/><g id="t2e3aL"><path d="M380 180 C 380 125, 620 125, 620 180" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 220 C 380 275, 620 275, 620 220" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 180 C 380 69, 620 69, 620 180" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 220 C 380 330, 620 330, 620 220" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 180 C 380 15, 620 15, 620 180" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 220 C 380 385, 620 385, 620 220" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 180 C 380 -40, 620 -40, 620 180" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 220 C 380 440, 620 440, 620 220" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 180 C 380 -95, 620 -95, 620 180" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 220 C 380 495, 620 495, 620 220" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 180 C 380 -150, 620 -150, 620 180" fill="none" stroke="#c9b37a" stroke-width="2"/><path d="M380 220 C 380 550, 620 550, 620 220" fill="none" stroke="#c9b37a" stroke-width="2"/></g><rect x="400" y="170" width="100" height="60" fill="#d63031"/><rect x="500" y="170" width="100" height="60" fill="#2d6cdf"/><text x="430" y="212" font-size="34" fill="#fff" font-weight="700">N</text><text x="540" y="212" font-size="34" fill="#fff" font-weight="700">S</text><g id="t2e3aC"><circle r="34" fill="#fff" stroke="#555" stroke-width="4"/><g id="t2e3aNd"><path d="M-26 0 L0 -7 L0 7Z" fill="#d63031"/><path d="M26 0 L0 -7 L0 7Z" fill="#2d6cdf"/></g><circle r="4" fill="#333"/></g></svg><div class="fCap">الطرف الأحمر لإبرة البوصلة (قطبها الشمالي) يشير دائمًا مبتعدًا عن القطب الشمالي للمغناطيس ومتَّجهًا نحو قطبه الجنوبي؛ فالأقطاب المختلفة تتجاذب.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مختبر: المغناطيس الكهربائي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">عدد اللفَّات</span><input id="t2e3bT" type="range" min="0" max="50" step="5" value="25" style="width:220px;accent-color:var(--g)"><span class="fPill">عدد البطاريات</span><input id="t2e3bB" type="range" min="0" max="3" value="1" style="width:140px;accent-color:var(--g)"><label class="fPill"><input type="checkbox" id="t2e3bI" checked> مسمار حديد في المركز</label></div><svg viewBox="0 0 1000 340" style="width:100%;max-height:44vh"><rect width="1000" height="340" rx="22" fill="#f6f8fb"/><rect id="t2e3bN" x="300" y="120" width="420" height="34" rx="8" fill="#8d99a6"/><g id="t2e3bW"></g><g id="t2e3bCl"></g><rect x="120" y="230" width="120" height="60" rx="8" fill="#333"/><text x="180" y="315" font-size="22" text-anchor="middle">البطارية</text><text id="t2e3bTx" x="560" y="325" font-size="26" text-anchor="middle" fill="#1b2a4a"></text></svg></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: المولِّد الكهربائي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">سرعة دوران الملف</span><input id="t2e3cV" type="range" min="0" max="10" value="4" style="width:320px;accent-color:var(--g)"></div><svg viewBox="0 0 1000 340" style="width:100%;max-height:46vh"><rect width="1000" height="340" rx="22" fill="#f7f9fc"/><path d="M150 60 L330 60 L330 120 L220 120 L220 220 L330 220 L330 280 L150 280Z" fill="#d63031"/><rect x="150" y="170" width="180" height="110" fill="#2d6cdf"/><text x="300" y="100" font-size="28" fill="#fff">N</text><text x="300" y="262" font-size="28" fill="#fff">S</text><g transform="translate(275 170)"><rect id="t2e3cCoil" x="-40" y="-14" width="80" height="28" rx="6" fill="none" stroke="#c87533" stroke-width="6"/></g><polyline points="315,170 600,170 600,150" fill="none" stroke="#c0392b" stroke-width="4"/><polyline points="315,180 640,180 640,150" fill="none" stroke="#2d6cdf" stroke-width="4"/><rect x="560" y="40" width="240" height="140" rx="14" fill="#f5d33a" stroke="#555" stroke-width="3"/><path d="M590 150 A90 90 0 0 1 770 150" fill="#fff" stroke="#555"/><line id="t2e3cNd" x1="680" y1="150" x2="680" y2="75" stroke="#c0392b" stroke-width="4"/><text x="680" y="205" font-size="22" text-anchor="middle">جهاز قياس التيار</text><text id="t2e3cT" x="500" y="315" font-size="26" text-anchor="middle" fill="#1b2a4a"></text></svg><div class="fCap">عندما يدور الملفُّ في المجال المغناطيسي تدفع قوى المجال المغناطيسي إلكترونات الملف، ويتولَّد تيارٌ كهربائيٌّ يسري في الأسلاك.</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>الأرض <b>مغناطيسٌ عملاق</b>؛ ويعتقد العلماء أن الحديد المنصهر في باطنها يشكِّل مجالها المغناطيسي. (من الكتاب ص ١٦٤)</p></div><div class="fFact"><div class="n">٢</div><p>قطب الأرض المغناطيسي الشمالي <b>قريبٌ من قطبها الجنوبي الجغرافي</b> ولا ينطبق عليه. (من الكتاب ص ١٦٤)</p></div><div class="fFact"><div class="n">٣</div><p>أجسام بعض <b>الطيور</b> تحتوي على مغناطيسٍ طبيعي. (من الكتاب ص ١٦٥)</p></div></div><div class="fCap">جميع الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2e3f"><div class="fCard"><div class="fIn"><div class="fF"><span>القطب</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>طرف المغناطيس، وقوَّته عنده أكبر.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>التجاذب</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>بين الأقطاب المختلفة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>التنافر</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>بين الأقطاب المتشابهة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المجال المغناطيسي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>منطقةٌ حول المغناطيس تظهر فيها قوَّته.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المحرِّك الكهربائي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>كهرباء ← حركة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المولِّد الكهربائي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>حركة ← كهرباء.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2e3fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: تاريخ المحرِّكات</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2e3gP"><button class="fChip" type="button" data-i="0">١٨٣١م: هنري وفاراداي</button><button class="fChip" type="button" data-i="4">١٩٠٨م: الغسالات الكهربائية</button><button class="fChip" type="button" data-i="2">١٨٩٩م: المحرِّكات الهجينة</button><button class="fChip" type="button" data-i="1">١٨٨٢م: المروحة الكهربائية</button><button class="fChip" type="button" data-i="3">١٩٠١م: عربة الكنس الكهربائية</button></div><div class="fSlots" id="t2e3gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div><div class="fSlot">٥</div></div><div class="fFb" id="t2e3gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2e3gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّب أحداث تاريخ المحرِّكات زمنيًّا (ص ١٧٠ – ١٧١).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>صيَّاد المغناطيس</h4><p>اختبر أشياء في بيتك: أيُّها ينجذب إلى مغناطيس الثلاجة؟</p></div><div class="fBox warm"><h4>بوصلتي</h4><p>علِّق مغناطيسًا بخيطٍ وحدِّد به اتجاه الشمال، ثم اتجاه القبلة بمساعدة أسرتك.</p></div><div class="fBox "><h4>محرِّكات بيتي</h4><p>عُدَّ الأجهزة التي فيها محرِّكٌ كهربائي في منزلك.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أصف المغناطيس وقطبيه، وأفسِّر التجاذب والتنافر.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصف المجال المغناطيسي والمجال المغناطيسي الأرضي واستخدام البوصلة.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أوضِّح كيف يعمل المغناطيس الكهربائي وكيف أزيد قوَّته.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أقارن بين المحرِّك الكهربائي والمولِّد الكهربائي.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الرابع الابتدائي — الجزء الثاني من المقرر<br>الوحدة السابعة: القوى والطاقة · الفصل العاشر: الطاقة · الدرس الثالث: المغناطيسية<br>المصدر: كتاب الطالب، صفحات الكتاب: ١٦٠ – ١٧٧ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t2e3a';function $(i){return document.getElementById(c+i);}if(!$('S'))return;var sv=$('S'),drag=false;
+function field(x,y){var N=[420,200],S=[580,200];function f(p,s){var dx=x-p[0],dy=y-p[1],r=Math.max(30,Math.hypot(dx,dy));return [s*dx/(r*r*r),s*dy/(r*r*r)];}var a=f(N,1),b=f(S,-1);return [a[0]+b[0],a[1]+b[1]];}
+function put(x,y){$('C').setAttribute('transform','translate('+x+' '+y+')');var F=field(x,y);var ang=Math.atan2(F[1],F[0])*180/Math.PI+180;$('Nd').setAttribute('transform','rotate('+ang+')');}
+function pt(e){var r=sv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return [(t.clientX-r.left)/r.width*1000,(t.clientY-r.top)/r.height*400];}
+sv.addEventListener('pointerdown',function(e){drag=true;var p=pt(e);put(p[0],p[1]);});sv.addEventListener('pointermove',function(e){if(drag){var p=pt(e);put(p[0],p[1]);}});
+window.addEventListener('pointerup',function(){drag=false;});$('F').onclick=function(){var l=$('L');l.style.display=l.style.display=='none'?'':'none';};put(250,110);})();
+(function(){var c='t2e3b';function $(i){return document.getElementById(c+i);}if(!$('T'))return;var NS='http://www.w3.org/2000/svg';function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function go(){var t=+$('T').value,b=+$('B').value,iron=$('I').checked;$('N').setAttribute('opacity',iron?1:0.12);
+var w='';for(var i=0;i<t;i++){var x=320+i*(380/Math.max(1,t));w+='<ellipse cx="'+x+'" cy="137" rx="6" ry="26" fill="none" stroke="#c87533" stroke-width="4"/>';}
+w+='<polyline points="320,163 320,250 240,250" fill="none" stroke="#c87533" stroke-width="4"/><polyline points="700,163 700,270 240,270" fill="none" stroke="#c87533" stroke-width="4"/>';$('W').innerHTML=w;
+var n=b==0||t==0?0:Math.round(t/5*b*(iron?1.2:0.25));n=Math.min(n,30);var g='';for(var i=0;i<n;i++){var x=330+(i%10)*38,y=165+Math.floor(i/10)*28;g+='<path d="M'+x+' '+y+' l0 18 q0 8 8 8 q8 0 8 -8 l0 -14" fill="none" stroke="#667" stroke-width="3"/>';}$('Cl').innerHTML=g;
+$('Tx').textContent=n?'التقط المغناطيس الكهربائي '+ar(n)+' مشبك ورق':'لا توجد قوة مغناطيسية (لا يسري تيار أو لا توجد لفَّات)';}
+['T','B'].forEach(function(k){$(k).addEventListener('input',go);});$('I').addEventListener('change',go);go();})();
+(function(){var c='t2e3c';function $(i){return document.getElementById(c+i);}if(!$('V'))return;var a=0;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+setInterval(function(){if(!$('V').closest('.slide').classList.contains('on'))return;var v=+$('V').value;a+=v*0.05;var s=Math.cos(a);
+$('Coil').setAttribute('transform','scale(1 '+Math.max(0.08,Math.abs(s)).toFixed(2)+')');var I=v*Math.sin(a);$('Nd').setAttribute('transform','rotate('+(I*7).toFixed(1)+' 680 150)');
+$('T').textContent=v?'يتولَّد تيارٌ كهربائي، ويزداد بزيادة سرعة الدوران':'الملف ساكن: لا يتولَّد تيار';},40);})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2e3f');
+EG.order({pool:'t2e3gP', slots:'t2e3gS', fb:'t2e3gFb', reset:'t2e3gR', n:5});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

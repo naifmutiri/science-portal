@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – ثالث ابتدائي – ف2 – الدرس الثاني: المناخ وفصول السنة</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#DD8E22;--g-dark:#8C5709;--g-light:#FDF2E1}
+.card{border-color:#F3D9AE}
+.cover{background:linear-gradient(140deg,#8C5709 0%,#DD8E22 55%,#F0B65E 100%)}
+.endS{background:linear-gradient(140deg,#8C5709,#DD8E22)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>المناخ وفصول السنة</h1><div class="rule"></div>
+<div class="meta">الصف الثالث الابتدائي<br>الوحدة الرابعة: الطقس والمناخ<br>الفصل الثامن: دورة الماء والمناخ — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أعرِّفُ المناخَ، وأصفُ أنواعَهُ.</li><li>أوضِّحُ أثرَ أشعَّةِ الشَّمسِ في المناخِ.</li><li>أوضِّحُ أثرَ البحارِ والجبالِ وارتفاعِ المكانِ في المناخِ.</li><li>أعرِّفُ فصولَ السَّنةِ الأربعةَ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ٤٦</span></div>
+<div class="body"><div class="box ask" style="font-size:36px;">تنمو شجرةُ الرُّمَّانِ في المناطقِ المعتدلةِ. هلْ يُمكنُ لهذهِ الشَّجرةِ أنْ تنموَ في المكانِ الذي أعيشُ فيهِ؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ٤٨</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المناخُ</h3><p>حالةُ الطَّقسِ في مكانٍ معيَّنٍ على مدى فترةٍ زمنيَّةٍ طويلةٍ.</p></div><div class="card"><h3>فصولُ السَّنةِ</h3><p>أقسامٌ منَ السَّنةِ لكلٍّ منها طقسٌ مميَّزٌ.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>التلخيص</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما العلاقةُ بينَ درجةِ الحرارةِ وهطولِ الأمطارِ؟</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="box idea" style="font-size:25px;"><b>الهدفُ:</b> أقارنُ بينَ موقعَينِ منْ حيثُ درجةُ الحرارةِ وهطولُ الأمطارِ. <span class="muted">(أحتاجُ إلى: أوراقٍ، أقلامٍ، آلةٍ حاسبةٍ)</span></div><p class="t">١ – أدرسُ البياناتِ الموضَّحةَ في الجدولَينِ التَّاليَينِ:</p><table class="cmp"><tr><th style="width:14%">المدينة</th><th>ينا</th><th>فبر</th><th>مار</th><th>أبر</th><th>ماي</th><th>يون</th><th>يول</th><th>أغس</th><th>سبت</th><th>أكت</th><th>نوف</th><th>ديس</th></tr><tr><td>(أ) حرارة</td><td>٢٠</td><td>٢٣</td><td>٢٧</td><td>٣٣</td><td>٣٩</td><td>٤٢</td><td>٤٣</td><td>٤٣</td><td>٤٠</td><td>٣٥</td><td>٢٧</td><td>٢٢</td></tr><tr><td>(ب) حرارة</td><td>٢٠</td><td>٢١</td><td>٢٢</td><td>٢٣</td><td>٢٦</td><td>٢٧</td><td>٢٧</td><td>٢٧</td><td>٢٥</td><td>٢٣</td><td>٢١</td><td>٢٠</td></tr><tr><td>(أ) أمطار</td><td>١٢</td><td>٦</td><td>٣٠</td><td>٢٣</td><td>٦</td><td>٠</td><td>٠</td><td>٠٫٣</td><td>٠</td><td>٢</td><td>٧</td><td>١١</td></tr><tr><td>(ب) أمطار</td><td>١٢</td><td>١٥</td><td>١٨</td><td>٢٠</td><td>١٤</td><td>٥٠</td><td>١٥٧</td><td>١٦٨</td><td>٩٣</td><td>٢٥</td><td>١٠</td><td>١٢</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما العلاقةُ بينَ درجةِ الحرارةِ وهطولِ الأمطارِ؟ — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><p class="t"><span class="muted">الحرارة: معدَّل درجة الحرارة بالوحدة السِّيليزيَّة — الأمطار: معدَّل هطول الأمطار بالملِّيمترات.</span></p></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخدمُ الأرقامَ</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – ما أعلى وما أقلُّ درجةِ حرارةٍ في كلٍّ منَ المدينتَينِ (أ) و(ب)؟ أيُّ المدينتَينِ تتغيَّرُ فيها درجةُ الحرارةِ أكثرَ في أثناءِ السَّنةِ؟ وما كمِّيَّةُ الأمطارِ التي تهطلُ على كلٍّ منَ المدينتَينِ سنويًّا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>(أ):</b> الأعلى ٤٣ سْ والأقلُّ ٢٠ سْ. <b>(ب):</b> الأعلى ٢٧ سْ والأقلُّ ٢٠ سْ. تتغيَّرُ الحرارةُ أكثرَ في <b>المدينةِ (أ)</b> (٢٣ درجةً مقابلَ ٧). مجموعُ الأمطارِ: <b>(أ) ٩٧٫٣ مم</b> تقريبًا، و<b>(ب) ٥٩٤ مم</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخدمُ الأرقامَ — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – أفسِّرُ البياناتِ: أقارنُ درجةَ الحرارةِ وهطولَ الأمطارِ في كلٍّ منَ المدينتَينِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>المدينةُ <b>(أ)</b> حارَّةٌ جدًّا صيفًا وقليلةُ الأمطارِ (مناخٌ حارٌّ وجافٌّ). المدينةُ <b>(ب)</b> معتدلةُ الحرارةِ طوالَ السَّنةِ وكثيرةُ الأمطارِ خاصَّةً في الصَّيفِ (مناخٌ معتدلٌ ورطبٌ).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلصُ النتائج</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أستنتجُ: أيُّ المدينتَينِ أفضلُ لنموِّ شجرةِ الرُّمَّانِ؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>المدينةُ (ب)</b>؛ لأنَّ مناخَها <b>معتدلٌ</b> وأمطارَها أكثرُ، وشجرةُ الرُّمَّانِ تنمو في المناطقِ المعتدلةِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلصُ النتائج — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشفُ أكثرَ — أفسِّرُ البياناتِ: أيُّ البياناتِ في الجدولَينِ توافقُ المناخَ السَّائدَ في منطقتي في الشَّهرِ الحاليِّ؟ كيفَ أعرفُ ذلكَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> أقارنُ درجةَ الحرارةِ وكمِّيَّةَ المطرِ في منطقتي هذا الشَّهرَ (منَ النَّشرةِ الجوِّيَّةِ أو التِّرمومترِ) بقيمِ الشَّهرِ نفسِهِ في الجدولَينِ، وأختارُ الأقربَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المناخُ؟</h2><span class="src">ص ٤٨</span></div>
+<div class="body"><p class="t">يتغيَّرُ الطَّقسُ في المكانِ الذي أعيشُ فيهِ يوميًّا، ولكنْ يبقى المناخُ كما هوَ. <b>فالمناخُ</b> هوَ حالةُ الطَّقسِ في مكانٍ معيَّنٍ على مدى فترةٍ زمنيَّةٍ طويلةٍ.</p><p class="t">ويوصفُ المناخُ بحسبِ درجةِ الحرارةِ وهطولِ الأمطارِ؛ فهوَ حارٌّ وجافٌّ، أو حارٌّ ورطبٌ، أو باردٌ وجافٌّ، أو باردٌ ورطبٌ.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المناخُ؟ — تابع</h2><span class="src">ص ٤٨</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:45%">المكان</th><th>المناخ</th></tr><tr><td>الرِّياض</td><td>حارٌّ وجافٌّ</td></tr><tr><td>موسكو</td><td>باردٌ ورطبٌ</td></tr><tr><td>إندونيسيا</td><td>حارٌّ ورطبٌ</td></tr><tr><td>القارَّة القطبيَّة الجنوبيَّة</td><td>باردٌ وجافٌّ</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الشَّمسُ والمناخُ</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><p class="t">وقد تتنوَّعُ أحوالُ المناخِ، كأنْ يكونَ حارًّا وباردًا ورطبًا وجافًّا على فتراتٍ مختلفةٍ منَ السَّنةِ.</p><p class="t">يعتمدُ مناخُ الأماكنِ المختلفةِ على موقعِها على سطحِ الكرةِ الأرضيَّةِ، وتدورُ الأرضُ حولَ نفسِها بشكلٍ مائلٍ قليلًا مقابلةً للشَّمسِ؛ وبذلكَ تتفاوتُ كمِّيَّاتُ أشعَّتِها السَّاقطةِ على الأرضِ؛ فتسقطُ بشكلٍ مباشرٍ تقريبًا على بعضِ الأماكنِ، فيكونُ الجوُّ فيها حارًّا، وفي أماكنَ أخرى تسقطُ الأشعَّةُ على الأرضِ بخطٍّ مائلٍ فيكونُ مناخُها باردًا بسببِ ميلانِ أشعَّةِ الشَّمسِ.</p><div class="box ask" style="font-size:24px;"><b>أقرأُ الشَّكلَ:</b> في أيِّ المنطقتَينِ: (أ) أمْ (ب) يكونُ المناخُ أكثرَ دفئًا؟ ولماذا؟ <span class="muted">إرشادٌ: حدِّدِ الموقعَ الذي تسقطُ عليهِ أشعَّةُ الشَّمسِ بشكلٍ مباشرٍ.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الشَّمسُ والمناخُ — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>المنطقةُ <b>(أ)</b>؛ لأنَّ أشعَّةَ الشَّمسِ تسقطُ عليها <b>بشكلٍ مباشرٍ</b>، أمَّا (ب) فتسقطُ عليها الأشعَّةُ مائلةً.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٩</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">ألخِّصُ: لماذا تكونُ بعضُ المناخاتِ أكثرَ دفئًا منْ غيرِها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنَّ أشعَّةَ الشَّمسِ تسقطُ عليها <b>بشكلٍ مباشرٍ</b> تقريبًا، أمَّا الأماكنُ التي تسقطُ عليها الأشعَّةُ <b>مائلةً</b> فمناخُها أبردُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٩ — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: ما العلاقةُ بينَ الطَّقسِ والمناخِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المناخُ</b> هوَ حالةُ <b>الطَّقسِ</b> في مكانٍ على مدى فترةٍ طويلةٍ؛ فالطَّقسُ يتغيَّرُ يوميًّا، والمناخُ هوَ النَّمطُ الغالبُ للطَّقسِ عبرَ السِّنينَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما الذي يؤثِّرُ في المناخِ؟</h2><span class="src">ص ٥٠</span></div>
+<div class="body"><p class="t">تعلَّمتُ كيفَ تؤثِّرُ الشَّمسُ في المناخِ. كذلكَ يؤثِّرُ القربُ منَ البحارِ والبحيراتِ الكبيرةِ في المناخِ أيضًا؛ فالبحارُ تحفظُ درجاتِ الحرارةِ لليابسةِ القريبةِ منْ أنْ تصبحَ باردةً جدًّا أو حارَّةً جدًّا، فيكونُ المناخُ في المناطقِ القريبةِ منْ شاطئِ البحرِ معتدلًا لطيفًا أكثرَ منَ المناطقِ البعيدةِ عنهُ.</p><p class="t">ارتفاعُ المكانِ أيضًا يؤثِّرُ في مناخِهِ؛ فدرجةُ الحرارةِ تصبحُ أقلَّ حرارةً كلَّما ارتفعنا في الغلافِ الجوِّيِّ؛ فدرجةُ الحرارةِ والمناخُ في المناطقِ الجبليَّةِ تميلُ إلى البرودةِ أكثرَ منَ المناطقِ المنخفضةِ.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما الذي يؤثِّرُ في المناخِ؟ — تابع</h2><span class="src">ص ٥٠</span></div>
+<div class="body"><p class="t">وتؤثِّرُ الجبالُ أيضًا في تكوُّنِ رطوبةِ المناخِ؛ فقد يكونُ أحدُ جوانبِ الجبلِ رطبًا، بينما الجانبُ المقابلُ يكونُ جافًّا.</p><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note" style="font-size:22px;"><b>ينبع:</b> مناخُها حارٌّ صيفًا، معتدلٌ شتاءً، والرُّطوبةُ غالبًا عاليةٌ على مدارِ السَّنةِ لقربِها منَ البحرِ الأحمرِ.</div></div><div style="flex:1 1 0"><div class="box note" style="font-size:22px;"><b>أبها:</b> مناخُها باردٌ شتاءً، معتدلٌ صيفًا، وتزدادُ الأمطارُ فيها في فصلِ الصَّيفِ.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الجبالُ والرُّطوبةُ</h2><span class="src">ص ٥١</span></div>
+<div class="body"><p class="t">يتحرَّكُ الهواءُ الرَّطبُ منَ البحرِ نحوَ الجبالِ على طولِ الشَّاطئِ، فتدفعُ الجبالُ الهواءَ إلى أعلى بقوَّةٍ، فيبردُ الهواءُ الصَّاعدُ، وتتكوَّنُ الغيومُ، وبعدَها تهطلُ الأمطارُ أو تتساقطُ الثُّلوجُ، وهذا يجعلُ جهةَ الجبالِ المواجهةَ للبحرِ رطبةً.</p><p class="t">أمَّا في الجهةِ الأخرى منَ الجبالِ، وهيَ البعيدةُ عنِ البحرِ فيهبُّ عليها هواءٌ جافٌّ؛ وذلكَ لأنَّ الهواءَ قد فقدَ رطوبتَهُ على جانبِ البحرِ.</p><div class="box note" style="font-size:24px;">جبالُ السَّرواتِ تمنعُ بخارَ الماءِ منَ الوصولِ إلى الجهةِ الأخرى منها.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>مقارنةُ المناخاتِ</h2><span class="src">ص ٥١</span></div>
+<div class="body"><ul class="list num"><li><b>أعملُ نموذجًا.</b> أحضرُ ورقتَينِ، وأكتبُ على الأولى: المدينةُ (أ)، وعلى الورقةِ الثَّانيةِ: المدينةُ (ب). أستخدمُ مصباحًا ضوئيًّا ليمثِّلَ الشَّمسَ. أسلِّطُ المصباحَ فوقَ ورقةِ المدينةِ (أ) مباشرةً على بعدِ ٦ سم. أطلبُ إلى زميلي استخدامَ القلمِ لرسمِ حافَّةِ الضَّوءِ الظَّاهرةِ.</li><li><b>أعملُ نموذجًا.</b> أعيدُ الخطوةَ الأولى على المدينةِ (ب). وأقومُ في هذهِ المرَّةِ بإمالةِ المصباحِ عندَ تسليطِهِ على الورقةِ.</li><li><b>تفسيرُ البياناتِ.</b> فوقَ أيِّ مدينةٍ يكونُ شكلُ ضوءِ المصباحِ أكبرَ؟ وفوقَ أيِّ مدينةٍ تكونُ طاقةُ الشَّمسِ أكثرَ انتشارًا؟</li><li><b>أستنتجُ.</b> أيُّ المدينتَينِ يكونُ مناخُها باردًا؟</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>مقارنةُ المناخاتِ — تابع</h2><span class="src">ص ٥١</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – تفسيرُ البياناتِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>شكلُ الضَّوءِ <b>أكبرُ</b> فوقَ <b>المدينةِ (ب)</b> (المصباحُ مائلٌ)، وطاقةُ الشَّمسِ فوقَها أكثرُ انتشارًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>مقارنةُ المناخاتِ — تابع</h2><span class="src">ص ٥١</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أستنتجُ: أيُّ المدينتَينِ يكونُ مناخُها باردًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>المدينةُ (ب)</b>؛ لأنَّ الأشعَّةَ تسقطُ عليها مائلةً فتنتشرُ الطَّاقةُ على مساحةٍ أكبرَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٥١</h2><span class="src">ص ٥١</span></div>
+<div class="body"><div class="qa"><p class="q">ألخِّصُ: كيفَ تؤثِّرُ الجبالُ المجاورةُ للبحارِ في مناخِ المناطقِ التي تقعُ على جانبيها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تجعلُ الجهةَ <b>المواجهةَ للبحرِ رطبةً</b> (يصعدُ الهواءُ الرَّطبُ فيبردُ ويهطلُ المطرُ)، والجهةَ <b>الأخرى جافَّةً</b> لأنَّ الهواءَ فقدَ رطوبتَهُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٥١ — تابع</h2><span class="src">ص ٥١</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: ماذا يحدثُ لمناخِ مدينةٍ ما إذا تبخَّرتِ البحيراتُ القريبةُ منها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> يصبحُ مناخُها <b>أقلَّ اعتدالًا</b> (أشدَّ حرارةً صيفًا وبرودةً شتاءً) و<b>أكثرَ جفافًا</b>؛ لأنَّ البحيراتِ كانتْ تحفظُ درجاتِ الحرارةِ وتمدُّ الهواءَ بالرُّطوبةِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما فصولُ السَّنةِ؟</h2><span class="src">ص ٥٢</span></div>
+<div class="body"><p class="t">في السَّنةِ الواحدةِ أربعةُ فصولٍ، هيَ: الشِّتاءُ والرَّبيعُ والصَّيفُ والخريفُ. وتُعرَّفُ <b>فصولُ السَّنةِ</b> على أنَّها أقسامٌ منَ السَّنةِ لكلٍّ منها طقسٌ مميَّزٌ. فالشِّتاءُ أبردُ فصلٍ، والصَّيفُ أحرُّ فصلٍ.</p><p class="t">وتختلفُ درجاتُ الحرارةِ في كلِّ فصلٍ منَ الفصولِ بحسبِ طبيعةِ المنطقةِ؛ ففصلُ الشِّتاءِ في مدينةِ أبها مثلًا يختلفُ عنْ فصلِ الشِّتاءِ في مدينةِ جازانَ منْ حيثُ درجةُ الحرارةِ.</p><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note" style="font-size:23px;">تتغيَّرُ هذهِ النَّباتاتُ منْ فصلٍ إلى آخرَ.</div></div><div style="flex:1 1 0"><div class="box note" style="font-size:23px;">تتساقطُ الثُّلوجُ أحيانًا على مدينةِ أبها في فصلِ الشِّتاءِ.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٥٢</h2><span class="src">ص ٥٢</span></div>
+<div class="body"><div class="qa"><p class="q">ألخِّصُ: ما فصولُ السَّنةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>أقسامٌ منَ السَّنةِ لكلٍّ منها طقسٌ مميَّزٌ، وهيَ أربعةٌ: <b>الشِّتاءُ والرَّبيعُ والصَّيفُ والخريفُ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٥٢ — تابع</h2><span class="src">ص ٥٢</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: لماذا يُعدُّ شتاءُ مدينةِ أبها أبردَ منْ شتاءِ مدينةِ جازانَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنَّ أبها تقعُ في منطقةٍ <b>جبليَّةٍ مرتفعةٍ</b>، ودرجةُ الحرارةِ تقلُّ كلَّما ارتفعنا، أمَّا جازانُ فمنخفضةٌ وقريبةٌ منَ البحرِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المناخُ</h3><p>هوَ حالةُ الطَّقسِ في مكانٍ معيَّنٍ على مدى فترةٍ زمنيَّةٍ طويلةٍ.</p></div><div class="card"><h3>عواملُ المناخِ</h3><p>البحارُ والبحيراتُ الكبيرةُ وارتفاعُ المكانِ جميعُها عواملُ تؤثِّرُ في المناخِ.</p></div><div class="card"><h3>فصولُ السَّنةِ</h3><p>تختلفُ فصولُ السَّنةِ منْ منطقةٍ إلى أخرى.</p></div></div><div class="box note" style="font-size:23px;"><b>المطويَّاتُ — أنظِّمُ أفكاري:</b> أعملُ مطويَّةً ألخِّصُ فيها ما تعلَّمتُهُ عنِ المناخِ وفصولِ السَّنةِ: ما المناخُ؟ — ما العواملُ التي تؤثِّرُ في المناخِ؟ — ما فصولُ السَّنةِ؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفرداتُ: ماذا نُسمِّي أوقاتَ السَّنةِ ذاتَ الأنواعِ المختلفةِ منَ الطَّقسِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>فصولَ السَّنةِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – ألخِّصُ: فيمَ تختلفُ المناخاتُ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الملخَّصُ:</b> تختلفُ المناخاتُ في <b>درجةِ الحرارةِ</b> و<b>هطولِ الأمطارِ</b> (حارٌّ وجافٌّ، حارٌّ ورطبٌ، باردٌ وجافٌّ، باردٌ ورطبٌ) تبعًا لميلِ أشعَّةِ الشَّمسِ، والقربِ منَ البحارِ، وارتفاعِ المكانِ، والجبالِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التَّفكيرُ النَّاقدُ: كيفَ أصفُ مناخَ المنطقةِ التي أعيشُ فيها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أصفُهُ بدرجةِ الحرارةِ وكمِّيَّةِ الأمطارِ خلالَ السَّنةِ؛ مثلًا مناخُ الرِّياضِ <b>حارٌّ وجافٌّ</b>: صيفُهُ حارٌّ جدًّا، وأمطارُهُ قليلةٌ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥)</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختارُ الإجابةَ الصَّحيحةَ: أيٌّ ممَّا يأتي يصفُ مناخَ جهةِ الجبالِ المواجهةِ للبحرِ؟<br>أ – حارٌّ.   ب – باردٌ.   جـ – جافٌّ.   د – رطبٌ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – رطبٌ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥) — تابع</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – السُّؤالُ الأساسيُّ: كيفَ يتغيَّرُ مناخُ سطحِ الأرضِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يتغيَّرُ منْ مكانٍ إلى آخرَ بحسبِ <b>زاويةِ سقوطِ أشعَّةِ الشَّمسِ</b> (مباشرةٌ ← حارٌّ، مائلةٌ ← باردٌ)، و<b>القربِ منَ البحارِ</b> (معتدلٌ)، و<b>ارتفاعِ المكانِ</b> (أبردُ)، و<b>الجبالِ</b> (جهةٌ رطبةٌ وأخرى جافَّةٌ).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والفن</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">أحلُّ المسألةَ: في السَّنةِ أربعةُ فصولٍ. ولكلِّ فصلٍ العددُ نفسُهُ منَ الأشهرِ. ما عددُ الأشهرِ في كلِّ فصلٍ؟ أوضِّحُ إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>١٢ ÷ ٤ = <b>٣ أشهرٍ</b> لكلِّ فصلٍ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والفن — تابع</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">أرسمُ لوحةً: أرسمُ لوحةً تمثِّلُ أحدَ فصولِ السَّنةِ موضِّحًا طبيعةَ المناخِ فيهِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> لوحةٌ لفصلِ الشِّتاءِ في أبها: غيومٌ وأمطارٌ وثلوجٌ على الجبالِ، وأشخاصٌ يرتدونَ معاطفَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">الرياضيات في العلوم</span><h2>تحويلُ السَّاعاتِ إلى دقائقَ</h2><span class="src">ص ٥٤</span></div>
+<div class="body"><p class="t">الصَّيفُ أدفأُ فصولِ السَّنةِ، وفيهِ تكونُ إجازةُ المدارسِ، لذا قرَّرَ عمرُ الاشتراكَ في نادي السِّباحةِ الصَّيفيِّ. أنظرُ الجدولَ الذي يوضِّحُ عددَ السَّاعاتِ التي يقضيها عمرُ في السِّباحةِ.</p><table class="cmp"><tr><th style="width:50%">اليوم</th><th>عدد الساعات</th></tr><tr><td>السبت</td><td>٣</td></tr><tr><td>الاثنين</td><td>٢</td></tr><tr><td>الأربعاء</td><td>٤</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">الرياضيات في العلوم</span><h2>تحويلُ السَّاعاتِ إلى دقائقَ — تابع</h2><span class="src">ص ٥٤</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>تحويلُ السَّاعاتِ:</b> أضربُ عددَ السَّاعاتِ في عددِ دقائقِ السَّاعةِ الواحدةِ. ففي السَّاعةِ الواحدةِ ٦٠ دقيقةً. مثالٌ: ٨ ساعاتٍ × ٦٠ دقيقةً = ٤٨٠ دقيقةً.</div><div class="qa"><p class="q">حلُّ المسألةِ: ما عددُ الدَّقائقِ التي يقضيها عمرُ في السِّباحةِ خلالَ الأسبوعِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>٣ + ٢ + ٤ = ٩ ساعاتٍ، و٩ × ٦٠ = <b>٥٤٠ دقيقةً</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">الرياضيات في العلوم</span><h2>تحويلُ السَّاعاتِ إلى دقائقَ — تابع</h2><span class="src">ص ٥٤</span></div>
+<div class="body"><div class="qa"><p class="q">أحسبُ الفرقَ بالدَّقائقِ بينَ أطولِ وقتٍ يقضيهِ عمرُ في السِّباحةِ وأقصرِ وقتٍ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الأطولُ ٤ ساعاتٍ = ٢٤٠ دقيقةً، والأقصرُ ساعتانِ = ١٢٠ دقيقةً؛ الفرقُ = <b>١٢٠ دقيقةً</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣)</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الدرس الأول</h3><p>يتحرَّكُ الماءُ بينَ سطحِ الأرضِ والغلافِ الجوِّيِّ.</p></div><div class="card"><h3>الدرس الثاني</h3><p>تختلفُ المناخاتُ وفصولُ السَّنةِ في أماكنَ مختلفةٍ على الأرضِ.</p></div></div><div class="box note" style="font-size:23px;">أكملُ كلًّا منَ الجملِ التَّاليةِ بالعبارةِ المناسبةِ: <b>المناخُ — التَّكثُّفُ — التَّبخُّرُ — الغيومُ — دورةُ الماءِ — فصولُ السَّنةِ</b></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">١ – يُسمَّى كلٌّ منَ الشِّتاءِ والرَّبيعِ والصَّيفِ والخريفِ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>فصولَ السَّنةِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – تحوُّلُ السَّائلِ إلى غازٍ يُسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التَّبخُّرَ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – تُسمَّى عمليَّةُ تحوُّلِ الغازِ إلى سائلٍ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التَّكثُّفَ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المفردات (٤ – ٦)</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – ……… تجمُّعٌ منْ قطراتِ الماءِ الصَّغيرةِ، أو منْ بلُّوراتِ الثَّلجِ في الجوِّ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الغيومُ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المفردات (٤ – ٦) — تابع</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – حركةُ الماءِ بينَ سطحِ الأرضِ والغلافِ الجوِّيِّ تُسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>دورةَ الماءِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المفردات (٤ – ٦) — تابع</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – تُعرفُ حالةُ الطَّقسِ في مكانٍ معيَّنٍ على مدى فترةٍ زمنيَّةٍ طويلةٍ بـ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المناخِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المهارات والأفكار العلمية (٧ – ٩)</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – ألخِّصُ أثرَ المحيطاتِ والبحارِ في المناخِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تحفظُ البحارُ درجاتِ الحرارةِ لليابسةِ القريبةِ منْ أنْ تصبحَ باردةً جدًّا أو حارَّةً جدًّا، فيكونُ المناخُ قربَ الشَّاطئِ <b>معتدلًا</b>، وتمدُّ الهواءَ <b>بالرُّطوبةِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المهارات والأفكار العلمية (٧ – ٩) — تابع</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – الكتابةُ القصصيَّةُ: أفترضُ أنِّي قطرةٌ صغيرةٌ منَ الماءِ في بركةٍ، وأكتبُ قصَّةً حولَ ما حدثَ لي عندما كنتُ في رحلةٍ في دورةِ الماءِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> «سخَّنتني الشَّمسُ فتبخَّرتُ وصعدتُ عاليًا، ثمَّ بردتُ فتكثَّفتُ معَ صديقاتي فصرنا غيمةً، ثمَّ ثقُلنا فهطلنا مطرًا على جبلٍ، وجريتُ في سيلٍ حتَّى عدتُ إلى البركةِ».</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المهارات والأفكار العلمية (٧ – ٩) — تابع</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">المدينة</th><th>معدَّل سقوط المطر</th></tr><tr><td>أ</td><td>٧٤ سم</td></tr><tr><td>ب</td><td>٣١ سم</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المهارات والأفكار العلمية (٧ – ٩) — تابع</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – تفسيرُ البياناتِ: أنظرُ إلى الجدولِ الذي تقعُ فيهِ كلٌّ منَ المدينةِ (أ) والمدينةِ (ب) في جهتَينِ متقابلتَينِ منَ الجبلِ القريبِ منَ البحرِ. أيُّ المدينتَينِ تقعُ جهةَ الجبلِ المواجهةِ للبحرِ؟ كيفَ أعرفُ ذلكَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المدينةُ (أ)</b>؛ لأنَّ معدَّلَ سقوطِ المطرِ فيها <b>أكبرُ</b>، والجهةُ المواجهةُ للبحرِ تكونُ رطبةً.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المهارات والأفكار العلمية (١٠ – ١٢)</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – التَّفكيرُ النَّاقدُ: ما موقعُ الأماكنِ الباردةِ على سطحِ الأرضِ؟ كيفَ أعرفُ ذلكَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الأماكنُ التي تسقطُ عليها أشعَّةُ الشَّمسِ <b>مائلةً</b> (قربَ القطبَينِ)، و<b>المناطقُ المرتفعةُ</b> كالجبالِ؛ أعرفُ ذلكَ منْ شكلِ سقوطِ الأشعَّةِ ومنْ أنَّ الحرارةَ تقلُّ معَ الارتفاعِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المهارات والأفكار العلمية (١٠ – ١٢) — تابع</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">١١ – التَّفكيرُ النَّاقدُ: يستخدمُ النَّاسُ مياهَ البحيراتِ والجداولِ. لماذا لا تجفُّ هذهِ المياهُ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>بسببِ <b>دورةِ الماءِ</b>؛ فالماءُ الذي يتبخَّرُ أو يُستخدَمُ يعودُ إليها <b>بالهطولِ والجريانِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>المهارات والأفكار العلمية (١٠ – ١٢) — تابع</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">١٢ – صوابٌ أمْ خطأٌ: يعتمدُ مناخُ الأماكنِ المختلفةِ على موقعِها على سطحِ الكرةِ الأرضيَّةِ. هلْ هذهِ العبارةُ صحيحةٌ أمْ خاطئةٌ؟ أفسِّرُ إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>صوابٌ</b>؛ لأنَّ الموقعَ يحدِّدُ زاويةَ سقوطِ أشعَّةِ الشَّمسِ، والقربَ منَ البحارِ، والارتفاعَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>(١٣ – ١٤) والتقويم الأدائي</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">١٣ – فصلُ الصَّيفِ أكثرُ حرارةً منْ فصلِ الشِّتاءِ؛ لأنَّ:<br>أ – هناكَ غيومًا كثيرةً تغطِّي الأرضَ في الشِّتاءِ، فتحجبُ أشعَّةَ الشَّمسِ.   ب – أشعَّةَ الشَّمسِ تسقطُ بصورةٍ مباشرةٍ في فصلِ الصَّيفِ.   جـ – النَّهارَ يكونُ أقصرَ منَ اللَّيلِ في فصلِ الصَّيفِ.   د – أشعَّةَ الشَّمسِ تسقطُ بصورةٍ مباشرةٍ في فصلِ الشِّتاءِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – أشعَّةُ الشَّمسِ تسقطُ بصورةٍ مباشرةٍ في فصلِ الصَّيفِ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>(١٣ – ١٤) والتقويم الأدائي — تابع</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">١٤ – الفكرةُ العامَّةُ: ما العواملُ التي تؤثِّرُ في طبيعةِ مناخِ المنطقةِ التي أعيشُ فيها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>زاويةُ سقوطِ أشعَّةِ الشَّمسِ</b>، و<b>القربُ منَ البحارِ والبحيراتِ</b>، و<b>ارتفاعُ المكانِ</b>، و<b>الجبالُ</b>.</div></div><p class="t"><b>التقويمُ الأدائيُّ — كلماتُ المناخِ:</b> أجمعُ صورًا لمناطقَ مختلفةٍ، وأعملُ منها لوحةً. ثمَّ أسجِّلُ طبيعةَ المناخِ لكلٍّ منها. أيُّ مناخاتِ المناطقِ التي بحثتُ عنها توافقُ مناخَ منطقتي؟ أكتبُ وصفًا لحالةِ المناخِ التي تسودُ المنطقةَ التي أعيشُ فيها، وأوضِّحُ العواملَ التي تؤثِّرُ في مناخِها.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣)</h2><span class="src">ص ٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">١ – بعدَ هطولِ الأمطارِ، يتسرَّبُ بعضُ الماءِ إلى التُّربةِ، ويصبحُ:<br>أ – بخارَ ماءٍ.   ب – مياهًا جوفيَّةً.   جـ – مياهًا مالحةً.   د – مطرًا متجمِّدًا.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – مياهًا جوفيَّةً.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – متى يتكوَّنُ الثَّلجُ؟<br>أ – عندما تصلُ درجةُ حرارةِ الماءِ إلى ما تحتَ درجةِ الصِّفرِ المئويِّ.   ب – عندما تصلُ درجةُ حرارةِ الماءِ إلى أعلى منْ درجةِ الصِّفرِ المئويِّ.   جـ – عندما تصلُ درجةُ الحرارةِ إلى ١٠° مئويَّةٍ.   د – عندما تصلُ درجةُ الحرارةِ إلى ٥° مئويَّةٍ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – عندما تصلُ درجةُ حرارةِ الماءِ إلى ما تحتَ الصِّفرِ المئويِّ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – (صورةُ ملابسَ رطبةٍ على حبلٍ) ماذا سيحدثُ للملابسِ الرَّطبةِ؟ ولماذا؟<br>أ – الرِّياحُ والشَّمسُ تساعدانِ على تبخُّرِ الماءِ منَ الملابسِ الرَّطبةِ في الهواءِ فتجفُّ.   ب – تبقى رطبةً بسببِ الغلافِ الجوِّيِّ.   جـ – الرِّياحُ تزيدُ منْ رطوبةِ الملابسِ.   د – الشَّمسُ تزيدُ منْ رطوبةِ الملابسِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – الرِّياحُ والشَّمسُ تساعدانِ على تبخُّرِ الماءِ فتجفُّ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٤ – ٥)</h2><span class="src">ص ٥٧ – ٥٨</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – يعودُ المناخُ الباردُ في بعضِ المناطقِ منَ الأرضِ إلى:<br>أ – سقوطِ أشعَّةِ الشَّمسِ مباشرةً على سطحِ الأرضِ.   ب – سقوطِ أشعَّةِ الشَّمسِ بشكلٍ مائلٍ على سطحِ الأرضِ.   جـ – قلَّةِ بخارِ الماءِ في الغلافِ الجوِّيِّ.   د – كثرةِ بخارِ الماءِ في الغلافِ الجوِّيِّ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – سقوطِ أشعَّةِ الشَّمسِ بشكلٍ مائلٍ على سطحِ الأرضِ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٤ – ٥) — تابع</h2><span class="src">ص ٥٧ – ٥٨</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – تميلُ درجةُ الحرارةِ في المناطقِ الجبليَّةِ إلى:<br>أ – الزِّيادةِ.   ب – الانخفاضِ.   جـ – الثَّباتِ.   د – التَّغيُّرِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – الانخفاضِ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٨)</h2><span class="src">ص ٥٨</span></div>
+<div class="body"><div class="box note" style="font-size:22px;">الشَّكلُ: دورةُ الماءِ في الطَّبيعةِ — السَّهمُ (١) منَ البحرِ صاعدًا نحوَ الغيومِ، والسَّهمُ (٢) منَ الغيومِ نازلًا نحوَ الجبالِ.</div><div class="qa"><p class="q">٦ – أصفُ كيفَ يتحرَّكُ الماءُ في دورةِ الماءِ. أستخدمُ في إجابتي المفرداتِ: التَّبخُّرُ، التَّكثُّفُ، الهطولُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تسخِّنُ الشَّمسُ مياهَ البحارِ <b>فتتبخَّرُ</b>، ويصعدُ البخارُ فيبردُ <b>ويتكثَّفُ</b> مكوِّنًا الغيومَ، ثمَّ <b>يهطلُ</b> مطرًا أو ثلجًا أو بَرَدًا، ويجري إلى البحارِ أو يتسرَّبُ إلى باطنِ الأرضِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٨) — تابع</h2><span class="src">ص ٥٨</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أقارنُ بينَ الخطوةِ ١ والخطوةِ ٢ الموضَّحةِ في الشَّكلِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الخطوةُ (١) <b>تبخُّرٌ</b>: يتحوَّلُ الماءُ السَّائلُ إلى بخارٍ ويصعدُ. الخطوةُ (٢) <b>هطولٌ</b>: يعودُ الماءُ منَ الغيومِ إلى الأرضِ. الأولى تصعدُ بالماءِ إلى الجوِّ، والثَّانيةُ تُنزلُهُ إلى الأرضِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٨) — تابع</h2><span class="src">ص ٥٨</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – كيفَ يؤثِّرُ تغيُّرُ زاويةِ سقوطِ أشعَّةِ الشَّمسِ على الأرضِ في التَّبخُّرِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>عندما تسقطُ الأشعَّةُ <b>مباشرةً</b> تسخنُ المياهُ أكثرَ <b>فيزدادُ التَّبخُّرُ</b>، وعندما تسقطُ <b>مائلةً</b> تقلُّ الحرارةُ <b>فيقلُّ التَّبخُّرُ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٦ – ٨) — تابع</h2><span class="src">ص ٥٨</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">السؤال</th><th>المرجع (ص)</th></tr><tr><td>١</td><td>٤٠</td></tr><tr><td>٢</td><td>٤٢</td></tr><tr><td>٣</td><td>٣٨</td></tr><tr><td>٤</td><td>٤٩</td></tr><tr><td>٥</td><td>٥٠</td></tr><tr><td>٦ – ٨</td><td>٤٠</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (١ – ٣)</h2><span class="src">ص ٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">١ – يحتاجُ المزارعُ لمعرفةِ الأحوالِ الجوِّيَّةِ لتحديدِ مواعيدِ الزِّراعةِ، ويحتاجُ إليها الطَّيَّارُ ليقودَ طائرتَهُ بأمانٍ. هلْ يحتاجُ الشَّخصُ الذي يسافرُ بالسَّيَّارةِ لمعرفةِ الأحوالِ الجوِّيَّةِ؟ فسِّرْ إجابتَكَ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نعم</b>؛ ليتجنَّبَ السَّفرَ في العواصفِ الرَّمليَّةِ أو الأمطارِ الغزيرةِ والسُّيولِ أو الضَّبابِ التي تحجبُ الرُّؤيةَ وتسبِّبُ الحوادثَ، وليستعدَّ بما يحتاجُهُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أيُّ الصُّورِ التَّاليةِ لا توضِّحُ أحدَ مظاهرِ الطَّقسِ القاسيةِ؟<br>أ – (برقٌ وعاصفةٌ رعديَّةٌ)   ب – (شجرةُ برتقالٍ)   جـ – (عاصفةٌ ثلجيَّةٌ)   د – (عاصفةٌ رمليَّةٌ)</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – صورةُ شجرةِ البرتقالِ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – اخترِ الإجابةَ الصَّحيحةَ، أشكالُ الهطولِ هيَ:<br>أ – الغيومُ – البَرَدُ – الثَّلجُ.   ب – المطرُ – الثَّلجُ – البَرَدُ.   جـ – الثَّلجُ – الماءُ – المطرُ.   د – الغيومُ – المطرُ – البَرَدُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – المطرُ – الثَّلجُ – البَرَدُ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (٤ – ٥)</h2><span class="src">ص ٥٩ – ٦٠</span></div>
+<div class="body"><div class="box note" style="font-size:22px;">في مملكتِنا الحبيبةِ ثلاثُ مدنٍ أ، ب، ج: المدينةُ (أ) مناخُها معظمَ الوقتِ معتدلٌ — المدينةُ (ب) مناخُها معظمَ الوقتِ باردٌ — المدينةُ (ج) مناخُها معظمَ الوقتِ حارٌّ جافٌّ.</div><div class="qa"><p class="q">٤ – حدِّدِ التَّالي: المدينةُ التي تقعُ بالقربِ منَ البحرِ ( ) — المدينةُ التي تقعُ في منطقةٍ صحراويَّةٍ ( ) — المدينةُ التي تقعُ في منطقةٍ جبليَّةٍ ( ).</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>بالقربِ منَ البحرِ:</b> (أ) لأنَّ البحرَ يجعلُ المناخَ معتدلًا. <b>صحراويَّةٌ:</b> (ج) حارٌّ جافٌّ. <b>جبليَّةٌ:</b> (ب) لأنَّ الحرارةَ تقلُّ معَ الارتفاعِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (٢)</span><h2>الأسئلة (٤ – ٥) — تابع</h2><span class="src">ص ٥٩ – ٦٠</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – سوفَ تسافرُ منْ مدينةِ جدَّةَ إلى مدينةِ أبها، اذكرْ أنواعَ الملابسِ والأدواتِ الشَّخصيَّةِ التي تتوقَّعُ أنْ تحتاجَها؟ فسِّرْ إجابتَكَ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> ملابسُ ثقيلةٌ أو معطفٌ، ومظلَّةٌ؛ لأنَّ أبها مدينةٌ <b>جبليَّةٌ مرتفعةٌ</b> فهيَ أبردُ منْ جدَّةَ الساحليَّةِ، وقد تهطلُ فيها الأمطارُ، وفي الشِّتاءِ قد تتساقطُ الثُّلوجُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">حالةُ الطَّقسِ في مكانٍ معيَّنٍ على مدى فترةٍ طويلةٍ:</p><div class="opts"><button class="opt" type="button">الطَّقس</button><button class="opt" type="button">المناخ</button><button class="opt" type="button">الهطول</button><button class="opt" type="button">الفصل</button></div><div class="fb"></div></div><div class="quiz" data-right="0"><p class="q">مناخُ الرِّياضِ:</p><div class="opts"><button class="opt" type="button">حارٌّ وجافٌّ</button><button class="opt" type="button">باردٌ ورطبٌ</button><button class="opt" type="button">حارٌّ ورطبٌ</button><button class="opt" type="button">باردٌ وجافٌّ</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">تقلُّ درجةُ الحرارةِ كلَّما:</p><div class="opts"><button class="opt" type="button">اقتربنا منَ البحر</button><button class="opt" type="button">ارتفعنا في الغلاف الجوي</button><button class="opt" type="button">سقطت الأشعة مباشرة</button><button class="opt" type="button">جاء الصيف</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="2"><p class="q">أبردُ فصولِ السَّنةِ:</p><div class="opts"><button class="opt" type="button">الصَّيف</button><button class="opt" type="button">الرَّبيع</button><button class="opt" type="button">الشِّتاء</button><button class="opt" type="button">الخريف</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">جهةُ الجبلِ المواجهةُ للبحرِ تكونُ:</p><div class="opts"><button class="opt" type="button">جافَّةً</button><button class="opt" type="button">رطبةً</button><button class="opt" type="button">صحراويَّةً</button><button class="opt" type="button">بلا غيوم</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">ساعتانِ تساويانِ:</p><div class="opts"><button class="opt" type="button">٦٠ دقيقة</button><button class="opt" type="button">١٢٠ دقيقة</button><button class="opt" type="button">٢٠٠ دقيقة</button><button class="opt" type="button">٢٤٠ دقيقة</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>ما الفرقُ بينَ الطَّقسِ والمناخِ؟</li><li>أذكرُ عاملَينِ يؤثِّرانِ في المناخِ.</li><li>أذكرُ فصولَ السَّنةِ الأربعةَ.</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مقارنةُ المدينتَينِ (أ) و(ب)</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn on" id="t3c2aT">درجة الحرارة</button><button class="fBtn" id="t3c2aR">هطول الأمطار</button><span class="fPill" style="background:#DD8E22;color:#fff">المدينة (أ)</span><span class="fPill" style="background:#2e7d32;color:#fff">المدينة (ب)</span></div><svg viewBox="0 0 1000 330" style="width:100%;max-height:46vh"><rect width="1000" height="330" rx="22" fill="#fffaf0"/><g id="t3c2aG"></g></svg><div class="box idea" id="t3c2aD" style="font-size:24px"></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: زاويةُ أشعَّةِ الشَّمسِ والحرارةُ</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">زاوية سقوط الأشعة على السطح</span><input id="t3c2bA" type="range" min="15" max="90" value="90" style="width:380px;accent-color:var(--g)"><span class="fPill warn" id="t3c2bV"></span></div><svg viewBox="0 0 1000 360" style="width:100%;max-height:46vh"><rect width="1000" height="360" rx="22" fill="#eef6ff"/><rect x="0" y="270" width="1000" height="90" fill="#d9c49a"/><polygon id="t3c2bB" fill="#ffd54a" opacity=".55"/><rect id="t3c2bSp" y="262" height="16" fill="#ff9800"/><g transform="translate(860 70)"><circle r="34" fill="#ffcf33"/></g><rect x="40" y="40" width="40" height="200" rx="18" fill="#fff" stroke="#557" stroke-width="3"/><rect id="t3c2bT" x="48" width="24" fill="#d63031"/><text id="t3c2bTx" x="560" y="325" font-size="26" text-anchor="middle" fill="#1b2a4a"></text></svg><div class="fCap">حزمة الأشعة نفسها تحمل المقدار نفسه من الطاقة؛ فكلَّما مالت انتشرت على مساحةٍ أكبر فقلَّ تسخينها لكل جزء.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: الجبالُ والرُّطوبةُ</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" id="t3c2cB">أطلق الرياح الرطبة</button></div><svg viewBox="0 0 1000 360" style="width:100%;max-height:46vh"><rect width="1000" height="360" rx="22" fill="#dbeefc"/><path d="M200 320 L500 70 L800 320Z" fill="#8c7b65"/><path d="M200 320 L500 70 L500 320Z" fill="#5d8f3a" opacity=".75"/><path d="M500 70 L800 320 L500 320Z" fill="#d6b77a" opacity=".8"/><rect y="320" width="1000" height="40" fill="#6f8f4c"/><g id="t3c2cR"></g><g id="t3c2cP"></g><g font-size="22"><text x="250" y="350" fill="#fff">الجانب المواجه لمهبِّ الرياح: ممطر</text><text x="700" y="350" fill="#fff" text-anchor="middle">ظلُّ المطر: حارٌّ وجاف</text></g><text x="100" y="60" font-size="22" fill="#1b2a4a">هواءٌ دافئٌ ورطب ←</text></svg><div class="fCap">الهواء الرطب الدافئ يتحرَّك إلى أعلى الجبال فيبرد ويتكثَّف ويهطل، والهواء المتحرِّك إلى أسفل في الجانب الآخر يكون حارًّا وجافًّا.</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>تتساقطُ الثُّلوجُ أحيانًا على <b>مدينةِ أبها</b> في فصلِ الشِّتاءِ. (من الكتاب ص ٥٢)</p></div><div class="fFact"><div class="n">٢</div><p><b>جبالُ السَّرواتِ</b> تمنعُ بخارَ الماءِ منَ الوصولِ إلى الجهةِ الأخرى منها. (من الكتاب ص ٥١)</p></div><div class="fFact"><div class="n">٣</div><p>الرُّطوبةُ في <b>ينبعَ</b> غالبًا عاليةٌ على مدارِ السَّنةِ لقربِها منَ البحرِ الأحمرِ. (من الكتاب ص ٥٠)</p></div></div><div class="fCap">جميع الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t3c2f"><div class="fCard"><div class="fIn"><div class="fF"><span>المناخُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>الطَّقسُ على مدى فترةٍ طويلةٍ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>فصولُ السَّنةِ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>الشِّتاءُ والرَّبيعُ والصَّيفُ والخريفُ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>أشعَّةٌ مباشرةٌ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مناخٌ حارٌّ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>أشعَّةٌ مائلةٌ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مناخٌ باردٌ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>القربُ منَ البحرِ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مناخٌ معتدلٌ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المرتفعاتُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>أبردُ منَ المنخفضاتِ.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t3c2fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: فصولُ السَّنةِ</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t3c2gP"><button class="fChip" type="button" data-i="2">الصَّيف</button><button class="fChip" type="button" data-i="3">الخريف</button><button class="fChip" type="button" data-i="1">الرَّبيع</button><button class="fChip" type="button" data-i="0">الشِّتاء</button></div><div class="fSlots" id="t3c2gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div></div><div class="fFb" id="t3c2gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t3c2gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّبْ فصولَ السَّنةِ كما ذكرَها الكتابُ (ص ٥٢).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>حقيبةُ السَّفرِ</h4><p>قبلَ السَّفرِ ابحثْ معَ أسرتِكَ عنْ مناخِ المدينةِ التي ستزورُها.</p></div><div class="fBox warm"><h4>مناخُ منطقتي</h4><p>صِفْ مناخَ مدينتِكَ: حارٌّ أمْ باردٌ؟ رطبٌ أمْ جافٌّ؟</p></div><div class="fBox "><h4>شجرةُ الرُّمَّانِ</h4><p>هلْ يُمكنُ زراعةُ الرُّمَّانِ في حديقةِ بيتِكَ؟ لماذا؟</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أعرِّفُ المناخَ، وأصفُ أنواعَهُ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أوضِّحُ أثرَ أشعَّةِ الشَّمسِ في المناخِ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أوضِّحُ أثرَ البحارِ والجبالِ وارتفاعِ المكانِ في المناخِ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أعرِّفُ فصولَ السَّنةِ الأربعةَ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الثالث الابتدائي — الجزء الثاني من المقرر<br>الوحدة الرابعة: الطقس والمناخ · الفصل الثامن: دورة الماء والمناخ · الدرس الثاني: المناخ وفصول السنة<br>المصدر: كتاب الطالب، صفحات الكتاب: ٤٦ – ٦٠ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t3c2a',T={"أ":[20, 23, 27, 33, 39, 42, 43, 43, 40, 35, 27, 22],"ب":[20, 21, 22, 23, 26, 27, 27, 27, 25, 23, 21, 20]},R={"أ":[12, 6, 30, 23, 6, 0, 0, 0.3, 0, 2, 7, 11],"ب":[12, 15, 18, 20, 14, 50, 157, 168, 93, 25, 10, 12]},M=["ينا","فبر","مار","أبر","ماي","يون","يول","أغس","سبت","أكت","نوف","ديس"];function $(i){return document.getElementById(c+i);}if(!$('D'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function f(v){return v.toString().replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];}).replace('.','٫');}
+function draw(rain){var A=rain?R['أ']:T['أ'],B=rain?R['ب']:T['ب'],mx=rain?170:45,g='';for(var i=0;i<12;i++){var x=935-i*75,ha=A[i]/mx*250,hb=B[i]/mx*250;
+g+='<rect x="'+(x-30)+'" y="'+(290-ha)+'" width="28" height="'+ha+'" fill="#DD8E22"/><rect x="'+x+'" y="'+(290-hb)+'" width="28" height="'+hb+'" fill="#2e7d32"/><text x="'+(x)+'" y="315" font-size="16" text-anchor="middle">'+M[i]+'</text>';}
+$('G').innerHTML=g;$('T').classList.toggle('on',!rain);$('R').classList.toggle('on',rain);
+$('D').innerHTML=rain?'مجموعُ الأمطارِ في السَّنةِ: (أ) ≈ '+f(97.3)+' مم، (ب) = '+f(594)+' مم. المدينةُ (ب) أكثرُ مطرًا.':'(أ): الأعلى ٤٣ والأقلُّ ٢٠ سْ (تتغيَّرُ ٢٣ درجةً)، (ب): الأعلى ٢٧ والأقلُّ ٢٠ سْ (تتغيَّرُ ٧ درجاتٍ). المدينةُ (أ) تتغيَّرُ فيها الحرارةُ أكثرَ.';}
+$('T').onclick=function(){draw(false);};$('R').onclick=function(){draw(true);};draw(false);})();
+(function(){var c='t3c2b';function $(i){return document.getElementById(c+i);}if(!$('A'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function go(){var a=+$('A').value,r=a*Math.PI/180,w=120,L=w/Math.sin(r),cx=500;
+var dx=Math.cos(r),dy=Math.sin(r),x1=cx-L/2,x2=cx+L/2,len=260;
+$('B').setAttribute('points',[(x1-dx*len)+','+(270-dy*len),(x2-dx*len)+','+(270-dy*len),x2+',270',x1+',270'].join(' '));
+$('Sp').setAttribute('x',x1);$('Sp').setAttribute('width',L);var e=Math.sin(r);var h=40+150*e;$('T').setAttribute('y',236-h);$('T').setAttribute('height',h);
+$('V').textContent=ar(a)+'°';$('Tx').textContent=a>70?'أشعةٌ شبه عمودية: طاقةٌ مركَّزة في مساحةٍ صغيرة — تسخينٌ أكبر (مثل خط الاستواء)':a>40?'أشعةٌ مائلة: الطاقة موزَّعة على مساحةٍ أكبر — تسخينٌ أقل':'أشعةٌ شديدة الميل: الطاقة منتشرة جدًّا — تسخينٌ قليل (مثل المناطق القطبية)';}
+$('A').addEventListener('input',go);go();})();
+(function(){var c='t3c2c';function $(i){return document.getElementById(c+i);}if(!$('B'))return;var NS='http://www.w3.org/2000/svg',P=[],on=false,t=0;
+function path(u){if(u<0.15)return [40+u/0.15*170,240];if(u<0.5){var k=(u-0.15)/0.35;return [210+k*290,240-k*190];}var k=(u-0.5)/0.5;return [500+k*400,50+k*230];}
+$('B').onclick=function(){on=true;};for(var i=0;i<18;i++){var e=document.createElementNS(NS,'circle');e.setAttribute('r',9);$('P').appendChild(e);P.push({e:e,u:i/18});}
+setInterval(function(){if(!$('B').closest('.slide').classList.contains('on')||!on)return;t++;P.forEach(function(p){p.u=(p.u+0.004)%1;var q=path(p.u);p.e.setAttribute('cx',q[0]);p.e.setAttribute('cy',q[1]);
+var col=p.u<0.35?'#e8a33d':p.u<0.5?'#4a90d9':'#d63031';p.e.setAttribute('fill',col);});
+var r='';for(var i=0;i<14;i++){var x=300+(i*29)%200,y=120+((i*41+t*5)%190);if(y>300-(x-200)*0.83+60)continue;r+='<line x1="'+x+'" y1="'+y+'" x2="'+(x-3)+'" y2="'+(y+10)+'" stroke="#1f6fd1" stroke-width="3"/>';}$('R').innerHTML=r;},40);})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t3c2f');
+EG.order({pool:'t3c2gP', slots:'t3c2gS', fb:'t3c2gFb', reset:'t3c2gR', n:4});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

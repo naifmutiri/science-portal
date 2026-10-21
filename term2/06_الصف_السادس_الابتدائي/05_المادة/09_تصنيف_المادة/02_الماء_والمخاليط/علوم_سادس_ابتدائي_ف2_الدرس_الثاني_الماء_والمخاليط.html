@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – سادس ابتدائي – ف2 – الدرس الثاني: الماء والمخاليط</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#9C7B4A;--g-dark:#634C2E;--g-light:#F6F1E8}
+.card{border-color:#E0D0B4}
+.cover{background:linear-gradient(140deg,#634C2E 0%,#9C7B4A 55%,#C4A87A 100%)}
+.endS{background:linear-gradient(140deg,#634C2E,#9C7B4A)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>الماء والمخاليط</h1><div class="rule"></div>
+<div class="meta">الصف السادس الابتدائي<br>الوحدة الخامسة: المادة<br>الفصل التاسع: تصنيف المادة — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">موقع الدرس</span><h2>أين نحن الآن؟</h2><span class="src">ص ٧٠</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الوحدة</h3><p>الوحدة الخامسة: المادة</p></div><div class="card"><h3>الفصل</h3><p>الفصل التاسع: تصنيف المادة</p></div><div class="card"><h3>الدرس</h3><p>الدرس الثاني: الماء والمخاليط</p></div></div><div class="box idea"><b>السؤال الأساسي:</b> كيف تتكوَّن المخاليط؟ وكيف نفصل مكوِّناتها؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أعرِّف المخلوط، وأقارن بين المخلوط والمركَّب.</li><li>أميِّز المخاليط غير المتجانسة: المعلَّق والغروي.</li><li>أصف المحلول والسبيكة والذائبية والمحلول المشبع.</li><li>أستخدم الخصائص الفيزيائية لفصل مكوِّنات المخاليط.</li><li>أشرح التقطير وأهميته.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ٨٢</span></div>
+<div class="body"><div class="box ask" style="font-size:34px;">يطلق الأخطبوط مادةً تسمَّى الحبر، تذوب ببطءٍ في الماء، وتساعد الأخطبوط على تجنُّب الخطر. تذوب موادُّ مختلفةٌ بنسبٍ مختلفة. علامَ يدلُّنا ذوبان مادةٍ ما؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ٨٤</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المخلوط</h3><p>مادتان مختلفتان أو أكثر، تختلطان مع بعضها مع احتفاظ كل مادةٍ بخواصِّها الأصلية.</p></div><div class="card"><h3>قانون حفظ الكتلة</h3><p>الكتلة لا تزيد ولا تنقص في عملية إعداد المخاليط.</p></div><div class="card"><h3>المعلَّق</h3><p>مخلوطٌ مكوَّنٌ من أجزاءٍ ينفصل بعضها عن بعضٍ مع مرور الوقت إذا تُرك ساكنًا.</p></div><div class="card"><h3>الغروي</h3><p>مخلوطٌ تكون فيه دقائق مادةٍ مشتَّتةً أو منتشرةً خلال مادةٍ أخرى، مسبِّبةً منع مرور الضوء من خلاله.</p></div><div class="card"><h3>المحلول</h3><p>مخلوطٌ من مادةٍ تذوب في مادةٍ أخرى، وخصائص جميع أجزائه متشابهة.</p></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس — تابع</h2><span class="src">ص ٨٤</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المذاب</h3><p>المادة التي تذوب.</p></div><div class="card"><h3>المذيب</h3><p>المادة التي يذوب فيها المذاب.</p></div><div class="card"><h3>السبيكة</h3><p>مخلوطٌ مكوَّنٌ من فلزٍّ أو أكثر ممزوجٍ مع موادَّ صلبةٍ أخرى.</p></div><div class="card"><h3>الذائبية</h3><p>أكبر كميةٍ من المذاب يمكن إذابتها في كميةٍ معيَّنةٍ من المذيب.</p></div><div class="card"><h3>التقطير</h3><p>عمليةٌ تُفصل فيها مكوِّنات مخلوطٍ بالتبخير والتكاثف.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>المقارنة</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>هل يمكن فصل مكوِّنات حبر قلم التخطيط؟</h2><span class="src">ص ٨٣</span></div>
+<div class="body"><div class="box idea" style="font-size:25px;"><b>أكوِّن فرضية:</b> أتخيَّل أن ملابسي قد تلطَّخت بحبرٍ تسرَّب من قلم تخطيط. ما أول شيءٍ أفعله لإزالة الحبر عن ملابسي؟ وماذا يمكن أن يحدث لو غُمرت الملابس وعليها الحبر في الماء؟ «إذا غُمرت ملابس عليها بقعٌ من أنواعٍ مختلفةٍ من الحبر في الماء فإنها سوف …».</div><h4 class="hl" style="font-size:30px;margin-bottom:8px">أحتاج إلى</h4><ul class="list"><li>مقص</li><li>ورقة ترشيح</li><li>مسطرة</li><li>ثلاثة أقلام تخطيط سوداء اللون مختلفة الأنواع</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>هل يمكن فصل مكوِّنات حبر قلم التخطيط؟ — تابع</h2><span class="src">ص ٨٣</span></div>
+<div class="body"><ul class="list"><li>مشابك ورق</li><li>كأس بلاستيكية</li><li>ماء</li><li>مناشف ورقية</li></ul><h4 class="hl" style="font-size:30px;margin-bottom:8px">الخطوات</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>هل يمكن فصل مكوِّنات حبر قلم التخطيط؟ — تابع</h2><span class="src">ص ٨٣</span></div>
+<div class="body"><ul class="list num"><li><b>أقيس:</b> أكون حذرًا. أقصُّ ثلاث قطعٍ من ورقة الترشيح؛ طول كلٍّ منها ١٠ سم، وعرضها ٥ سم.</li><li><b>أستخدم المتغيِّرات:</b> أضع نقطة حبرٍ سوداء صغيرة (قطرها حوالي ٠٫٥ سم) على كل ورقة ترشيح باستخدام قلم تخطيطٍ أسود من نوعٍ مختلفٍ في كل مرة، على بُعد ٢ سم من الحافة السفلى.</li><li><b>أجرِّب:</b> أضع إحدى الأوراق داخل الكأس، وأثبِّتها بمشبك، وأضيف الماء إلى الكأس بما يكفي ليلامس طرف الورقة، بحيث يكون سطح الماء أسفل نقطة الحبر.</li><li><b>ألاحظ:</b> بعد (١٠) دقائق أرفع ورقة الترشيح، وأضعها على منشفةٍ ورقية حتى تجفَّ، وأكرِّر الخطوة مع الأوراق الأخرى.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج</h2><span class="src">ص ٨٣</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أفسِّر البيانات: ماذا حدث لنقط الحبر والماء؟ هل تأثَّرت أنواع الحبر الثلاثة بالطريقة نفسها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>صعد الماء في الورقة وحمل الحبر معه، فانفصل الحبر الأسود إلى <b>ألوانٍ مختلفة</b>؛ ولم تتأثَّر الأنواع الثلاثة بالطريقة نفسها، فلكلِّ حبرٍ نمطٌ مختلفٌ من الألوان.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ٨٣</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أستنتج: لماذا أعتقد أن بعض الألوان انتقلت عبر ورق الترشيح مسافةً أكبر من غيرها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> لأن الحبر الأسود <b>مخلوطٌ</b> من عدة ألوان، وبعضها يذوب في الماء أكثر فينتقل معه مسافةً أكبر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ٨٣</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشف أكثر: أغيِّر المواد المستخدمة في النشاط، وأستخدم الكحول الطبي بدل الماء. هل يكون نمط البقع هو نفسه لكل حبر قلمٍ في كل مرة؟ هل يمكن استعمال هذه الطريقة على أنها طريقةٌ موثوقةٌ لتحديد نوع الحبر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> قد يتغيَّر النمط عند تغيير المذيب، لكنه يتكرَّر لكل حبرٍ إذا ثبَّتنا الظروف (المذيب والورق والزمن)؛ لذا تُعدُّ طريقةً موثوقةً للمقارنة بين أنواع الحبر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المخاليط؟</h2><span class="src">ص ٨٤</span></div>
+<div class="body"><p class="t">للوهلة الأولى لا يبدو أن هناك شيئًا مشتركًا بين السَّلَطة وقطعة العملة الفضية والضباب، ومع ذلك فإن كلًّا من هذه الأشياء مخلوط. و<b>المخلوط</b> مادتان مختلفتان أو أكثر، تختلطان مع بعضها مع احتفاظ كل مادةٍ بخواصِّها الأصلية.</p><div class="box idea">وخصائص المواد في المخلوط لا تتغيَّر عندما تُمزج موادُّه معًا، ومثال ذلك السَّلَطة التي يمكن أن تحتوي على طماطم وخيارٍ وغير ذلك من الخضراوات، وعندما تُخلط قطع هذه الخضراوات تبقى قطع الطماطم محافظةً على لونها وشكلها وطعمها. وعادةً يمكن فصل المخلوط إلى مكوِّناته؛ فكما حدث في إعداد السلطة فإنه يمكن فصل مكوِّناتها.</div><div class="muted" style="font-size:24px;line-height:1.5">الصورة (ص ٨٤): الضباب فوق جبال السروات. الضباب مخلوطٌ من الماء والهواء.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المخاليط والمركَّبات</h2><span class="src">ص ٨٤ – ٨٥</span></div>
+<div class="body"><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note"><b>مخلوط</b><br>عند مزج برادة الحديد والكبريت فإن كلًّا منهما يحتفظ بخصائصه. برادة الحديد مادةٌ مغناطيسية، والكبريت مسحوقٌ أصفر؛ لذا يمكن فصل برادة الحديد عن مسحوق الكبريت باستعمال المغناطيس.</div></div><div style="flex:1 1 0"><div class="box warn"><b>مركَّب</b><br>ومع ذلك فإن الحديد والكبريت إذا تم تسخينهما يمكن أن يتَّحدا كيميائيًّا لتكوين مركَّب <b>كبريتيد الحديد</b>، ولهذا المركَّب خصائص فيزيائيةٌ تختلف عن كلٍّ من الحديد والكبريت؛ فلا ينجذب نحو المغناطيس، ولونه ليس لون مسحوق الكبريت المُصفرّ؛ إنه معدنٌ بألوانٍ ناصعةٍ تشبه كثيرًا لون الذهب.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المخاليط غير المتجانسة وحفظ الكتلة</h2><span class="src">ص ٨٥</span></div>
+<div class="body"><p class="t">السَّلَطة مخلوطٌ غير متجانس، أو مخلوطٌ يحتوي على موادَّ يمكن تمييز بعضها من بعض. وقد يحتوي المخلوط على مكوِّناتٍ بمقاديرَ مختلفة، فمخلوط السلطة مثلًا قد يحتوي على طماطم بكمياتٍ كبيرةٍ أو قليلة، ولا توجد قواعد لخلط المواد، وقد يكون أحد مكوِّنات المخلوط في جزءٍ منه أكثر ممَّا في الأجزاء الأخرى. ويشكِّل الكبريت وبرادة الحديد مخلوطًا غير متجانس. وعند تفحُّص مخلوطٍ من الملح والرمل الأبيض قد يبدوان متشابهين لأول وهلة، لكن باستخدام العدسة المكبِّرة يمكن ملاحظة أنهما مختلفان.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المخاليط غير المتجانسة وحفظ الكتلة — تابع</h2><span class="src">ص ٨٥</span></div>
+<div class="body"><p class="t">السوائل والغازات أيضًا تشكِّل مخاليط غير متجانسة؛ ومن ذلك الحليب الطازج، حيث تتكوَّن على سطحه طبقةٌ من الدهون. ويحتوي الغلاف الجوي في يومٍ غائمٍ على مخلوطٍ غير متجانسٍ من الغيوم والهواء. وفي الحقيقة فإن الهواء نفسه مخلوطٌ من غازاتٍ مختلفة.</p><div class="box idea"><b>حفظ الكتلة:</b> إذا أضفتُ ١٠٠ جم من الملح إلى ١٠٠ جم من الرمل فإن الكتلة الكلية لهما ٢٠٠ جم. إن كتلة أيِّ جزءٍ يضاف إلى المخلوط تضاف إلى الكتلة الكلية. وهذا يحقِّق <b>قانون حفظ الكتلة</b>؛ أي أن الكتلة لا تزيد ولا تنقص في عملية إعداد المخاليط.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٨٥</h2><span class="src">ص ٨٥</span></div>
+<div class="body"><div class="qa"><p class="q">أقارن: فيمَ يشبه مخلوط الكبريت وبرادة الحديد مركَّب كبريتيد الحديد، وفيمَ يختلفان؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>يتشابهان</b> في أن كليهما مكوَّنٌ من الحديد والكبريت. <b>ويختلفان</b> في أن المخلوط يحتفظ فيه كلُّ مكوِّنٍ بخصائصه ويمكن فصله بالمغناطيس، أمَّا المركَّب فتتَّحد مكوِّناته كيميائيًّا وتكون له خصائص جديدة (لا ينجذب للمغناطيس ولونه يشبه الذهب).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٨٥ — تابع</h2><span class="src">ص ٨٥</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: أكتب ثلاثة أمثلةٍ لمخاليط غير متجانسةٍ توجد في مدرستي أو صفِّي. وأوضِّح لماذا هي مخاليط غير متجانسة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> رملٌ وحصى في ساحة المدرسة، ومقلمةٌ فيها أقلامٌ وممحاةٌ ومسطرة، وسلطةٌ في المقصف؛ لأنه يمكن تمييز مكوِّناتها بعضها من بعض، وتختلف كمياتها من جزءٍ لآخر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما بعض أنواع المخاليط غير المتجانسة؟</h2><span class="src">ص ٨٦</span></div>
+<div class="body"><p class="t">هناك أنواعٌ متعدِّدةٌ من المخاليط، بعضها لا يمكن تمييز مكوِّناته، حتى لو احتفظت تلك المكوِّنات بخصائصها. ومن أنواع المخاليط غير المتجانسة:</p><ul class="list"><li><b>المعلَّق</b>، مثل: الرمل والماء والزيت والماء.</li><li><b>الغروي</b>، مثل: الحليب والدم.</li></ul><div class="box ask" style="font-size:24px;"><b>أقرأ الصورة:</b> ما الذي اختلط مع الماء، وجعل لونه يتحوَّل إلى البني في الصورة اليمنى؟ <span class="muted">إرشاد: أقارن بين الصورتين.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما بعض أنواع المخاليط غير المتجانسة؟ — تابع</h2><span class="src">ص ٨٦</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الصورة»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>اختلط مع ماء السيل <b>الطين والتربة</b> (دقائق صغيرة معلَّقة) فأصبح لونه بنيًّا، بينما الماء في الصورة الأخرى صافٍ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المعلَّقات والغرويات</h2><span class="src">ص ٨٧</span></div>
+<div class="body"><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note" style="font-size:22px;"><b>المعلَّق</b> مخلوطٌ مكوَّنٌ من أجزاءٍ ينفصل بعضها عن بعضٍ مع مرور الوقت إذا تُرك المخلوط ساكنًا. ويُكتب على المنتجات التي تمثِّل معلَّقات — ومنها الصلصات — عبارة «رُجَّ قبل الاستعمال». ولعمل مخلوطٍ معلَّقٍ أضيف بعض الرمل إلى قارورة ماء، ثم أرجُّها، وألاحظ كيف تتحرَّك دقائق الرمل. ستنفصل دقائق الرمل سريعًا عن الماء، وتستقرُّ في قاع القارورة. دقائق الرمل الصغيرة جدًّا قد تبقى معلَّقةً فترةً طويلة، ويمكنك فصل الدقائق الصغيرة بعملية الترشيح.</div></div><div style="flex:1 1 0"><div class="box note" style="font-size:22px;"><b>الغروي</b> مخلوطٌ تكون فيه دقائق مادةٍ مشتَّتةً أو منتشرةً خلال مادةٍ أخرى، مسبِّبةً منع مرور الضوء من خلاله. فالضباب مادةٌ غرويةٌ لأنه مخلوطٌ يتكوَّن من قطرات ماءٍ دقيقةٍ جدًّا تنتشر بين جزيئات الهواء، والدخان كذلك مادةٌ غرويةٌ يتكوَّن من موادَّ صلبةٍ في غاز، والحليب مادةٌ غرويةٌ يتكوَّن من مادةٍ صلبةٍ في سائل. وفي المادة الغروية تبقى الدقائق منتشرةً؛ لأنها لا تذوب ولا تترسَّب، فالغرويات مخاليط تبدو متجانسة، ولكنها فعلًا غير متجانسة.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٨٧</h2><span class="src">ص ٨٧</span></div>
+<div class="body"><div class="qa"><p class="q">أقارن: فيمَ يختلف المخلوط الغروي عن المخلوط المعلَّق؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>في <b>المعلَّق</b> تنفصل الأجزاء وتترسَّب مع مرور الوقت إذا تُرك ساكنًا، أمَّا في <b>الغروي</b> فتبقى الدقائق منتشرةً لا تذوب ولا تترسَّب، ويبدو متجانسًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٨٧ — تابع</h2><span class="src">ص ٨٧</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: أصف نوع المخلوط المعلَّق الذي يأخذ أطول فترةٍ لتترسَّب دقائقه المعلَّقة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>المعلَّق الذي تكون <b>دقائقه صغيرةً جدًّا</b> (مثل دقائق الطين أو الرمل الناعم جدًّا في الماء).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>هل المحاليل مخاليط متجانسة؟</h2><span class="src">ص ٨٨</span></div>
+<div class="body"><p class="t">عند خلط الملح بالماء يبدو كأن الملح يختفي، لكنه في الواقع ما زال موجودًا، ويمكن تذوُّق طعمه في الماء، ويبدو مذاق المخلوط متشابهًا في جميع أجزاء الكأس. عندما يذوب الملح ينفصل إلى دقائق صغيرةٍ جدًّا، ويشكِّل الملح في الماء محلولًا. و<b>المحلول</b> مخلوطٌ من مادةٍ تذوب في مادةٍ أخرى، وتكون خصائص جميع أجزاء المحلول متشابهة.</p><div class="box idea">يتكوَّن المحلول من جزأين هما: <b>المُذاب</b> وهو المادة التي تذوب، و<b>المُذيب</b> وهو المادة التي يذوب فيها المذاب. ففي محلول الملح والماء يكون الملح هو المذاب، والماء هو المذيب.</div><div class="muted" style="font-size:24px;line-height:1.5">الشكل (ص ٨٨) — المحلول الملحي: دقائق الملح قابلةٌ للذوبان، وعند ذوبانها تبدأ في الانتشار بشكلٍ منتظمٍ في الماء، وتكون النتيجة مخلوطًا متجانسًا في الوعاء.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>السبائك</h2><span class="src">ص ٨٨</span></div>
+<div class="body"><p class="t">ليست جميع المحاليل سائلة؛ فقد تكون صلبةً كما في معظم السبائك. و<b>السبيكة</b> مخلوطٌ مكوَّنٌ من فلزٍّ أو أكثر ممزوجٍ مع موادَّ صلبةٍ أخرى. تُعدُّ معظم السبائك محاليل. تُشكَّل السبائك بتسخين مكوِّناتها وصهرها ومزجها معًا. وعندما يبرد المحلول يصبح صلبًا، وتبقى المكوِّنات ذائبة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>السبائك — تابع</h2><span class="src">ص ٨٨</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:30%">السبيكة</th><th>مكوِّناتها واستخدامها</th></tr><tr><td>الفولاذ</td><td>معظمه من الحديد والكربون، وهو قويٌّ جدًّا، ويُستخدم في البناء.</td></tr><tr><td>الفولاذ المقاوم للصدأ (ستانلس ستيل)</td><td>سبيكةٌ قويةٌ لا تتآكل بسرعةٍ حتى لو تعرَّضت للماء أو الرطوبة؛ ينتج عن خلط كميةٍ كبيرةٍ من الكروم مع الحديد والكربون وفلزاتٍ أخرى.</td></tr><tr><td>البرونز</td><td>يتكوَّن من النحاس والقصدير.</td></tr><tr><td>النحاس الأصفر</td><td>يتكوَّن من النحاس والخارصين.</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الذائبية في المحاليل</h2><span class="src">ص ٨٨ – ٨٩</span></div>
+<div class="body"><p class="t">إذا أضفتُ كميةً قليلةً من السكر إلى الماء نحصل على محلولٍ يسمَّى محلول سكرٍ مخفَّف، ويكون مذاق الماء حلوًا قليلًا. لكن مع إضافة المزيد من السكر إلى المحلول تزيد نسبة المادة المذابة في المحلول، ويعبَّر عن ذلك بأن تركيز السكر في المحلول زائد؛ أي أنه كلَّما أضفتُ كميةً أكبر من السكر إلى المحلول يزيد تركيزه، ويصبح مذاقه أحلى.</p><div class="box idea">هل يمكن إذابة أيِّ كميةٍ من السكر في الماء؟ عند حدٍّ معيَّن ألاحظ أن السكر لا يذوب في الماء، وقد تترسَّب بلوراته في قاع الكأس. ويوصف المحلول في هذه الحالة أنه <b>محلولٌ مشبع</b>، وتسمَّى أكبر كميةٍ من المذاب يمكن إذابتها في كميةٍ معيَّنةٍ من المحلول <b>الذائبية</b>. ذائبية الملح مثلًا ٤٠ جرامًا من الملح في ١٠٠ مل من الماء، وذلك في درجة حرارة الغرفة.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>العوامل المؤثِّرة في الذائبية · المحاليل والسلامة</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><p class="t">وتؤثِّر مجموعةٌ من العوامل في ذائبية المواد، ومنها تحريك المحلول أو تفتيت دقائق المذاب إلى دقائق أصغر لمساعدة المواد المذابة على الذوبان أسرع. وتؤثِّر الحرارة أيضًا في ذائبية المواد؛ فبعض المواد — لا جميعها — يمكن زيادة ذائبيتها بزيادة درجة الحرارة؛ فالسكر وملح الطعام تزيد ذائبيتهما بشكلٍ ملحوظٍ عند زيادة درجة الحرارة. لكن عند وضع زجاجة مشروباتٍ غازيةٍ في جوٍّ دافئٍ يلاحظ تصاعد فقاعات، ممَّا يدلُّ على تصاعد الغازات المذابة فيها؛ أي تقلُّ ذائبية الغازات بزيادة درجة الحرارة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>العوامل المؤثِّرة في الذائبية · المحاليل والسلامة — تابع</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><div class="box warn"><b>المحاليل والسلامة:</b> بعض المحاليل سامَّة، كما أن مزج بعض المحاليل قد يُنتج مركَّباتٍ جديدةً يمكن لبعضها أن يكون خطرًا. لهذا السبب يجب ألَّا تُخلط موادُّ التنظيف المنزلية معًا، ويجب دائمًا قراءة التحذيرات التي على عبوَّات المواد الكيميائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تحضير محلولٍ مشبع</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><ul class="list num"><li><b>أتوقَّع:</b> ما كمية الملح التي يمكن أن تذوب في ١٠٠ مللتر من الماء؟</li><li><b>أقيس:</b> أزن ١٠ جرامات من ملح الطعام باستخدام الميزان.</li><li><b>أجرِّب:</b> أضيف ملح الطعام إلى ١٠٠ مل من الماء في كأسٍ زجاجية، وأحرِّك حتى يذوب الملح كليًّا، ويبدو المحلول صافيًا.</li><li>أكرِّر الخطوتين ٢، ٣ حتى يتوقَّف الذوبان ويبدأ الملح في الترسُّب في قاع الكأس.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تحضير محلولٍ مشبع — تابع</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أستخدم الأرقام: ما كمية الملح التي ذابت في الماء؟ هل كان توقُّعي صحيحًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> نحو <b>٣٠ – ٤٠ جرامًا</b> (٣ – ٤ مرات من الإضافة)؛ والكتاب يذكر أن ذائبية الملح نحو ٤٠ جم في ١٠٠ مل في درجة حرارة الغرفة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تحضير محلولٍ مشبع — تابع</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أستنتج: لماذا لا أرى الملح بعد ذوبانه؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>لأنه انفصل إلى <b>دقائق صغيرةٍ جدًّا</b> انتشرت بانتظامٍ بين جزيئات الماء، فلا تُرى بالعين.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تحضير محلولٍ مشبع — تابع — تابع</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أتوقَّع: اعتمادًا على بياناتي، أقدِّر كمية الملح التي تذوب في لترٍ واحدٍ من الماء في درجة حرارة الغرفة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>اللتر = ١٠ × ١٠٠ مل، إذن نحو <b>١٠ أضعاف</b> ما ذاب في ١٠٠ مل (نحو ٤٠٠ جرام إذا كانت الذائبية ٤٠ جم/١٠٠ مل).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٨٩</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><div class="qa"><p class="q">أقارن: ما الفرق بين المحلول غير المشبع والمشبع؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>غير المشبع</b> يمكن أن يذوب فيه مزيدٌ من المذاب، أمَّا <b>المشبع</b> فقد وصل إلى أكبر كميةٍ من المذاب يمكن إذابتها، وما يُضاف بعدها يترسَّب.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٨٩ — تابع</h2><span class="src">ص ٨٩</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: محلولٌ من السكر في الماء يبدو كأنه مشبع. كيف يمكنني زيادة ذائبية السكر فيه؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>بتسخينه</b> (زيادة درجة الحرارة)؛ فذائبية السكر تزيد بشكلٍ ملحوظٍ عند زيادة درجة الحرارة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف يمكن فصل المخاليط؟</h2><span class="src">ص ٩٠ – ٩١</span></div>
+<div class="body"><p class="t">يمكن فصل أجزاء المخلوط باستخدام طرقٍ فيزيائية. إن الطرق الفيزيائية تساعد على فصل أجزاء المخلوط دون تغيير خصائصها أو نوعها. ومن الطرق المستخدمة لفصل المخاليط:</p><table class="cmp"><tr><th style="width:26%">الطريقة</th><th>كيف تتم؟</th></tr><tr><td><b>المغناطيسية</b></td><td>باستخدام المغناطيس؛ يفصل المغناطيس برادة الحديد عن المواد غير المغناطيسية.</td></tr><tr><td><b>الفصل بالغربال (النَّخْل)</b></td><td>باستخدام الغربال (المنخل)؛ يُستخدم المنخل لفصل موادَّ مختلفة الحجم.</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف يمكن فصل المخاليط؟ — تابع</h2><span class="src">ص ٩٠ – ٩١</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:26%">الطريقة</th><th>كيف تتم؟</th></tr><tr><td><b>الطفو</b></td><td>صبُّ السائل فتطفو أشياء وتبقى أخرى أسفل الإناء؛ تطفو قطع الخشب على سطح الماء، وتترسَّب الصخور في القاع.</td></tr><tr><td><b>الترشيح</b></td><td>باستخدام المرشَّح وورقة الترشيح؛ يمكن استخدام ورقة الترشيح وقمعٍ لفصل الرمل عن الماء.</td></tr><tr><td><b>التبخُّر</b></td><td>تسخين المحلول، يتبخَّر المذيب ويبقى المذاب؛ يتبخَّر الماء من محلول الماء المالح، ويبقى الملح.</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٩١</h2><span class="src">ص ٩١</span></div>
+<div class="body"><div class="qa"><p class="q">أقارن: ما الفرق بين النَّخْل والترشيح؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>النَّخْل</b> يفصل موادَّ صلبةً مختلفة الحجم باستخدام المنخل، أمَّا <b>الترشيح</b> فيفصل دقائق صلبةً صغيرةً (لا تذوب) عن سائلٍ باستخدام ورقة الترشيح والقمع.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٩١ — تابع</h2><span class="src">ص ٩١</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: كيف يمكنني فصل مخلوطٍ مكوَّنٍ من أنواعٍ مختلفةٍ من بذور الفاصولياء المجفَّفة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> باستخدام مناخل بأحجام ثقوبٍ مختلفة (إذا اختلفت أحجامها)، أو بالفرز اليدوي بحسب اللون والشكل.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما التقطير؟</h2><span class="src">ص ٩٢</span></div>
+<div class="body"><p class="t"><b>التقطير</b> عمليةٌ تُفصل فيها مكوِّنات مخلوطٍ بالتبخير والتكاثف، ويمكن إجراء ذلك عن طريق تسخين محلولٍ من الماء والملح؛ حيث لكلٍّ منهما <b>درجة غليانٍ</b> تختلف عن الأخرى؛ فالماء له درجة غليانٍ منخفضةٌ وسيغلي أولًا، ويتحوَّل إلى غاز، ويترك الدورق. أمَّا الملح فيبقى في الدورق؛ لأنه لم يصل إلى درجة غليانه. ثم يتكثَّف بخار الماء في أنبوب التبريد، وينساب إلى دورقٍ آخر. وعند هذه المرحلة يكون قد تمَّ فصل جزأي المحلول تمامًا.</p><div class="box ask" style="font-size:24px;"><b>أقرأ الشكل:</b> ماذا يحدث للماء بعد التسخين؟ <span class="muted">إرشاد: أتتبَّع مسار الماء خلال عملية التقطير.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما التقطير؟ — تابع</h2><span class="src">ص ٩٢</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يسخن الماء <b>ويتبخَّر</b> فيصعد البخار إلى أنبوب التبريد، فيبرد <b>ويتكثَّف</b> إلى ماءٍ سائلٍ ينساب إلى الدورق الآخر (ماءٌ مقطَّرٌ خالٍ من الأملاح).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٩٢</h2><span class="src">ص ٩٢</span></div>
+<div class="body"><div class="qa"><p class="q">أقارن: كيف يختلف التبخُّر عن التكثُّف؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التبخُّر</b> تحوُّل السائل إلى غازٍ بالتسخين، و<b>التكثُّف</b> تحوُّل الغاز (البخار) إلى سائلٍ عند التبريد.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٩٢ — تابع</h2><span class="src">ص ٩٢</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: في المملكة العربية السعودية العديد من محطات تقطير المياه. ما أهمية هذه المحطات؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> تنتج <b>ماءً عذبًا صالحًا للشرب</b> من ماء البحر المالح بفصل الأملاح عنه؛ وهي مهمةٌ لقلَّة مصادر المياه العذبة في المملكة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المخلوط</h3><p>مادتان مختلفتان أو أكثر، تختلطان مع بعضها مع احتفاظ كل مادةٍ بخواصِّها الأصلية.</p></div><div class="card"><h3>المحلول</h3><p>مخلوطٌ من مادةٍ ذائبةٍ في مادةٍ أخرى؛ بحيث تبدو الخصائص متشابهةً في جميع أجزاء المحلول.</p></div><div class="card"><h3>فصل المخاليط</h3><p>يمكن فصل مكوِّنات المخلوط باستخدام الخصائص الفيزيائية للمواد التي تكوِّن هذه المخاليط.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات — أنظِّم أفكاري:</b> أعمل مطويةً كالمبيَّنة في الشكل، أكمل الجمل مبيِّنًا ما تعلَّمته عن المخلوط والمحلول وطرائق فصل المخاليط، وأعطي أمثلةً على ذلك.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفردات: المخلوط الذي يتكوَّن من فلزٍّ أو أكثر وموادَّ صلبةٍ أخرى يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>السبيكة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أقارن: كيف يختلف المُذاب عن المُذيب؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المذاب</b> المادة التي تذوب (مثل الملح)، و<b>المذيب</b> المادة التي يذوب فيها المذاب (مثل الماء)، وكلاهما جزءٌ من المحلول.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التفكير الناقد: كيف أستخدم درجة الغليان ودرجة الذائبية بوصفهما خاصيتين لمادةٍ ما لفصلها عن مخلوط؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>درجة الغليان:</b> أسخِّن المخلوط فتتبخَّر المادة ذات درجة الغليان الأقل أولًا، ثم أكثِّفها (التقطير). <b>الذائبية:</b> أضيف مذيبًا يذيب مادةً دون الأخرى، ثم أرشِّح المادة غير الذائبة، وأبخِّر المذيب لأحصل على المادة الذائبة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦)</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختار الإجابة الصحيحة: أيٌّ ممَّا يأتي غالبًا ما يبطئ عملية الذوبان؟ أ. استخدام قطعٍ كبيرةٍ من المذاب.   ب. تحريك المذاب.   جـ. استخدام قطعٍ صغيرةٍ من المذاب.   د. استخدام كميةٍ قليلةٍ من المذاب.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ. استخدام قطعٍ كبيرةٍ من المذاب.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦) — تابع</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أختار الإجابة الصحيحة: ما نوع المخلوط المكوَّن من الملح والماء؟ أ. مخلوطٌ غير متجانس.   ب. مخلوطٌ متجانس.   جـ. سبيكة.   د. مادةٌ غروية.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب. مخلوطٌ متجانس (محلول).</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦) — تابع</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – السؤال الأساسي: كيف تتكوَّن المخاليط؟ وكيف نفصل مكوِّناتها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تتكوَّن بخلط مادتين أو أكثر مع احتفاظ كل مادةٍ بخصائصها (غير متجانسة كالمعلَّق والغروي، أو متجانسة كالمحلول والسبيكة)، ونفصلها <b>بطرقٍ فيزيائية</b>: المغناطيسية، والنَّخْل، والطفو، والترشيح، والتبخُّر، والتقطير.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والكتابة · العلوم والمجتمع</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">الكتابة التفسيرية — فصل المخاليط: أكتب فقرةً أشرح فيها كل خطوةٍ من الخطوات التي أقترح استخدامها لكي أفصل مخلوطًا من برادة الحديد والكبريت وكرات زجاجية.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أولًا أستخدم <b>المنخل</b> لفصل الكرات الزجاجية الكبيرة. ثم أمرِّر <b>المغناطيس</b> (داخل كيسٍ بلاستيكي) فوق الباقي فتنجذب برادة الحديد ويبقى مسحوق الكبريت.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والكتابة · العلوم والمجتمع — تابع</h2><span class="src">ص ٩٣</span></div>
+<div class="body"><div class="qa"><p class="q">أبحث في الفلزات: أقرأ عن السبائك الآتية: النحاس الأصفر، البرونز، الفولاذ. وأبيِّن كيف استُخدمت هذه المخاليط في الفن والعمارة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> البرونز في صناعة التماثيل والأجراس والميداليات، والنحاس الأصفر في الزخارف والمقابض والآلات الموسيقية، والفولاذ في هياكل المباني والجسور والأبراج.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>كيف يمكن فصل المخلوط؟ — استقصاءٌ مبني</h2><span class="src">ص ٩٤</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>أكوِّن فرضية:</b> كيف يمكن استخدام الخواص الفيزيائية لفصل مكوِّنات المخلوط بعضها عن بعض؟ إذا مزجنا الملح، والحصى، والرمل، وبرادة الحديد، وخرزًا بلاستيكيًّا معًا فعندها يمكن استخدام الخواص الفيزيائية الآتية لفصل الأجزاء في المخلوط: …</div><h4 class="hl" style="font-size:30px;margin-bottom:8px">أحتاج إلى</h4><ul class="list"><li>ملعقة</li><li>موادّ لإعداد المخلوط</li><li>كأس بلاستيكية</li><li>منخل</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>كيف يمكن فصل المخلوط؟ — استقصاءٌ مبني — تابع</h2><span class="src">ص ٩٤</span></div>
+<div class="body"><ul class="list"><li>صحن زجاجي عميق</li><li>كيس بلاستيكي</li><li>مغناطيس</li><li>قمع</li><li>ورقة ترشيح</li></ul><h4 class="hl" style="font-size:30px;margin-bottom:8px">أختبر فرضيتي</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>كيف يمكن فصل المخلوط؟ — استقصاءٌ مبني — تابع</h2><span class="src">ص ٩٤</span></div>
+<div class="body"><ul class="list num"><li>آخذ ملعقةً من كلٍّ من الملح والرمل والحصى وبرادة الحديد والخرز البلاستيكي، وأضعها جميعًا في كأسٍ بلاستيكية، وأسجِّل ملاحظاتي بعد كل خطوة.</li><li><b>أجرِّب:</b> أضع المنخل فوق الصحن الزجاجي، وأسكب المخلوط فيه، وأهزُّه حتى يتوقَّف سقوط أيِّ دقائق منه، وأنقل المواد التي بقيت في المنخل إلى وعاءٍ آخر.</li><li>أقلب الكيس البلاستيكي، وأضع داخله مغناطيسًا، ثم أمرِّره فوق الصحن. أقلب الكيس مرةً أخرى لتجميع المواد التي التقطها المغناطيس.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أختبر فرضيتي — تابع وأستخلص النتائج</h2><span class="src">ص ٩٥</span></div>
+<div class="body"><ul class="list num"><li>أضيف الماء إلى ما تبقَّى من المخلوط حتى يصل مستواه إلى ارتفاع ٢ سم فوق المواد الموجودة في الوعاء، وأستخدم الملعقة لجمع المواد التي طفت على سطح الماء، وأضعها جانبًا.</li><li>أحرِّك المخلوط، وأضع ورقة الترشيح في القمع، وأسكب المخلوط فيه، وأستخدم كأسًا زجاجيةً لتجميع الماء الراشح.</li><li><b>ألاحظ:</b> أترك كأس الماء في مكانٍ جافٍّ ودافئٍ مدة يومين.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أختبر فرضيتي — تابع وأستخلص النتائج — تابع</h2><span class="src">ص ٩٥</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أستنتج: ما العملية المسؤولة عن فصل الماء عن الملح؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التبخُّر</b>؛ يتبخَّر الماء ويبقى الملح في الكأس.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أختبر فرضيتي — تابع وأستخلص النتائج — تابع</h2><span class="src">ص ٩٥</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – أتواصل: أشارك زملائي في مناقشة كيفية فصل مكوِّنات المخلوط المختلفة. أقارن نتائجي مع فرضيتي، وأراجعها، وأعدِّلها إذا لزم الأمر.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> الحصى بالمنخل، وبرادة الحديد بالمغناطيس، والخرز البلاستيكي بالطفو، والرمل بالترشيح، والملح بالتبخُّر؛ وهذا يتَّفق مع الفرضية.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>استقصاءٌ موجَّه · استقصاءٌ مفتوح</h2><span class="src">ص ٩٥</span></div>
+<div class="body"><div class="qa"><p class="q">تصميم طريقةٍ مناسبةٍ لفصل المخاليط: كيف يمكنني تصميم طريقةٍ لفصل مخلوطٍ من موادَّ مختلفة؟ أصنع مخلوطًا من أوراق الشاي والسكر وقطعٍ من الرخام وقطعٍ من الفلين، ثم أكتب: «إذا كان لديَّ مخلوطٌ من أوراق الشاي والسكر وقطعٍ من الرخام وقطعٍ من الفلين، فإنني …». هل تمكَّنتُ من فصل المواد المكوِّنة للمخلوط باتباع الخطوات التي حدَّدتها في خطَّتي أم قمتُ بتعديل بعض الخطوات لتنفيذ ذلك؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> … فإنني أفصل قطع الرخام الكبيرة <b>بالمنخل</b>، ثم أضيف الماء فيطفو <b>الفلين</b> فأجمعه، ثم أرشِّح لفصل <b>أوراق الشاي</b>، ثم أبخِّر الماء ليبقى <b>السكر</b>. وقد أحتاج إلى تعديل الخطوات إذا علقت بعض الأوراق بالفلين.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>استقصاءٌ موجَّه · استقصاءٌ مفتوح — تابع</h2><span class="src">ص ٩٥</span></div>
+<div class="body"><div class="box note" style="font-size:23px;"><b>استقصاءٌ مفتوح:</b> هل يمكنني تعلُّم أشياء أكثر عن المخاليط؟ كيف يؤثِّر رجُّ المخلوط وتحريكه في المخاليط المختلفة؟ أصمِّم تجربة، أكتب خطواتها ليتمكَّن زملاءٌ آخرون من اتباع خطواتي لتنفيذ التجربة. <b>أتذكَّر:</b> أطرح سؤالًا ← أكوِّن فرضية ← أختبر فرضيتي ← أستخلص النتائج.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الدرس الأول</h3><p>تحدِّد الخصائص الفيزيائية للأجسام وظائفها وتفاعلها مع الأجسام الأخرى.</p></div><div class="card"><h3>الدرس الثاني</h3><p>يمكن للمواد أن تمتزج معًا لتكوين مخلوط، وتحافظ كل مادةٍ في المخلوط على خصائصها.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات:</b> أُلصق المطويات التي صنعتها في كل درسٍ على ورقةٍ كبيرة. أستعين بهذه المطويات على مراجعة ما تعلَّمته في هذا الفصل.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (١ – ٤)</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><p class="t">أكمل كلًّا من الجمل الآتية بالمفردة المناسبة: <b>الخصائص الفيزيائية، الكتلة، المخلوط، السبيكة، الجسم الصلب، المحلول، التبخُّر</b></p><div class="qa"><p class="q">١ – ……… مخلوطٌ من فلزٍّ أو أكثر مع موادَّ صلبةٍ أخرى.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>السبيكة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (١ – ٤) — تابع</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – ……… مادتان مختلفتان أو أكثر، تختلطان مع بعضها مع احتفاظ كل مادةٍ بخواصِّها الأصلية.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المخلوط</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (١ – ٤) — تابع</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – العملية التي يتحوَّل فيها السائل إلى غازٍ تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التبخُّر</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (١ – ٤) — تابع</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – صفات المادة التي يمكن ملاحظتها وقياسها دون تغيير في طبيعتها تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الخصائص الفيزيائية</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (٥ – ٧)</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – المخلوط المتجانس المكوَّن من مادةٍ مذابةٍ في مادةٍ أخرى يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المحلول</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (٥ – ٧) — تابع</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – ……… هي مقدار ما في الجسم من مادة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الكتلة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (٥ – ٧) — تابع</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – ……… تكون جزيئاته متراصَّةً ومتلاصقةً وتهتزُّ في مكانها.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الجسم الصلب</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (٨ – ١٠)</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – أقارن: ما طرائق الفصل التي يمكن أن أستخدمها لفصل مكوِّنات مخلوط ماءٍ مالحٍ مع رمل؟ وما الخصائص الفيزيائية التي أختبرها في كل طريقة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الترشيح</b> لفصل الرمل (خاصية الذوبان وحجم الحبيبات: الرمل لا يذوب ولا يمرُّ من ورقة الترشيح)، ثم <b>التبخُّر</b> أو التقطير لفصل الملح عن الماء (درجة الغليان).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (٨ – ١٠) — تابع</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – الكتابة الخيالية: أتخيَّل نفسي بطلًا، وحُجزتُ في قلعةٍ من الجليد. كيف يمكنني تغيير الخصائص الفيزيائية للجليد لأتمكَّن من مغادرة القلعة؟ أكتب قصةً أصف فيها هروبي من القلعة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أستخدم مصدرًا للحرارة (مثل الشمس عبر عدسةٍ مكبِّرة أو مشعل) لأُذيب جزءًا من جدار الجليد فيتحوَّل من الحالة الصلبة إلى السائلة، فأفتح ممرًّا وأخرج.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (٨ – ١٠) — تابع</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – أقيس: أصف طريقتين لقياس حجم متوازي مستطيلاتٍ مصنوعٍ من الحديد.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>١) أقيس الطول والعرض والارتفاع بالمسطرة وأحسب: الحجم = ل × ض × ع. ٢) أغمره في ماءٍ داخل مخبارٍ مدرَّج وأقيس حجم الماء المُزاح.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (١١ – ١٣)</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">١١ – التفكير الناقد: أفترض أنني حضَّرتُ حساءً، وأردتُ أن تبقى مكوِّناته معلَّقةً فيه أكبر فترةٍ ممكنة، فماذا أفعل؟ أوضِّح إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أقطِّع المكوِّنات أو أطحنها إلى <b>دقائق صغيرةٍ جدًّا</b> وأحرِّكه باستمرار؛ لأن الدقائق الصغيرة تبقى معلَّقةً فترةً أطول، والتحريك يمنع ترسُّبها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (١١ – ١٣) — تابع</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">١٢ – أفسِّر البيانات: أيُّ المواد الآتية تطفو على الماء، وأيُّها يغرق؟ (الريش ٠٫٠٠٢٥ — ماء ١ — فولاذ ٧٫٨ جم/سم³)</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الريش يطفو</b> لأن كثافته أقل من كثافة الماء، و<b>الفولاذ يغرق</b> لأن كثافته أكبر من كثافة الماء.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (١١ – ١٣) — تابع</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">١٣ – صواب أم خطأ: الماء المالح مخلوط. ويمكن فصل مكوِّناته بعضها عن بعض. هل هذه العبارة صحيحةٌ أم خاطئة؟ أفسِّر إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>صحيحة</b>؛ فالماء المالح محلول (مخلوطٌ متجانس)، ويمكن فصل الملح عن الماء بالتبخير أو التقطير.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (١٤ – ١٥)</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">١٤ – أختار الإجابة الصحيحة: تمثِّل الصورة المجاورة محلولًا من مادتين. أيُّ العبارات الآتية تصف المحلول؟ أ. ذوبان غازٍ في سائل.   ب. ذوبان سائلٍ في غاز.   جـ. ذوبان صلبٍ في سائل.   د. ذوبان سائلٍ في صلب.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ. ذوبان صلبٍ في سائل.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والأفكار العلمية (١٤ – ١٥) — تابع</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">١٥ – الفكرة العامة: ما خصائص الأنواع المختلفة من المادة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>للمادة <b>كتلةٌ وحجمٌ وكثافة</b>، وتوجد في حالاتٍ (صلبة وسائلة وغازية)، ولها <b>خصائص فيزيائية</b> تميِّزها (اللون، القساوة، الموصلية، المغناطيسية، درجة الغليان، الذائبية)؛ وقد تكون <b>مخاليط</b> تحتفظ مكوِّناتها بخصائصها ويمكن فصلها بطرقٍ فيزيائية.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التقويم الأدائي</span><h2>لغز الحجم</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><p class="t"><b>الهدف:</b> أعرف هل يتغيَّر الحجم عندما تمتزج مادتان معًا.</p><ul class="list num"><li>لإعداد شرابٍ باستخدام مسحوق عصير، ما كمية الماء التي أحتاج إليها؟ وما كمية المسحوق التي أضيفها إلى الماء؟ أتوقَّع حجم المحلول الكلي للشراب.</li><li>أقيس كمية كلٍّ من الماء ومسحوق العصير، كلٌّ على حدة. أضيف المسحوق إلى الماء وأحرِّك المزيج، وأقيس الحجم الكلي للشراب. أسجِّل قياساتي وملاحظاتي في جدول بيانات.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">التقويم الأدائي</span><h2>لغز الحجم — تابع</h2><span class="src">ص ٩٧</span></div>
+<div class="body"><div class="qa"><p class="q">أحلِّل نتائجي: هل حقَّقت التجربة توقُّعاتي؟ أوضِّح ذلك.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> غالبًا يكون الحجم الكلي <b>أقل قليلًا</b> من مجموع الحجمين؛ لأن دقائق المسحوق الذائبة تنتشر في الفراغات بين جزيئات الماء، أمَّا الكتلة فتبقى مجموع الكتلتين (حفظ الكتلة).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (١ – ٢)</h2><span class="src">ص ٩٨</span></div>
+<div class="body"><div class="qa"><p class="q">١ – أدرس الشكل (مخبار ماءٍ عند ٤٠ مل، والآخر بعد إضافة الحجر عند ٦٥ مل). ما حجم الحجر المبيَّن في الشكل؟ أ. ٢٥ مل   ب. ٤٠ مل   جـ. ٦٥ مل   د. ١٠٥ مل</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ. ٢٥ مل (٦٥ − ٤٠).</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (١ – ٢) — تابع</h2><span class="src">ص ٩٨</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أيُّ المواد الآتية يُنصح باستخدامها لتغليف سلكٍ نحاسيٍّ موصولٍ بالكهرباء؟ أ. المطاط   ب. الحديد   جـ. الألومنيوم   د. الذهب</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ. المطاط (عازل).</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٣ – ٤)</h2><span class="src">ص ٩٨</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:50%">المادة</th><th>الكثافة جم/سم³</th></tr><tr><td>الفلين</td><td>٠٫٢٤</td></tr><tr><td>الفحم الحجري</td><td>١٫٥١</td></tr><tr><td>الجليد</td><td>٠٫٩٢</td></tr><tr><td>الصابون الصلب</td><td>٠٫٨٠</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٣ – ٤) — تابع</h2><span class="src">ص ٩٨</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – أدرس الجدول. أيُّ المواد لا يمكن أن تطفو فوق سطح الماء؟ أ. الفلين   ب. الفحم   جـ. الجليد   د. الصابون الصلب</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب. الفحم (كثافته ١٫٥١ أكبر من الماء).</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٣ – ٤) — تابع</h2><span class="src">ص ٩٨</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – ما نوع المخلوط الذي يتكوَّن من حبيباتٍ من الرمل والماء؟ أ. متجانس   ب. معلَّق   جـ. مستحلب   د. غروي</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب. معلَّق.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٥ – ٦)</h2><span class="src">ص ٩٨ – ٩٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أيُّ الخصائص الفيزيائية التالية يمكن الاستفادة منها لاختيار طريقةٍ مناسبةٍ لفصل مكوِّنات مخلوط الرمل الناعم ونشارة الخشب بعضهما عن بعض؟ أ. الكثافة   ب. الذوبان في الماء   جـ. حجم الحبيبات   د. المغناطيسية</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ. الكثافة؛ عند إضافة الماء تطفو نشارة الخشب ويترسَّب الرمل.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٥ – ٦) — تابع</h2><span class="src">ص ٩٨ – ٩٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – ماذا يمكن أن يحدث عند الاستمرار في إضافة الملح إلى كأسٍ من الماء مع التحريك عند درجة حرارة الغرفة؟ أ. ستذوب الكمية كلُّها   ب. سيتغيَّر لون الماء   جـ. ستذوب كميةٌ محدودةٌ من الملح، ثم تترسَّب الكمية الأخرى في قاع الكأس   د. ستترسَّب الكمية كلُّها</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ. ستذوب كميةٌ محدودةٌ من الملح، ثم تترسَّب الكمية الأخرى في قاع الكأس.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أجيب عن الأسئلة (٧ – ٨)</h2><span class="src">ص ٩٩</span></div>
+<div class="body"><p class="t">٧ – تختلف ذائبية المواد الصلبة في المذيبات، ويبيِّن الرسم البياني الآتي ذائبية كلٍّ من ملح الطعام، والسكر والخميرة في ١٠٠ مل من الماء عند درجة حرارة الغرفة. <span class="muted">(الرسم في الكتاب: السكر الأعلى، ثم ملح الطعام، ثم الخميرة الأقل.)</span></p><div class="qa"><p class="q">أ. أيُّ الموادِّ أقلُّ ذائبيةً في الماء، وأيُّها أكثر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الأقل ذائبية: <b>الخميرة</b>، والأكثر ذائبية: <b>السكر</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أجيب عن الأسئلة (٧ – ٨) — تابع</h2><span class="src">ص ٩٩</span></div>
+<div class="body"><div class="qa"><p class="q">ب. ما الظرفان المستخدمان في هذا الرسم البياني اللذان جعلا عملية مقارنة ذائبية المواد صحيحة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>استخدام <b>الكمية نفسها من الماء</b> (١٠٠ مل)، و<b>درجة الحرارة نفسها</b> (درجة حرارة الغرفة).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أجيب عن الأسئلة (٧ – ٨) — تابع</h2><span class="src">ص ٩٩</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – كيف يمكن فصل مكوِّنات مخلوطٍ من الملح والرمل الناعم الأبيض؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>أضيف <b>الماء</b> فيذوب الملح، ثم <b>أرشِّح</b> فيبقى الرمل على ورقة الترشيح، ثم <b>أبخِّر</b> الماء الراشح فيبقى الملح.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أتحقَّق من فهمي</h2><span class="src">ص ٩٩</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:25%">السؤال</th><th>المرجع</th><th>السؤال</th><th>المرجع</th></tr><tr><td>١</td><td>٧٤ – ٧٥</td><td>٢</td><td>٧٨</td></tr><tr><td>٣</td><td>٧٦ – ٧٧</td><td>٤</td><td>٨٥ – ٨٦</td></tr><tr><td>٥</td><td>٩٠ – ٩١</td><td>٦</td><td>٨٨ – ٨٩</td></tr><tr><td>٧</td><td>٨٨ – ٨٩</td><td>٨</td><td>٩٠ – ٩١</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">في محلول السكر في الماء، المذيب هو:</p><div class="opts"><button class="opt" type="button">السكر</button><button class="opt" type="button">الماء</button><button class="opt" type="button">الكأس</button><button class="opt" type="button">الملعقة</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">الحليب مثالٌ على مخلوط:</p><div class="opts"><button class="opt" type="button">معلَّق</button><button class="opt" type="button">غروي</button><button class="opt" type="button">سبيكة</button><button class="opt" type="button">محلول صلب</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="2"><p class="q">طريقةٌ لفصل برادة الحديد عن الرمل:</p><div class="opts"><button class="opt" type="button">الترشيح</button><button class="opt" type="button">التبخُّر</button><button class="opt" type="button">المغناطيسية</button><button class="opt" type="button">الطفو</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">البرونز سبيكةٌ من:</p><div class="opts"><button class="opt" type="button">الحديد والكربون</button><button class="opt" type="button">النحاس والقصدير</button><button class="opt" type="button">النحاس والخارصين</button><button class="opt" type="button">الحديد والكروم</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">ذائبية الغازات في الماء عند زيادة درجة الحرارة:</p><div class="opts"><button class="opt" type="button">تزيد</button><button class="opt" type="button">تقلُّ</button><button class="opt" type="button">لا تتغيَّر</button><button class="opt" type="button">تتضاعف</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="2"><p class="q">أضفتُ ٥٠ جم ملح إلى ٢٠٠ جم ماء، الكتلة الكلية:</p><div class="opts"><button class="opt" type="button">٢٠٠ جم</button><button class="opt" type="button">١٥٠ جم</button><button class="opt" type="button">٢٥٠ جم</button><button class="opt" type="button">٥٠ جم</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أذكر الفرق بين المخلوط والمركَّب.</li><li>أرتِّب خطوات فصل مخلوط: رمل + ملح + برادة حديد.</li><li>لماذا تُعدُّ محطات تقطير المياه مهمةً في المملكة؟</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: فصل ألوان الحبر على ورقة الترشيح</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">الزمن</span><input id="t2s6aT" type="range" min="0" max="100" value="0" style="width:440px;accent-color:var(--g)"><span class="fPill warn" id="t2s6aV">٠ دقائق</span></div><svg viewBox="0 0 1000 390" style="width:100%;max-height:48vh"><rect width="1000" height="390" rx="22" fill="#eef4fb"/><rect id="t2s6aW" x="200" y="310" width="600" height="30" fill="#7cc4f2" opacity=".6"/><rect id="t2s6aF" x="200" y="300" width="600" height="10" fill="#cfe8fb" opacity=".6"/><rect x="245" y="40" width="110" height="300" fill="#fff" stroke="#bbb"/><ellipse id="t2s6a0_0" cx="300" cy="290" rx="14" ry="10" fill="#1b1b1b" data-sp="1.0" opacity=".9"/><text x="300" y="370" font-size="24" text-anchor="middle" fill="#334">قلم أ</text><rect x="445" y="40" width="110" height="300" fill="#fff" stroke="#bbb"/><ellipse id="t2s6a1_0" cx="500" cy="290" rx="14" ry="10" fill="#3b5bd6" data-sp="0.55" opacity=".9"/><ellipse id="t2s6a1_1" cx="500" cy="290" rx="14" ry="10" fill="#7a2bb0" data-sp="0.85" opacity=".9"/><text x="500" y="370" font-size="24" text-anchor="middle" fill="#334">قلم ب</text><rect x="645" y="40" width="110" height="300" fill="#fff" stroke="#bbb"/><ellipse id="t2s6a2_0" cx="700" cy="290" rx="14" ry="10" fill="#e0a020" data-sp="0.35" opacity=".9"/><ellipse id="t2s6a2_1" cx="700" cy="290" rx="14" ry="10" fill="#d0306a" data-sp="0.6" opacity=".9"/><ellipse id="t2s6a2_2" cx="700" cy="290" rx="14" ry="10" fill="#2a8f6a" data-sp="0.9" opacity=".9"/><text x="700" y="370" font-size="24" text-anchor="middle" fill="#334">قلم جـ</text></svg><div class="fCap">يصعد الماء في ورقة الترشيح، فيحمل كلَّ لونٍ من مكوِّنات الحبر مسافةً مختلفة.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: متى يصبح المحلول مشبعًا؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">ملح مضاف (جم)</span><input id="t2s6bG" type="range" min="0" max="60" value="0" style="width:420px;accent-color:var(--g)"><span class="fPill warn" id="t2s6bV">٠ جم</span></div><svg viewBox="0 0 1000 380" style="width:100%;max-height:46vh"><rect width="1000" height="380" rx="22" fill="#f7fbff"/><path d="M330 60 L350 340 L650 340 L670 60" fill="none" stroke="#557" stroke-width="5"/><path id="t2s6bW" d="M337 140 L350 336 L650 336 L663 140 Z" fill="#7cc4f2"/><path id="t2s6bP" fill="#fff" stroke="#ccd" stroke-width="2"/><g font-size="28" fill="#1b2a4a"><text x="960" y="110" text-anchor="end">١٠٠ مل ماء</text><text id="t2s6bA" x="960" y="170" text-anchor="end"></text><text id="t2s6bB" x="960" y="230" text-anchor="end"></text><text id="t2s6bC" x="960" y="300" text-anchor="end" font-size="32"></text></g></svg><div class="fCap">ذائبية الملح مثلًا ٤٠ جرامًا من الملح في ١٠٠ مل من الماء، وذلك في درجة حرارة الغرفة (من الكتاب ص ٨٩).</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محطة فصل المخلوط — اختر الطريقة</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><table class="cmp" style="font-size:24px"><tr><th style="width:24%">المكوِّن</th><th style="width:30%">طريقة الفصل</th><th>التفسير</th></tr><tr><td>برادة الحديد</td><td><select id="t2s6c0" style="font-size:22px;font-family:inherit;padding:4px 8px"><option value="-1">اختر…</option><option value="0">المغناطيسية</option><option value="1">النَّخل (المنخل)</option><option value="2">الطفو</option><option value="3">الترشيح</option><option value="4">التبخُّر</option></select></td><td id="t2s6cr0" style="font-size:22px">—</td></tr><tr><td>الحصى</td><td><select id="t2s6c1" style="font-size:22px;font-family:inherit;padding:4px 8px"><option value="-1">اختر…</option><option value="0">المغناطيسية</option><option value="1">النَّخل (المنخل)</option><option value="2">الطفو</option><option value="3">الترشيح</option><option value="4">التبخُّر</option></select></td><td id="t2s6cr1" style="font-size:22px">—</td></tr><tr><td>الخرز البلاستيكي</td><td><select id="t2s6c2" style="font-size:22px;font-family:inherit;padding:4px 8px"><option value="-1">اختر…</option><option value="0">المغناطيسية</option><option value="1">النَّخل (المنخل)</option><option value="2">الطفو</option><option value="3">الترشيح</option><option value="4">التبخُّر</option></select></td><td id="t2s6cr2" style="font-size:22px">—</td></tr><tr><td>الرمل</td><td><select id="t2s6c3" style="font-size:22px;font-family:inherit;padding:4px 8px"><option value="-1">اختر…</option><option value="0">المغناطيسية</option><option value="1">النَّخل (المنخل)</option><option value="2">الطفو</option><option value="3">الترشيح</option><option value="4">التبخُّر</option></select></td><td id="t2s6cr3" style="font-size:22px">—</td></tr><tr><td>الملح</td><td><select id="t2s6c4" style="font-size:22px;font-family:inherit;padding:4px 8px"><option value="-1">اختر…</option><option value="0">المغناطيسية</option><option value="1">النَّخل (المنخل)</option><option value="2">الطفو</option><option value="3">الترشيح</option><option value="4">التبخُّر</option></select></td><td id="t2s6cr4" style="font-size:22px">—</td></tr></table><div class="fBar"><button class="fBtn" id="t2s6cK">تحقَّق</button><span class="fPill warn" id="t2s6cS">الصحيح: ٠ من ٥</span></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: جهاز التقطير</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><svg viewBox="0 0 1000 430" style="width:100%;max-height:50vh"><rect width="1000" height="430" rx="22" fill="#eef4fb"/><circle cx="230" cy="250" r="80" fill="#fff" stroke="#557" stroke-width="5"/><path d="M160 275 Q230 300 300 275 L300 290 Q230 345 160 290Z" fill="#7cc4f2"/><rect x="215" y="100" width="30" height="80" fill="#fff" stroke="#557" stroke-width="5"/><path d="M230 100 L230 70 L760 170" fill="none" stroke="#557" stroke-width="12" stroke-linecap="round"/><path d="M330 95 L700 165" fill="none" stroke="#9fd2f7" stroke-width="34" opacity=".5"/><path d="M760 170 L760 300" fill="none" stroke="#557" stroke-width="10"/><circle cx="760" cy="350" r="55" fill="#fff" stroke="#557" stroke-width="5"/><rect id="t2s6dL" x="712" y="400" width="96" height="0" fill="#7cc4f2"/><path d="M200 380 L230 335 L260 380 Z" fill="#ff9a3a"><animate attributeName="opacity" values=".6;1;.6" dur="0.7s" repeatCount="indefinite"/></path><g id="t2s6dV"></g><g font-size="24" fill="#1b2a4a"><text x="230" y="40" text-anchor="middle">يسخن الماء ويتكوَّن البخار</text><text x="560" y="80" text-anchor="middle">يبرد البخار ويتكثَّف</text><text x="860" y="340">ماءٌ مقطَّر</text><text x="230" y="410" text-anchor="middle">لهب</text><text x="230" y="215" text-anchor="middle" font-size="22">ماءٌ مالح</text></g><g id="t2s6dSalt"></g></svg><div class="fBar"><button class="fBtn" id="t2s6dB">ابدأ التسخين</button><button class="fBtn ghost" id="t2s6dR">إعادة</button><span class="fPill warn" id="t2s6dS">جاهز</span></div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>الهواء الذي نتنفَّسه <b>مخلوطٌ</b> من غازاتٍ مختلفة. (من الكتاب ص ٨٥)</p></div><div class="fFact"><div class="n">٢</div><p>الدم والحليب والضباب كلُّها <b>غرويات</b>؛ تبدو متجانسةً وهي في الحقيقة غير متجانسة. (من الكتاب ص ٨٦ – ٨٧)</p></div><div class="fFact"><div class="n">٣</div><p><b>توضيح إضافي:</b> تُعدُّ المملكة العربية السعودية من أكبر دول العالم في إنتاج المياه المحلَّاة من البحر.</p></div></div><div class="fCap">الحقيقتان الأوليان من الكتاب، والثالثة توضيحٌ إضافي.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2s6f"><div class="fCard"><div class="fIn"><div class="fF"><span>المخلوط</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مادتان أو أكثر تحتفظ كلٌّ منهما بخصائصها.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المعلَّق</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>تنفصل أجزاؤه وتترسَّب مع الوقت.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الغروي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>دقائق منتشرةٌ لا تذوب ولا تترسَّب.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المحلول</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مخلوطٌ متجانسٌ من مذابٍ في مذيب.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الذائبية</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>أكبر كميةٍ من المذاب تذوب في كميةٍ معيَّنةٍ من المذيب.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>التقطير</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>فصلٌ بالتبخير ثم التكاثف.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2s6fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: رتِّب خطوات الفصل</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2s6gP"><button class="fChip" type="button" data-i="0">النَّخْل (الحصى)</button><button class="fChip" type="button" data-i="3">الترشيح (الرمل)</button><button class="fChip" type="button" data-i="4">التبخُّر (الملح)</button><button class="fChip" type="button" data-i="1">المغناطيس (برادة الحديد)</button><button class="fChip" type="button" data-i="2">الطفو (الخرز)</button></div><div class="fSlots" id="t2s6gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div><div class="fSlot">٥</div></div><div class="fFb" id="t2s6gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2s6gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّب خطوات فصل مخلوط «أعمل كالعلماء» كما في الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>في البيت</h4><p>عند تحضير الشاي: الماء مذيب، والسكر مذاب، والمصفاة تفصل أوراق الشاي — طريقة ترشيح!</p></div><div class="fBox warm"><h4>سلامتي أولًا</h4><p>لا تخلط موادَّ التنظيف المنزلية معًا أبدًا، واقرأ التحذيرات على العبوَّات. (من الكتاب ص ٨٩)</p></div><div class="fBox "><h4>تجربة منزلية</h4><p>ضع ملعقة سكرٍ في كوب ماءٍ بارد وأخرى في كوب ماءٍ دافئ: في أيِّهما يذوب أسرع؟</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أعرِّف المخلوط، وأقارن بين المخلوط والمركَّب.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أميِّز المخاليط غير المتجانسة: المعلَّق والغروي.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصف المحلول والسبيكة والذائبية والمحلول المشبع.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أستخدم الخصائص الفيزيائية لفصل مكوِّنات المخاليط.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أشرح التقطير وأهميته.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف السادس الابتدائي — الجزء الثاني من المقرر<br>الوحدة الخامسة: المادة · الفصل التاسع: تصنيف المادة · الدرس الثاني: الماء والمخاليط<br>المصدر: كتاب الطالب، صفحات الكتاب: ٨٢ – ٩٩ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t2s6a';function $(i){return document.getElementById(c+i);}if(!$('T'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function go(){var t=+$('T').value/100;$('V').textContent=ar(Math.round(t*10))+' دقائق';var top=300-t*240;$('F').setAttribute('y',top);$('F').setAttribute('height',310-top);
+for(var k=0;k<3;k++)for(var j=0;j<3;j++){var e=$(k+'_'+j);if(!e)continue;var sp=+e.getAttribute('data-sp');var y=290-t*240*sp*0.92;e.setAttribute('cy',y);e.setAttribute('ry',10+t*14*sp);e.setAttribute('rx',14+t*8);e.setAttribute('opacity',(0.9-t*0.3).toFixed(2));}}
+$('T').addEventListener('input',go);go();})();
+(function(){var c='t2s6b';function $(i){return document.getElementById(c+i);}if(!$('G'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function go(){var g=+$('G').value,d=Math.min(g,40),x=Math.max(0,g-40);$('V').textContent=ar(g)+' جم';
+var sh=d/40;$('W').setAttribute('fill','rgb('+Math.round(124+60*sh)+','+Math.round(196+20*sh)+','+Math.round(242)+')');
+var h=x*2.2;$('P').setAttribute('d',x>0?'M352 336 L648 336 L645 '+(336-h)+' Q500 '+(326-h-8)+' 355 '+(336-h)+' Z':'');
+$('A').textContent='ذائب: '+ar(d)+' جم';$('B').textContent='مترسِّب في القاع: '+ar(x)+' جم';
+$('C').textContent=g<40?'محلولٌ غير مشبع':'محلولٌ مشبع';$('C').setAttribute('fill',g<40?'#0b7a43':'#a24b00');}
+$('G').addEventListener('input',go);go();})();
+(function(){var c='t2s6c',A=[0, 1, 2, 3, 4],W=["برادة الحديد مادةٌ مغناطيسية.","الحصى حبيباته كبيرة لا تمرُّ من ثقوب المنخل.","الخرز البلاستيكي أقل كثافةً من الماء فيطفو.","الرمل لا يذوب في الماء فيبقى على ورقة الترشيح.","الملح يذوب في الماء، ويبقى بعد تبخُّر الماء."];function $(i){return document.getElementById(c+i);}if(!$('K'))return;
+$('K').onclick=function(){var n=0;for(var i=0;i<A.length;i++){var v=+$(String(i)).value,ok=v==A[i];if(ok)n++;$('r'+i).innerHTML=v<0?'—':(ok?'<b style="color:#0b7a43">صحيح:</b> '+W[i]:'<b style="color:#b3261e">حاول مرةً أخرى</b>');}
+$('S').textContent='الصحيح: '+'٠١٢٣٤٥'[n]+' من ٥';};})();
+(function(){var c='t2s6d';function $(i){return document.getElementById(c+i);}if(!$('B'))return;var NS='http://www.w3.org/2000/svg',T=null,lv=0,D=[];
+function reset(){clearInterval(T);T=null;lv=0;$('L').setAttribute('height',0);$('L').setAttribute('y',400);$('V').innerHTML='';D=[];$('S').textContent='جاهز';}
+function tick(){if(Math.random()<.35){var e=document.createElementNS(NS,'circle');e.setAttribute('r',7);e.setAttribute('fill','#cfe3f7');$('V').appendChild(e);D.push({e:e,t:0});}
+D=D.filter(function(d){d.t+=0.018;var x,y,t=d.t;if(t<.25){x=230;y=230-t*4*160;}else if(t<.9){var u=(t-.25)/.65;x=230+u*530;y=70+u*100;d.e.setAttribute('fill',u>.4?'#5aa9e6':'#cfe3f7');}else{x=760;y=170+(t-.9)*10*130;}
+d.e.setAttribute('cx',x);d.e.setAttribute('cy',y);if(t>1){d.e.remove();lv=Math.min(46,lv+0.6);$('L').setAttribute('height',lv);$('L').setAttribute('y',400-lv);return false;}return true;});
+$('S').textContent=lv<46?'التبخُّر ثم التكثُّف…':'تمَّ: ماءٌ مقطَّر خالٍ من الأملاح';}
+$('B').onclick=function(){if(!T)T=setInterval(function(){if($('B').closest('.slide').classList.contains('on'))tick();},40);};$('R').onclick=reset;})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2s6f');
+EG.order({pool:'t2s6gP', slots:'t2s6gS', fb:'t2s6gFb', reset:'t2s6gR', n:5});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

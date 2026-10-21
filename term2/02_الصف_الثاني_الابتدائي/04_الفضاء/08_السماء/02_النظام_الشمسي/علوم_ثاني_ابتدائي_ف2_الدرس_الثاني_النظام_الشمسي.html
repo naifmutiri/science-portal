@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – ثاني ابتدائي – ف2 – الدرس الثاني: النظام الشمسي</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#D9524A;--g-dark:#8E2F29;--g-light:#FBEDEC}
+.card{border-color:#F0CDCA}
+.cover{background:linear-gradient(140deg,#8E2F29 0%,#D9524A 55%,#EC8B84 100%)}
+.endS{background:linear-gradient(140deg,#8E2F29,#D9524A)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>النظام الشمسي</h1><div class="rule"></div>
+<div class="meta">الصف الثاني الابتدائي<br>الوحدة الرابعة: الفضاء<br>الفصل الثامن: السماء — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أَعْرِفُ مُكَوِّنَاتِ النِّظَامِ الشَّمْسِيِّ.</li><li>أُرَتِّبُ الْكَوَاكِبَ الثَّمَانِيَةَ مِنَ الْأَقْرَبِ إِلَى الشَّمْسِ.</li><li>أَصِفُ بَعْضَ صِفَاتِ الْكَوَاكِبِ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ٤٤</span></div>
+<div class="body"><div class="box ask" style="font-size:40px;">مَا الَّذِي قَدْ أَرَاهُ إِذَا سَافَرْتُ فِي الْفَضَاءِ؟</div><div class="qa"><p class="q">الإجابة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span><b>إجابة نموذجية مقترحة:</b> أَرَى <b>الشَّمْسَ</b> وَ<b>الْكَوَاكِبَ</b> وَ<b>الْأَقْمَارَ</b> وَ<b>النُّجُومَ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>مَا أَوْجُهُ الشَّبَهِ بَيْنَ الْمَدَارَاتِ، وَمَا أَوْجُهُ الِاخْتِلَافِ بَيْنَهَا؟</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><h4 class="hl" style="font-size:30px;margin-bottom:8px">أَحْتَاجُ إِلَى</h4><ul class="list"><li>وَرَقٍ مُقَوًّى</li><li>أَقْلَامِ تَلْوِينٍ</li><li>مِسْطَرَةٍ</li></ul><h4 class="hl" style="font-size:30px;margin-bottom:8px">الْخُطُوَاتُ</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>مَا أَوْجُهُ الشَّبَهِ بَيْنَ الْمَدَارَاتِ، وَمَا أَوْجُهُ الِاخْتِلَافِ بَيْنَهَا؟ — تابع</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><ul class="list num"><li>أَرْسُمُ شَمْسًا فِي مُنْتَصَفِ لَوْحِ وَرَقٍ مُقَوًّى.</li><li><b>أَقِيسُ.</b> أَرْسُمُ عَلَامَةَ (×) عَلَى بُعْدِ ٦ سم عَنِ الْيَمِينِ مِنْ رَسْمِ الشَّمْسِ، ثُمَّ أَرْسُمُ عَلَامَةَ (×) أُخْرَى عَلَى بُعْدِ ١٢ سم عَنِ الْيَمِينِ مِنْ رَسْمِ الشَّمْسِ.</li><li><b>أَعْمَلُ نَمُوذَجًا.</b> أَرْسُمُ مَسَارَيْنِ حَوْلَ الشَّمْسِ يَمُرُّ كُلٌّ مِنْهُمَا بِعَلَامَةٍ مِنَ الْعَلَامَتَيْنِ (×). كُلُّ مَسَارٍ يُمَثِّلُ مَدَارًا.</li><li><b>أَسْتَخْلِصُ النَّتَائِجَ.</b> أَيُّ الْمَدَارَيْنِ أَكْبَرُ؟ كَيْفَ أَعْرِفُ ذَلِكَ؟</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>الْإِجَابَاتُ</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أَيُّ الْمَدَارَيْنِ أَكْبَرُ؟ كَيْفَ أَعْرِفُ ذَلِكَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>الْمَدَارُ الَّذِي يَمُرُّ بِالْعَلَامَةِ <b>الْأَبْعَدِ (١٢ سم)</b> أَكْبَرُ؛ لِأَنَّهُ أَبْعَدُ عَنِ الشَّمْسِ فَمَسَارُهُ أَطْوَلُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>الْإِجَابَاتُ — تابع</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><div class="qa"><p class="q">أَسْتَكْشِفُ أَكْثَرَ – أَعْمَلُ نَمُوذَجًا: أَسْتَمِرُّ فِي رَسْمِ الْعَلَامَةِ (×) حَتَّى يُصْبِحَ لَدَيَّ ٨ عَلَامَاتٍ، ثُمَّ أُبَيِّنُ أَيُّ الْمَدَارَاتِ أَكْبَرُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>الْمَدَارُ <b>الثَّامِنُ الْأَبْعَدُ</b> عَنِ الشَّمْسِ هُوَ الْأَكْبَرُ (مِثْلُ مَدَارِ نِبْتُونَ).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>مَا الَّذِي يَدُورُ حَوْلَ الشَّمْسِ؟</h2><span class="src">ص ٤٦</span></div>
+<div class="body"><p class="t">نَحْنُ نَعِيشُ عَلَى كَوْكَبِ الْأَرْضِ. وَ<b>الْكَوْكَبُ</b> جِسْمٌ كُرَوِيٌّ ضَخْمٌ يَتَحَرَّكُ حَوْلَ نَجْمِ الشَّمْسِ.</p><div class="box idea" style="font-size:27px;">يَتَكَوَّنُ <b>نِظَامُنَا الشَّمْسِيُّ</b> مِنْ كَوَاكِبَ وَأَقْمَارٍ، إِضَافَةً إِلَى الشَّمْسِ. وَيُبَيِّنُ الشَّكْلُ الْكَوَاكِبَ الثَّمَانِيَةَ فِي نِظَامِنَا الشَّمْسِيِّ.</div><ul class="list num"><li>عُطَارِدُ</li><li>الزُّهَرَةُ</li><li>الْأَرْضُ</li><li>الْمِرِّيخُ</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>مَا الَّذِي يَدُورُ حَوْلَ الشَّمْسِ؟ — تابع</h2><span class="src">ص ٤٦</span></div>
+<div class="body"><ul class="list num" style="counter-reset:n 4"><li>الْمُشْتَرِي</li><li>زُحَلُ</li><li>أُورَانُوسُ</li><li>نِبْتُونُ</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الشَّمْسُ فِي الْمَرْكَزِ</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><p class="t">تَقَعُ الشَّمْسُ فِي مَرْكَزِ النِّظَامِ الشَّمْسِيِّ، وَهِيَ أَكْبَرُ وَأَلْمَعُ جُزْءٍ فِيهِ. تَدُورُ جَمِيعُ الْكَوَاكِبِ حَوْلَ نَجْمِ الشَّمْسِ، وَمِنْهَا الْأَرْضُ، وَتَسْتَغْرِقُ الْكَوَاكِبُ الْأَقْرَبُ إِلَى الشَّمْسِ زَمَنًا أَقَلَّ مِنَ الْكَوَاكِبِ الْأَبْعَدِ عَنِ الشَّمْسِ، لِإِتْمَامِ دَوْرَتِهَا.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الشَّمْسُ فِي الْمَرْكَزِ — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">الْكَوْكَبُ</th><th>زَمَنُ الدَّوْرَةِ الْكَامِلَةِ</th></tr><tr><td>عُطَارِدُ</td><td>٨٨ يَوْمًا</td></tr><tr><td>الزُّهَرَةُ</td><td>٢٢٥ يَوْمًا</td></tr><tr><td>الْأَرْضُ</td><td>٣٦٥ يَوْمًا</td></tr><tr><td>الْمِرِّيخُ</td><td>٦٨٧ يَوْمًا</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الشَّمْسُ فِي الْمَرْكَزِ — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">الْكَوْكَبُ</th><th>زَمَنُ الدَّوْرَةِ الْكَامِلَةِ</th></tr><tr><td>الْمُشْتَرِي</td><td>١٢ سَنَةً</td></tr><tr><td>زُحَلُ</td><td>٢٩ سَنَةً</td></tr><tr><td>أُورَانُوسُ</td><td>٨٤ سَنَةً</td></tr><tr><td>نِبْتُونُ</td><td>١٦٥ سَنَةً</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>الْكَوَاكِبُ الْأَقْرَبُ</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="box ask" style="font-size:32px;">كَمْ كَوْكَبًا أَقْرَبُ إِلَى الشَّمْسِ مِنَ الْأَرْضِ؟ أَذْكُرُ أَسْمَاءَ هَذِهِ الْكَوَاكِبِ.</div><div class="qa"><p class="q">الإجابة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>كَوْكَبَانِ</b>: <b>عُطَارِدُ</b> وَ<b>الزُّهَرَةُ</b>.</div></div><div class="box ask" style="font-size:28px;"><b>أَخْتَبِرُ نَفْسِي:</b> مَاذَا يُوجَدُ فِي نِظَامِنَا الشَّمْسِيِّ؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>الْكَوَاكِبُ الْأَقْرَبُ — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">الإجابة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الشَّمْسُ</b> فِي الْمَرْكَزِ، وَ<b>ثَمَانِيَةُ كَوَاكِبَ</b> تَدُورُ حَوْلَهَا، وَ<b>الْأَقْمَارُ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>مَا صِفَاتُ الْكَوَاكِبِ؟ (١)</h2><span class="src">ص ٤٨</span></div>
+<div class="body"><p class="t">تَخْتَلِفُ الْكَوَاكِبُ فِي نِظَامِنَا الشَّمْسِيِّ بَعْضُهَا عَنْ بَعْضٍ.</p><div class="cards"><div class="card"><h3>عُطَارِدُ</h3><p>أَقْرَبُ كَوْكَبٍ إِلَى الشَّمْسِ، وَهُوَ صَخْرِيٌّ مِثْلُ قَمَرِ الْأَرْضِ.</p></div><div class="card"><h3>الزُّهَرَةُ</h3><p>أَسْخَنُ الْكَوَاكِبِ؛ حَيْثُ تَحْجُبُ سُحُبُهُ الْكَثِيفَةُ حَرَارَةَ الشَّمْسِ.</p></div><div class="card"><h3>الْأَرْضُ</h3><p>فِيهَا مَاءٌ، وَيُحِيطُ بِهَا الْهَوَاءُ، وَلَهَا قَمَرٌ وَاحِدٌ.</p></div><div class="card"><h3>الْمِرِّيخُ</h3><p>لَهُ قَمَرَانِ، وَسَطْحُهُ صَخْرِيٌّ أَحْمَرُ اللَّوْنِ.</p></div><div class="card"><h3>الْمُشْتَرِي</h3><p>أَكْبَرُ الْكَوَاكِبِ، وَلَهُ ٦٣ قَمَرًا عَلَى الْأَقَلِّ.</p></div></div><div class="box note" style="font-size:23px;"><b>نَشَاطٌ:</b> أَعْمَلُ نَمُوذَجًا لِلنِّظَامِ الشَّمْسِيِّ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>مَا صِفَاتُ الْكَوَاكِبِ؟ (٢)</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>زُحَلُ</h3><p>لَهُ حَلَقَاتٌ حَوْلَهُ، مُكَوَّنَةٌ مِنَ الثَّلْجِ وَالصُّخُورِ، كَمَا أَنَّ لَهُ ٤٧ قَمَرًا عَلَى الْأَقَلِّ.</p></div><div class="card"><h3>أُورَانُوسُ</h3><p>لَهُ حَلَقَاتٌ رَقِيقَةٌ وَلَهُ ٢٧ قَمَرًا عَلَى الْأَقَلِّ.</p></div><div class="card"><h3>نِبْتُونُ</h3><p>كَوْكَبٌ لَوْنُهُ أَزْرَقُ، وَلَهُ ١٣ قَمَرًا عَلَى الْأَقَلِّ.</p></div></div><div class="box ask" style="font-size:26px;"><b>أَخْتَبِرُ نَفْسِي:</b> فِيمَ يَخْتَلِفُ كَوْكَبَا زُحَلَ وَأُورَانُوسَ؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>مَا صِفَاتُ الْكَوَاكِبِ؟ (٢) — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">الإجابة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>زُحَلُ</b> حَلَقَاتُهُ كَبِيرَةٌ مِنَ الثَّلْجِ وَالصُّخُورِ وَلَهُ ٤٧ قَمَرًا عَلَى الْأَقَلِّ، وَ<b>أُورَانُوسُ</b> حَلَقَاتُهُ رَقِيقَةٌ وَلَهُ ٢٧ قَمَرًا عَلَى الْأَقَلِّ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أفكر وأتحدث وأكتب</span><h2>مُرَاجَعَةُ الدَّرْسِ</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">١ – أَكْتُبُ قَائِمَةَ الْكَوَاكِبِ الثَّمَانِيَةِ بِالتَّرْتِيبِ. أَبْدَأُ بِأَقْرَبِهَا إِلَى الشَّمْسِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>عُطَارِدُ، الزُّهَرَةُ، الْأَرْضُ، الْمِرِّيخُ، الْمُشْتَرِي، زُحَلُ، أُورَانُوسُ، نِبْتُونُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أفكر وأتحدث وأكتب</span><h2>مُرَاجَعَةُ الدَّرْسِ — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أَيُّ الْكَوَاكِبِ لَهَا حَلَقَاتٌ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>زُحَلُ</b> وَ<b>أُورَانُوسُ</b> (كَمَا فِي الْكِتَابِ).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أفكر وأتحدث وأكتب</span><h2>مُرَاجَعَةُ الدَّرْسِ — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – السُّؤَالُ الْأَسَاسِيُّ: كَيْفَ تَتَشَابَهُ الْكَوَاكِبُ، وَكَيْفَ تَخْتَلِفُ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تَتَشَابَهُ</b> فِي أَنَّهَا أَجْسَامٌ كُرَوِيَّةٌ ضَخْمَةٌ تَدُورُ حَوْلَ الشَّمْسِ. <b>تَخْتَلِفُ</b> فِي الْحَجْمِ وَاللَّوْنِ وَالْبُعْدِ عَنِ الشَّمْسِ وَزَمَنِ الدَّوْرَةِ وَعَدَدِ الْأَقْمَارِ وَوُجُودِ الْحَلَقَاتِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أفكر وأتحدث وأكتب</span><h2>مُرَاجَعَةُ الدَّرْسِ — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">الْعُلُومُ وَالرِّيَاضِيَّاتُ: أَيُّ الْكَوْكَبَيْنِ الْآتِيَيْنِ طُولُ مَدَارِهِ حَوْلَ الشَّمْسِ أَكْبَرُ: زُحَلُ أَمِ الْمُشْتَرِي؟ أَسْتَعِينُ بِالْجَدْوَلِ فِي صَفْحَةِ (٤٧).</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>زُحَلُ</b>؛ لِأَنَّ دَوْرَتَهُ تَسْتَغْرِقُ <b>٢٩ سَنَةً</b> وَالْمُشْتَرِي <b>١٢ سَنَةً</b>، فَهُوَ أَبْعَدُ وَمَدَارُهُ أَطْوَلُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">قراءة علمية</span><h2>النُّجُومُ فِي اللَّيْلِ</h2><span class="src">ص ٥٠</span></div>
+<div class="body"><p class="t">بَرَعَ عُلَمَاءُ الْفَلَكِ الْمُسْلِمُونَ فِي دِرَاسَةِ النُّجُومِ وَرَصْدِ الْأَجْسَامِ السَّمَاوِيَّةِ.</p><p class="t">وَفِي وَقْتِنَا الْحَاضِرِ، لَا يَزَالُ النَّاسُ يَسْتَدِلُّونَ بِالنُّجُومِ عَلَى الِاتِّجَاهَاتِ؛ فَعُلَمَاءُ الْفَلَكِ يَسْتَخْدِمُونَ مُخَطَّطَاتِ النُّجُومِ لِتَوْجِيهِ الْمَنَاظِيرِ فِي الْفَضَاءِ وَعَلَى الْأَرْضِ. وَصَدَقَ اللَّهُ الْقَائِلُ: ﴿وَعَلَامَاتٍ وَبِالنَّجْمِ هُمْ يَهْتَدُونَ﴾ [النحل: ١٦]</p><div class="box note" style="font-size:24px;">اسْتُخْدِمَتْ مُخَطَّطَاتُ النُّجُومِ قَدِيمًا لِتَوْجِيهِ السُّفُنِ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">تاريخ العلم</span><h2>النَّجْمُ الشَّمَالِيُّ (الْقُطْبِيُّ)</h2><span class="src">ص ٥١</span></div>
+<div class="body"><p class="t">نَجْمُ الدُّبِّ الْأَكْبَرِ وَنَجْمُ الدُّبِّ الْأَصْغَرِ هُمَا جُزْءٌ مِنْ إِحْدَى الْمَجْمُوعَاتِ النَّجْمِيَّةِ الَّتِي يَسْتَدِلُّ بِهِ النَّاسُ عَلَى اتِّجَاهَاتِهِمْ.</p><p class="t">قَبْلَ مِئَاتِ السِّنِينَ اعْتَمَدَ الْقُدَمَاءُ عَلَى النَّجْمِ الشَّمَالِيِّ لِلِاسْتِدْلَالِ عَلَى اتِّجَاهِ الشَّمَالِ. يَظْهَرُ هَذَا النَّجْمُ فِي السَّمَاءِ بِالْقُرْبِ مِنَ الْقُطْبِ الشَّمَالِيِّ لِلْأَرْضِ؛ وَلِذَلِكَ يُسَمَّى أَيْضًا النَّجْمَ الْقُطْبِيَّ.</p><div class="box idea" style="font-size:23px;"><b>كَيْفَ أُحَدِّدُ النَّجْمَ الشَّمَالِيَّ (الْقُطْبِيَّ) فِي السَّمَاءِ؟</b> أَبْحَثُ عَنِ الدُّبِّ الْأَكْبَرِ ← أَبْحَثُ عَنْ نَجْمَيْنِ خَارِجَ الدُّبِّ الْأَكْبَرِ ← أَتْبَعُ الْخَطَّ الْمُتَّجِهَ إِلَى الدُّبِّ الْأَصْغَرِ ← آخِرُ نَجْمٍ يَقَعُ عَلَى آخِرِ مِغْرَفَةِ الدُّبِّ الْأَصْغَرِ هُوَ النَّجْمُ الشَّمَالِيُّ (الْقُطْبِيُّ).</div></div></section>
+<section class="slide"><div class="head"><span class="tag">تاريخ العلم</span><h2>النَّجْمُ الشَّمَالِيُّ (الْقُطْبِيُّ) — تابع</h2><span class="src">ص ٥١</span></div>
+<div class="body"><div class="qa"><p class="q">لِمَاذَا يُعَدُّ الِاسْمَانِ مُنَاسِبَيْنِ لِهَذَا النَّجْمِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لِأَنَّهُ يَدُلُّ عَلَى اتِّجَاهِ <b>الشَّمَالِ</b>، وَيَظْهَرُ قُرْبَ <b>الْقُطْبِ</b> الشَّمَالِيِّ لِلْأَرْضِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تاريخ العلم</span><h2>النَّجْمُ الشَّمَالِيُّ (الْقُطْبِيُّ) — تابع</h2><span class="src">ص ٥١</span></div>
+<div class="body"><div class="qa"><p class="q">أَتَحَدَّثُ عَنِ التَّتَابُعِ: مَا أَوَّلُ شَيْءٍ سَاعَدَ الْبَحَّارَةَ عَلَى مَعْرِفَةِ طُرُقِهِمْ فِي الْبِحَارِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>النُّجُومُ</b> (مُخَطَّطَاتُ النُّجُومِ، وَالنَّجْمُ الشَّمَالِيُّ).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمُفْرَدَاتُ</h2><span class="src">ص ٥٢</span></div>
+<div class="body"><div class="box note" style="font-size:23px;">أُكْمِلُ كُلًّا مِنَ الْجُمَلِ التَّالِيَةِ بِمَا يُنَاسِبُهَا مِنَ الْقَائِمَةِ: <b>أَطْوَارًا — كَوَاكِبَ — النِّظَامَ الشَّمْسِيَّ — الشَّمْسُ</b></div><div class="qa"><p class="q">١ – الْكَوَاكِبُ وَالْأَقْمَارُ وَالشَّمْسُ تُشَكِّلُ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>النِّظَامَ الشَّمْسِيَّ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمُفْرَدَاتُ — تابع</h2><span class="src">ص ٥٢</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – ……… هِيَ أَكْبَرُ وَأَلْمَعُ جُزْءٍ فِي النِّظَامِ الشَّمْسِيِّ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الشَّمْسُ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمُفْرَدَاتُ — تابع</h2><span class="src">ص ٥٢</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – نِظَامُنَا الشَّمْسِيُّ فِيهِ ثَمَانِيَةُ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>كَوَاكِبَ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمُفْرَدَاتُ — تابع</h2><span class="src">ص ٥٢</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – لِلْقَمَرِ أَشْكَالٌ مُخْتَلِفَةٌ تُسَمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أَطْوَارًا</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمَهَارَاتُ وَالْأَفْكَارُ الْعِلْمِيَّةُ (٥ – ٧)</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أَيُّ أَطْوَارِ الْقَمَرِ تُبَيِّنُهُ الصُّورَةُ (نِصْفُ الْقَمَرِ مُضِيءٌ مِنْ جِهَةِ الْيَمِينِ)؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التَّرْبِيعُ الْأَوَّلُ</b> (مُضِيءٌ مِنْ جِهَةِ الْيَمِينِ كَمَا فِي ص ٣٨).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمَهَارَاتُ وَالْأَفْكَارُ الْعِلْمِيَّةُ (٥ – ٧) — تابع</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أَسْتَخْلِصُ النَّتَائِجَ: أَصِفُ كَيْفَ يَتَغَيَّرُ شَكْلُ الْقَمَرِ فِي أَثْنَاءِ دَوَرَانِهِ حَوْلَ الْأَرْضِ. أَسْتَعْمِلُ كُرَةً وَمِصْبَاحًا يَدَوِيًّا لِوَصْفِ مَا يَحْدُثُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>أُحَرِّكُ الْكُرَةَ حَوْلَ رَأْسِي (الْأَرْضِ) وَالْمِصْبَاحُ ثَابِتٌ؛ فَيَتَغَيَّرُ الْجُزْءُ الْمُضِيءُ الَّذِي أَرَاهُ: <b>مُحَاقٌ ← هِلَالٌ ← تَرْبِيعٌ أَوَّلُ ← بَدْرٌ ← تَرْبِيعٌ أَخِيرٌ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمَهَارَاتُ وَالْأَفْكَارُ الْعِلْمِيَّةُ (٥ – ٧) — تابع</h2><span class="src">ص ٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – التَّتَابُعُ: أَكْتُبُ قَائِمَةً بِأَسْمَاءِ الْكَوَاكِبِ بِالتَّرْتِيبِ، مُبْتَدِئًا بِالْأَقْرَبِ إِلَى الشَّمْسِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>عُطَارِدُ، الزُّهَرَةُ، الْأَرْضُ، الْمِرِّيخُ، الْمُشْتَرِي، زُحَلُ، أُورَانُوسُ، نِبْتُونُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمَهَارَاتُ وَالْأَفْكَارُ الْعِلْمِيَّةُ (٨ – ١٠)</h2><span class="src">ص ٥٤</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – أُكْمِلُ كُلَّ فَرَاغٍ فِي الشَّكْلِ بِمُفْرَدَةٍ مُنَاسِبَةٍ: تَتَكَوَّنُ ……… فِي أَثْنَاءِ دَوَرَانِ الْأَرْضِ حَوْلَ الشَّمْسِ بِسَبَبِ مَيَلَانِ مِحْوَرِ الْأَرْضِ — يَسْتَغْرِقُ دَوَرَانُ الْأَرْضِ حَوْلَ الشَّمْسِ ……… كَامِلَةً.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تَتَكَوَّنُ <b>الْفُصُولُ الْأَرْبَعَةُ</b> — يَسْتَغْرِقُ دَوَرَانُ الْأَرْضِ حَوْلَ الشَّمْسِ <b>سَنَةً</b> كَامِلَةً.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمَهَارَاتُ وَالْأَفْكَارُ الْعِلْمِيَّةُ (٨ – ١٠) — تابع</h2><span class="src">ص ٥٤</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – كَيْفَ يَسْتَدِلُّ الْمُسْلِمُونَ عَلَى دُخُولِ شَهْرِ رَمَضَانَ الْمُبَارَكِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>بِرُؤْيَةِ الْهِلَالِ</b> فِي أَوَّلِ الشَّهْرِ الْهِجْرِيِّ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل الثامن</span><h2>الْمَهَارَاتُ وَالْأَفْكَارُ الْعِلْمِيَّةُ (٨ – ١٠) — تابع</h2><span class="src">ص ٥٤</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – الْفِكْرَةُ الْعَامَّةُ: مَاذَا يُمْكِنُ أَنْ أُشَاهِدَ إِذَا نَظَرْتُ إِلَى السَّمَاءِ لَيْلًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الْقَمَرَ</b> بِأَطْوَارِهِ الْمُخْتَلِفَةِ، وَ<b>النُّجُومَ</b> وَالْمَجْمُوعَاتِ النَّجْمِيَّةَ، وَأَحْيَانًا بَعْضَ <b>الْكَوَاكِبِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم الأداء</span><h2>أَرْسُمُ شَكْلًا</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><ul class="list"><li>أَرْسُمُ شَكْلًا يُوَضِّحُ أَطْوَارَ الْقَمَرِ.</li><li>أَتَأَكَّدُ مِنْ رَسْمِ كُلٍّ مِنَ الْأَرْضِ وَالشَّمْسِ فِي الشَّكْلِ.</li><li>أَكْتُبُ اسْمَ كُلِّ طَوْرٍ مِنْ أَطْوَارِ الْقَمَرِ.</li><li>أَكْتُبُ أَسْفَلَ الرَّسْمِ تَارِيخَ حُدُوثِ كُلِّ طَوْرٍ مِنْ أَطْوَارِ الْقَمَرِ. أَبْدَأُ بِطَوْرِ الْهِلَالِ الَّذِي يَحْدُثُ فِي الْأَوَّلِ مِنْ كُلِّ شَهْرٍ هِجْرِيٍّ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم الأداء</span><h2>أَرْسُمُ شَكْلًا — تابع</h2><span class="src">ص ٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">مِثَالٌ مُقْتَرَحٌ</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> الْهِلَالُ: ١ رَمَضَانَ — التَّرْبِيعُ الْأَوَّلُ: نَحْوَ ٧ رَمَضَانَ — الْبَدْرُ: نَحْوَ ١٤ رَمَضَانَ — التَّرْبِيعُ الْأَخِيرُ: نَحْوَ ٢١ رَمَضَانَ. <span class="muted">(التَّوَارِيخُ تَقْرِيبِيَّةٌ؛ تَوْضِيحٌ إِضَافِيٌّ.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">١ – كَيْفَ تَتَشَابَهُ الْكَوَاكِبُ الثَّمَانِيَةُ فِي النِّظَامِ الشَّمْسِيِّ؟<br>أ. جَمِيعُهَا مُتَسَاوِيَةٌ فِي الْحَجْمِ.   ب. جَمِيعُهَا تَدُورُ حَوْلَ الشَّمْسِ.   ج. جَمِيعُهَا يَدُورُ حَوْلَهَا قَمَرٌ وَاحِدٌ فَقَطْ.   د. جَمِيعُهَا يُحِيطُ بِهَا حَلَقَاتٌ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب. جَمِيعُهَا تَدُورُ حَوْلَ الشَّمْسِ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أَخْتَارُ الْإِجَابَةَ الصَّحِيحَةَ — تابع</h2><span class="src">ص ٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أَيُّ الْأَطْوَارِ يُكْمِلُ الشَّكْلَ (هِلَالٌ ← تَرْبِيعٌ أَوَّلُ ← ؟)<br>أ. مُحَاقٌ.   ب. تَرْبِيعٌ أَخِيرٌ.   ج. تَرْبِيعٌ أَوَّلُ.   د. بَدْرٌ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د. بَدْرٌ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أَخْتَبِرُ فَهْمِي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">أَقْرَبُ كَوْكَبٍ إِلَى الشَّمْسِ:</p><div class="opts"><button class="opt" type="button">الأرض</button><button class="opt" type="button">عطارد</button><button class="opt" type="button">المريخ</button><button class="opt" type="button">نبتون</button></div><div class="fb"></div></div><div class="quiz" data-right="0"><p class="q">أَكْبَرُ الْكَوَاكِبِ:</p><div class="opts"><button class="opt" type="button">المشتري</button><button class="opt" type="button">زحل</button><button class="opt" type="button">الأرض</button><button class="opt" type="button">الزهرة</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أَخْتَبِرُ فَهْمِي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">الْكَوْكَبُ الْأَحْمَرُ:</p><div class="opts"><button class="opt" type="button">المريخ</button><button class="opt" type="button">نبتون</button><button class="opt" type="button">عطارد</button><button class="opt" type="button">أورانوس</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قَبْلَ أَنْ أُغَادِرَ</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>مَا النِّظَامُ الشَّمْسِيُّ؟</li><li>رَتِّبِ الْكَوَاكِبَ الْأَرْبَعَةَ الْأُولَى.</li><li>أَيُّ كَوْكَبٍ نَعِيشُ عَلَيْهِ؟</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مستكشف الكواكب الثمانية</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="eFig"><svg class="ill" width="1360" height="470" viewBox="0 0 1360 470" xmlns="http://www.w3.org/2000/svg" role="img" id="t2b4aSvgHost"><rect width="1360" height="470" fill="#0B1424"/><circle cx="337" cy="214" r="1.9" fill="#fff" opacity="0.75"/><circle cx="981" cy="431" r="1.1" fill="#fff" opacity="0.84"/><circle cx="1049" cy="93" r="1.6" fill="#fff" opacity="0.53"/><circle cx="6" cy="7" r="1.4" fill="#fff" opacity="0.72"/><circle cx="141" cy="74" r="2.1" fill="#fff" opacity="0.53"/><circle cx="476" cy="355" r="0.9" fill="#fff" opacity="0.95"/><circle cx="833" cy="315" r="1.5" fill="#fff" opacity="0.93"/><circle cx="1106" cy="254" r="1.9" fill="#fff" opacity="0.76"/><circle cx="754" cy="11" r="1.0" fill="#fff" opacity="0.85"/><circle cx="255" cy="414" r="2.3" fill="#fff" opacity="0.65"/><circle cx="1130" cy="372" r="1.3" fill="#fff" opacity="0.67"/><circle cx="382" cy="340" r="0.9" fill="#fff" opacity="0.88"/><circle cx="481" cy="38" r="2.0" fill="#fff" opacity="0.51"/><circle cx="1347" cy="386" r="2.3" fill="#fff" opacity="0.89"/><circle cx="145" cy="62" r="1.7" fill="#fff" opacity="0.71"/><circle cx="794" cy="102" r="1.3" fill="#fff" opacity="0.48"/><circle cx="1097" cy="209" r="1.3" fill="#fff" opacity="0.92"/><circle cx="1026" cy="197" r="1.3" fill="#fff" opacity="0.67"/><circle cx="544" cy="13" r="2.1" fill="#fff" opacity="0.49"/><circle cx="1015" cy="1" r="1.6" fill="#fff" opacity="0.70"/><circle cx="1069" cy="113" r="1.7" fill="#fff" opacity="0.58"/><circle cx="1275" cy="57" r="1.1" fill="#fff" opacity="0.49"/><circle cx="713" cy="426" r="2.3" fill="#fff" opacity="0.59"/><circle cx="1223" cy="156" r="1.2" fill="#fff" opacity="0.49"/><circle cx="356" cy="397" r="1.5" fill="#fff" opacity="0.49"/><circle cx="75" cy="346" r="1.6" fill="#fff" opacity="0.76"/><circle cx="494" cy="208" r="2.3" fill="#fff" opacity="0.49"/><circle cx="1209" cy="7" r="2.2" fill="#fff" opacity="0.67"/><circle cx="769" cy="341" r="1.2" fill="#fff" opacity="0.88"/><circle cx="332" cy="287" r="0.9" fill="#fff" opacity="0.84"/><circle cx="989" cy="29" r="2.1" fill="#fff" opacity="0.43"/><circle cx="528" cy="337" r="1.3" fill="#fff" opacity="0.63"/><circle cx="349" cy="201" r="0.9" fill="#fff" opacity="0.59"/><circle cx="299" cy="77" r="2.0" fill="#fff" opacity="0.66"/><circle cx="516" cy="71" r="2.3" fill="#fff" opacity="0.69"/><circle cx="981" cy="14" r="2.3" fill="#fff" opacity="0.89"/><circle cx="749" cy="407" r="1.0" fill="#fff" opacity="0.60"/><circle cx="872" cy="248" r="1.7" fill="#fff" opacity="0.87"/><circle cx="630" cy="71" r="1.7" fill="#fff" opacity="0.55"/><circle cx="20" cy="195" r="1.9" fill="#fff" opacity="0.92"/><circle cx="48" cy="135" r="1.7" fill="#fff" opacity="0.75"/><circle cx="1196" cy="215" r="1.2" fill="#fff" opacity="0.62"/><circle cx="283" cy="68" r="1.0" fill="#fff" opacity="0.62"/><circle cx="382" cy="12" r="1.8" fill="#fff" opacity="0.83"/><circle cx="147" cy="444" r="1.0" fill="#fff" opacity="0.55"/><circle cx="622" cy="275" r="2.3" fill="#fff" opacity="0.62"/><circle cx="449" cy="318" r="1.1" fill="#fff" opacity="0.50"/><circle cx="773" cy="103" r="1.9" fill="#fff" opacity="0.70"/><circle cx="94" cy="309" r="1.9" fill="#fff" opacity="0.88"/><circle cx="116" cy="404" r="2.3" fill="#fff" opacity="0.61"/><circle cx="130" cy="203" r="2.0" fill="#fff" opacity="0.50"/><circle cx="477" cy="129" r="2.3" fill="#fff" opacity="0.73"/><circle cx="85" cy="125" r="1.4" fill="#fff" opacity="0.57"/><circle cx="604" cy="418" r="1.6" fill="#fff" opacity="0.70"/><circle cx="1173" cy="50" r="1.7" fill="#fff" opacity="0.43"/><circle cx="1218" cy="376" r="1.3" fill="#fff" opacity="0.68"/><circle cx="597" cy="358" r="1.8" fill="#fff" opacity="0.82"/><circle cx="388" cy="32" r="1.8" fill="#fff" opacity="0.58"/><circle cx="412" cy="181" r="0.9" fill="#fff" opacity="0.76"/><circle cx="860" cy="55" r="2.2" fill="#fff" opacity="0.76"/><circle cx="1283" cy="416" r="2.1" fill="#fff" opacity="0.94"/><circle cx="1034" cy="318" r="2.3" fill="#fff" opacity="0.77"/><circle cx="906" cy="241" r="1.6" fill="#fff" opacity="0.61"/><circle cx="822" cy="36" r="1.2" fill="#fff" opacity="0.43"/><circle cx="888" cy="21" r="1.2" fill="#fff" opacity="0.79"/><circle cx="828" cy="370" r="1.5" fill="#fff" opacity="0.84"/><circle cx="817" cy="197" r="1.3" fill="#fff" opacity="0.53"/><circle cx="1340" cy="43" r="0.9" fill="#fff" opacity="0.50"/><circle cx="763" cy="367" r="1.8" fill="#fff" opacity="0.52"/><circle cx="921" cy="320" r="1.8" fill="#fff" opacity="0.74"/><circle cx="120" cy="235" r="70" fill="#F6B73C"/><ellipse cx="120" cy="235" rx="140" ry="45" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap0" d="M 260 235 A 140 45 0 1 0 -20 235 A 140 45 0 1 0 260 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><ellipse cx="120" cy="235" rx="280" ry="67" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap1" d="M 400 235 A 280 67 0 1 0 -160 235 A 280 67 0 1 0 400 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><ellipse cx="120" cy="235" rx="420" ry="89" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap2" d="M 540 235 A 420 89 0 1 0 -300 235 A 420 89 0 1 0 540 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><ellipse cx="120" cy="235" rx="560" ry="111" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap3" d="M 680 235 A 560 111 0 1 0 -440 235 A 560 111 0 1 0 680 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><ellipse cx="120" cy="235" rx="700" ry="133" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap4" d="M 820 235 A 700 133 0 1 0 -580 235 A 700 133 0 1 0 820 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><ellipse cx="120" cy="235" rx="840" ry="155" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap5" d="M 960 235 A 840 155 0 1 0 -720 235 A 840 155 0 1 0 960 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><ellipse cx="120" cy="235" rx="980" ry="177" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap6" d="M 1100 235 A 980 177 0 1 0 -860 235 A 980 177 0 1 0 1100 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><ellipse cx="120" cy="235" rx="1120" ry="199" fill="none" stroke="#3A4A60" stroke-width="1.6"/><path id="t2b4ap7" d="M 1240 235 A 1120 199 0 1 0 -1000 235 A 1120 199 0 1 0 1240 235" stroke="#000" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><g><text x="1250" y="455" font-size="18" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">المدارات والأحجام ليست بمقياس رسمٍ حقيقي</text><text x="1250" y="455" font-size="18" fill="#9FB0C4" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">المدارات والأحجام ليست بمقياس رسمٍ حقيقي</text></g></svg></div><div class="fOpts" id="t2b4aB"><button class="fOpt" type="button" data-i="0" style="flex:1 1 120px;font-size:24px;padding:8px 6px">عطارد</button><button class="fOpt" type="button" data-i="1" style="flex:1 1 120px;font-size:24px;padding:8px 6px">الزُّهَرة</button><button class="fOpt" type="button" data-i="2" style="flex:1 1 120px;font-size:24px;padding:8px 6px">الأرض</button><button class="fOpt" type="button" data-i="3" style="flex:1 1 120px;font-size:24px;padding:8px 6px">المرِّيخ</button><button class="fOpt" type="button" data-i="4" style="flex:1 1 120px;font-size:24px;padding:8px 6px">المشتري</button><button class="fOpt" type="button" data-i="5" style="flex:1 1 120px;font-size:24px;padding:8px 6px">زُحَل</button><button class="fOpt" type="button" data-i="6" style="flex:1 1 120px;font-size:24px;padding:8px 6px">أورانوس</button><button class="fOpt" type="button" data-i="7" style="flex:1 1 120px;font-size:24px;padding:8px 6px">نبتون</button></div><div class="eInfo" id="t2b4aI">اختر كوكبًا لترى بطاقته.</div><div class="eBtns"><button class="simBtn ghost" type="button" id="t2b4aPlay">⏸ إيقاف الحركة</button></div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>يَحْتَاجُ <b>نِبْتُونُ</b> إِلَى <b>١٦٥ سَنَةً</b> لِيَدُورَ حَوْلَ الشَّمْسِ مَرَّةً وَاحِدَةً! (من الكتاب ص ٤٧)</p></div><div class="fFact"><div class="n">٢</div><p>لِلْمُشْتَرِي <b>٦٣ قَمَرًا</b> عَلَى الْأَقَلِّ. (من الكتاب ص ٤٨)</p></div></div><div class="fCap">الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2b4f"><div class="fCard"><div class="fIn"><div class="fF"><span>الْكَوْكَبُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>جِسْمٌ كُرَوِيٌّ ضَخْمٌ يَدُورُ حَوْلَ الشَّمْسِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>النِّظَامُ الشَّمْسِيُّ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>الشَّمْسُ وَالْكَوَاكِبُ وَأَقْمَارُهَا.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>عُطَارِدُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>أَقْرَبُ كَوْكَبٍ إِلَى الشَّمْسِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الزُّهَرَةُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>أَسْخَنُ الْكَوَاكِبِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الْمُشْتَرِي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>أَكْبَرُ الْكَوَاكِبِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>زُحَلُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>لَهُ حَلَقَاتٌ.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2b4fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: تَرْتِيبُ الْكَوَاكِبِ</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2b4gP"><button class="fChip" type="button" data-i="2">الْأَرْضُ</button><button class="fChip" type="button" data-i="5">زُحَلُ</button><button class="fChip" type="button" data-i="0">عُطَارِدُ</button><button class="fChip" type="button" data-i="4">الْمُشْتَرِي</button><button class="fChip" type="button" data-i="3">الْمِرِّيخُ</button><button class="fChip" type="button" data-i="1">الزُّهَرَةُ</button></div><div class="fSlots" id="t2b4gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div><div class="fSlot">٥</div><div class="fSlot">٦</div></div><div class="fFb" id="t2b4gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2b4gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رَتِّبِ الْكَوَاكِبَ مِنَ الْأَقْرَبِ إِلَى الشَّمْسِ (ص ٤٦).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>نَمُوذَجِي</h4><p>اصْنَعْ نَمُوذَجًا لِلنِّظَامِ الشَّمْسِيِّ مِنَ الصَّلْصَالِ.</p></div><div class="fBox warm"><h4>أَهْتَدِي بِالنُّجُومِ</h4><p>ابْحَثْ مَعَ أُسْرَتِكَ عَنِ النَّجْمِ الْقُطْبِيِّ لَيْلًا.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أَعْرِفُ مُكَوِّنَاتِ النِّظَامِ الشَّمْسِيِّ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أُرَتِّبُ الْكَوَاكِبَ الثَّمَانِيَةَ مِنَ الْأَقْرَبِ إِلَى الشَّمْسِ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أَصِفُ بَعْضَ صِفَاتِ الْكَوَاكِبِ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الثاني الابتدائي — الجزء الثاني من المقرر<br>الوحدة الرابعة: الفضاء · الفصل الثامن: السماء · الدرس الثاني: النظام الشمسي<br>المصدر: كتاب الطالب، صفحات الكتاب: ٤٤ – ٥٦ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+ERT.flow({svg:'t2b4aSvgHost', btn:'t2b4aPlay', items:[{path:'t2b4ap0', color:'#A8A29A', r:6, n:1, dur:3000},{path:'t2b4ap1', color:'#E2B66A', r:9, n:1, dur:7135},{path:'t2b4ap2', color:'#2E7BA6', r:10, n:1, dur:11844},{path:'t2b4ap3', color:'#C4563A', r:7, n:1, dur:16970},{path:'t2b4ap4', color:'#D9A066', r:22, n:1, dur:22430},{path:'t2b4ap5', color:'#E6CF8B', r:19, n:1, dur:28171},{path:'t2b4ap6', color:'#8FD3D8', r:14, n:1, dur:34158},{path:'t2b4ap7', color:'#3E63C4', r:14, n:1, dur:40363}]});
+(function(){var D=[['عطارد','٤٨٨٠ كم','٥٧٫٩ مليون كم','٥٩ يومًا أرضيًّا','٨٨ يومًا أرضيًّا','الوجه المواجه للشمس نحو ٤٢٠°س والبعيد نحو −١٧٠°س، وسطحه مليءٌ بالفوَّهات.'],['الزُّهَرة','١٢١٠٠ كم','١٠٨٫٢ مليون كم','٢٤٣ يومًا أرضيًّا','٢٢٥ يومًا أرضيًّا','غلافٌ جويٌّ كثيفٌ من ثاني أكسيد الكربون، وضغطه ٩٠ مرةً ضغط الأرض، وحرارة سطحه نحو ٥٠٠°س.'],['الأرض','١٢٧٥٠ كم','١٤٩٫٦ مليون كم','٢٣ ساعة و٥٦ دقيقة و٤ ثوان','٣٦٥٫٢٤ يومًا','لها قمرٌ واحد، ومتوسط حرارة غلافها الجوي ١٥°س، ولها مجالٌ مغناطيسي.'],['المرِّيخ','٦٨٠٠ كم','٢٢٧٫٩ مليون كم','٢٤ ساعة و٣٧ دقيقة و١٢ ثانية','٦٨٧ يومًا أرضيًّا','له قمران، وتظهر عليه الفصول، وغلافه رقيقٌ من ثاني أكسيد الكربون.'],['المشتري','١٤٣٠٠٠ كم','٧٧٨٫٤ مليون كم','٩ ساعات و٥٥ دقيقة','نحو ١٢ سنةً أرضية','أكبر كواكب النظام الشمسي، وتميِّزه البقعة الحمراء العظيمة: إعصارٌ ضخمٌ دام أكثر من ٣٠٠ عام.'],['زُحَل','١٢٠٥٠٠ كم','١٫٤٣ بليون كم','١٠ ساعات و٤٠ دقيقة','٢٩ سنةً أرضية','رياحٌ تهبُّ بسرعة ١٦٠٠ كم في الساعة، ويتميَّز بحلقاته الضخمة.'],['أورانوس','٥١٠٠٠ كم','٢٫٨٧ بليون كم','١٧ ساعة و١٤ دقيقة','نحو ٨٤ سنةً أرضية','غلافه من الهيدروجين والهيليوم وقليلٍ من الميثان؛ ممَّا يعطيه لونه الأزرق المخضر.'],['نبتون','٤٩٥٠٠ كم','٤٫٥ بلايين كم','١٦ ساعة و٧ دقائق','نحو ١٦٥ سنةً أرضية','عليه رياحٌ هي الأسرع بين كواكب النظام الشمسي كافة.']],b=document.getElementById('t2b4aB'),I=document.getElementById('t2b4aI');if(!b)return;
+Array.prototype.forEach.call(b.querySelectorAll('.fOpt'),function(x){x.addEventListener('click',function(){
+Array.prototype.forEach.call(b.querySelectorAll('.fOpt'),function(y){y.classList.remove('ok');});x.classList.add('ok');
+var d=D[+x.getAttribute('data-i')];I.innerHTML='<span><b>'+d[0]+'</b> — القطر: '+d[1]+' · البعد عن الشمس: '+d[2]+' · طول اليوم: '+d[3]+' · طول السنة: '+d[4]+'<br>'+d[5]+'</span>';});});})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2b4f');
+EG.order({pool:'t2b4gP', slots:'t2b4gS', fb:'t2b4gFb', reset:'t2b4gR', n:6});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

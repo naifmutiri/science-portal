@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – سادس ابتدائي – ف2 – الدرس الأول: الخصائص الفيزيائية للمادة</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#9C7B4A;--g-dark:#634C2E;--g-light:#F6F1E8}
+.card{border-color:#E0D0B4}
+.cover{background:linear-gradient(140deg,#634C2E 0%,#9C7B4A 55%,#C4A87A 100%)}
+.endS{background:linear-gradient(140deg,#634C2E,#9C7B4A)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>الخصائص الفيزيائية للمادة</h1><div class="rule"></div>
+<div class="meta">الصف السادس الابتدائي<br>الوحدة الخامسة: المادة<br>الفصل التاسع: تصنيف المادة — الدرس الأول</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">افتتاحية الوحدة</span><h2>الوحدة الخامسة: المادة</h2><span class="src">ص ٦٩</span></div>
+<div class="body"><div class="box note" style="font-size:30px;">يستخدم هذا الفنيُّ خليطًا من غاز الأكسجين وغاز الأسيتيلين لصهر وتشكيل الفلزات.</div><div class="box warn"><b>توضيح إضافي:</b> لاحظ أدوات السلامة التي يلبسها الفني: النظارة الواقية والقفازات والملابس الخاصة.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">افتتاحية الفصل</span><h2>الفصل التاسع: تصنيف المادة</h2><span class="src">ص ٧٠</span></div>
+<div class="body"><div class="box idea" style="font-size:32px;"><b>الفكرة العامة:</b> ما خصائص الأنواع المختلفة من المادة؟</div><table class="cmp"><tr><th style="width:28%">الدرس</th><th>السؤال الأساسي</th></tr><tr><td>الدرس الأول</td><td>كيف نصف خصائص المادة؟ وكيف نقيسها؟</td></tr><tr><td>الدرس الثاني</td><td>كيف نصنع المخاليط؟ وكيف نفصل مكوِّناتها؟</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">مفردات الفكرة العامة</span><h2>مفردات الفصل التاسع</h2><span class="src">ص ٧١</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:22%">المصطلح</th><th>معناه</th></tr><tr><td>الحجم</td><td>الحيِّز الذي يشغله الجسم.</td></tr><tr><td>الغاز</td><td>مادةٌ ليس لها شكلٌ محدَّد، وتشغل الحيِّز الذي توضع فيه.</td></tr><tr><td>الكثافة</td><td>مقدارٌ لكتلة المادة الموجودة في حجمٍ معيَّن.</td></tr><tr><td>المخلوط</td><td>مادتان مختلفتان أو أكثر، تختلطان مع بعضها مع احتفاظ كل مادةٍ بخواصِّها الأصلية.</td></tr><tr><td>المحلول</td><td>مخلوطٌ مكوَّنٌ من مادةٍ مذابةٍ في مادةٍ أخرى.</td></tr><tr><td>السبيكة</td><td>مخلوطٌ مكوَّنٌ من فلزٍّ أو أكثر ممزوجٍ مع موادَّ صلبةٍ أخرى.</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أفرِّق بين الكتلة والوزن، وأقيس الحجم.</li><li>أصف حالات المادة الثلاث وترتيب جزيئاتها.</li><li>أحسب الكثافة وأفسِّر الطفو والانغمار.</li><li>أذكر أمثلةً على الخصائص الفيزيائية، وأميِّز الموصلات من العوازل.</li><li>أستخدم مهارة القياس لتحديد جسمٍ مجهول.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ٧٢</span></div>
+<div class="body"><div class="box ask" style="font-size:34px;">تطفو السفن الضخمة فوق سطح الماء، بينما ينغمر مسمارٌ فولاذيٌّ صغيرٌ في الماء. ما الذي يجعل بعض الموادِّ تطفو، وبعضها الآخر ينغمر؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ٧٤</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الكتلة</h3><p>مقدار ما في الجسم من مادة، ولا تتغيَّر.</p></div><div class="card"><h3>الوزن</h3><p>قياس مقدار جذب الأرض للجسم.</p></div><div class="card"><h3>الحجم</h3><p>الحيِّز الذي يشغله الجسم.</p></div><div class="card"><h3>الصُّلب</h3><p>له شكلٌ محدَّد ويشغل حيِّزًا محدَّدًا.</p></div><div class="card"><h3>السائل</h3><p>ليس له شكلٌ محدَّد، ويأخذ شكل الحيِّز الذي يوضع فيه.</p></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس — تابع</h2><span class="src">ص ٧٤</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الغاز</h3><p>ليس له شكلٌ محدَّد، ويشغل أيَّ حيِّزٍ يوضع فيه.</p></div><div class="card"><h3>الكثافة</h3><p>قياس مقدار الكتلة في حجمٍ معيَّن.</p></div><div class="card"><h3>الخصائص الفيزيائية</h3><p>صفاتٌ يمكن ملاحظتها دون أن تغيِّر في طبيعة المادة.</p></div><div class="card"><h3>الموصلات</h3><p>فلزاتٌ تسمح بانتقال الكهرباء والحرارة فيها بسهولة.</p></div><div class="card"><h3>العوازل</h3><p>لافلزات تقاوم انتقال الكهرباء والحرارة من خلالها.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>الاستنتاج</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما كثافة الماء؟</h2><span class="src">ص ٧٣</span></div>
+<div class="body"><div class="box idea" style="font-size:26px;"><b>أكوِّن فرضية:</b> هل تعتمد كثافة الماء على كميته؟ إذا غيَّرتُ كمية الماء فهل تتغيَّر كثافته؟ أكتب جوابي في صورة فرضيةٍ كالآتي: «إذا غيَّرتُ كمية الماء فإن كثافة الماء …».</div><h4 class="hl" style="font-size:30px;margin-bottom:8px">أحتاج إلى</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما كثافة الماء؟ — تابع</h2><span class="src">ص ٧٣</span></div>
+<div class="body"><ul class="list"><li>ميزانٍ ذي كفَّتين</li><li>كتل معيارية</li><li>كأس معياري شفاف</li><li>ماء</li><li>مخبار مُدرَّج</li></ul><h4 class="hl" style="font-size:30px;margin-bottom:8px">أختبر فرضيتي (١ – ٣)</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما كثافة الماء؟ — تابع</h2><span class="src">ص ٧٣</span></div>
+<div class="body"><ul class="list num"><li><b>أقيس</b> كتلة الوعاء الشفاف الجاف، ثم أصبُّ ماءً في المخبار المدرَّج ليصل إلى تدريج ٢٥ مل (بحيث تكون قاعدة تقعُّر سطح الماء عند مستوى نظري)، ثم أسكب الماء في الوعاء الشفاف، وأقيس كتلة الماء والوعاء معًا.</li><li>أسجِّل كتلة الوعاء فارغًا، ثم كتلة الوعاء والماء معًا.</li><li><b>أستخدم الأرقام:</b> أحدِّد كتلة الماء عن طريق طرح كتلة الوعاء الفارغ من الكتلة الكلية للوعاء والماء، وأسجِّل النتائج.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أختبر فرضيتي (٤ – ٦) وأستخلص النتائج</h2><span class="src">ص ٧٣</span></div>
+<div class="body"><ul class="list num"><li><b>أستخدم الأرقام:</b> أحدِّد كثافة الماء. وكثافة المادة هي كتلة المادة في حجمٍ معيَّن. أقسم كتلة الماء بالجرامات على حجم الماء بالمليلترات، وأقرِّب الإجابة إلى أقرب منزلةٍ عشرية.</li><li>أكرِّر الخطوات من ١ – ٤ ثلاث مرات، وأستخدم ٥٠ مل، و٧٥ مل، و١٠٠ مل من الماء في كل مرة.</li><li><b>أتواصل:</b> أمثِّل النتائج التي حصلتُ عليها في رسمٍ بيانيٍّ خطي، بحيث يمثِّل المحور الأفقي الحجم، والمحور الرأسي الكتلة.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أختبر فرضيتي (٤ – ٦) وأستخلص النتائج — تابع</h2><span class="src">ص ٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أفسِّر البيانات: هل تتغيَّر كثافة الماء مع تغيُّر كتلته؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>لا</b>؛ تبقى كثافة الماء ثابتةً تقريبًا (نحو ١ جم/مل) مهما تغيَّرت كميته، لأن الكتلة والحجم يزدادان معًا بالنسبة نفسها (الرسم البياني خطٌّ مستقيم).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أختبر فرضيتي (٤ – ٦) وأستخلص النتائج — تابع</h2><span class="src">ص ٧٣</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشف أكثر: هل هذه العلاقة صحيحةٌ وتنطبق على سوائل أخرى؟ أكرِّر هذا النشاط مستخدمًا الزيت. هل يصحُّ هذا في الأجسام الصلبة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> نعم، لكل مادةٍ كثافةٌ ثابتةٌ لا تعتمد على كميتها؛ فكثافة الزيت ثابتة (وأقل من الماء)، وكذلك الأجسام الصلبة من المادة نفسها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المادة؟ وكيف يمكن قياسها؟</h2><span class="src">ص ٧٤</span></div>
+<div class="body"><p class="t">الألماس والماء والهواء جميعها موادّ، والمادة كلُّ شيءٍ له كتلةٌ وحجم. و<b>الكتلة</b> هي مقدار ما في الجسم من مادة، وكتلة أيِّ جسمٍ لا تتغيَّر. يستخدم العلماء الميزان لقياس كتلة جسمٍ بمقارنته بكتلٍ معيارية، وعادةً تقاس الكتلة بوحدة الجرام أو الكيلوجرام (١ كجم = ١٠٠٠ جم).</p><div class="box idea">أمَّا <b>الوزن</b> فهو قياس مقدار جذب الأرض للجسم. فلو حاولتُ الإمساك بكرةٍ فلزيةٍ بيد وكرة سلةٍ باليد الأخرى فإني أشعر أنهما مختلفتان. إن ما أشعر به هو وزن الجسمين. وتختلف أوزان الأجسام على القمر والكواكب المختلفة؛ إن وزني على القمر أقل من وزني على الأرض؛ لأن قوة جاذبية القمر لجسمي أقل من قوة جاذبية الأرض، ويعود ذلك إلى أن كتلة القمر أقل من كتلة الأرض.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الوزن والحجم</h2><span class="src">ص ٧٤</span></div>
+<div class="body"><p class="t">نستخدم الميزان النابضي لقياس أوزان الأجسام، ويقاس الوزن بوحداتٍ تسمَّى <b>النيوتن</b> (١ نيوتن = قوة جذب الأرض لكتلةٍ مقدارها ٠٫١ كجم تقريبًا).</p><div class="box idea">والحيِّز الذي يشغله الجسم يسمَّى <b>الحجم</b>. ويمكن قياس حجم السائل عن طريق صبِّ السائل في مخبارٍ مدرَّج، وقراءة التدريج الذي يصل إليه مستوى السائل. ويقاس حجم السائل عادةً بالملِّلتر (١٠٠٠ مل = ١ لتر). ويقاس حجم الجسم الصلب بوحداتٍ تسمَّى السنتمتر المكعب (سم³)، و١ سم³ يساوي حجم مكعبٍ طوله ١ سم وعرضه ١ سم وارتفاعه ١ سم، و١ سم³ يساوي ١ مللتر.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>حساب الحجم</h2><span class="src">ص ٧٤ – ٧٥</span></div>
+<div class="body"><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note"><b>جسمٌ منتظم</b><br>يمكنني بسهولةٍ حساب حجم جسمٍ منتظمٍ مثل متوازي مستطيلاتٍ صلب، وذلك عن طريق ضرب طوله (ل) في عرضه (ض) في ارتفاعه (ع):<br><b>الحجم (ح) = ل × ض × ع</b></div></div><div style="flex:1 1 0"><div class="box note"><b>جسمٌ غير منتظم</b><br>يتمُّ غمره تمامًا في ماءٍ موضوعٍ في مخبارٍ مدرَّج، وقياس التغيُّر في ارتفاع الماء؛ حيث إن مقدار ارتفاع الماء المزاح بالملِّلترات يشير إلى حجم الجسم بالسنتمترات المكعبة.<br><b>حجم الجسم = حجم الماء الذي يزيحه</b></div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>حالات المادة</h2><span class="src">ص ٧٥</span></div>
+<div class="body"><p class="t">للمادة ثلاث حالاتٍ شائعة، هي: الصُّلبة، والسائلة، والغازية. ولكل حالةٍ من هذه الحالات صفاتها المميزة.</p><div class="cards"><div class="card"><h3>الصُّلبة</h3><p>لها شكلٌ محدَّد، وتشغل حيِّزًا محدَّدًا. دقائقها محدودة الحركة جدًّا؛ فهي تهتزُّ في مكانها. ويتغيَّر شكلها وحجمها فقط عند تسخينها أو تحطيمها. وهي الحالة الأكثر كثافةً للمادة، باستثناء الماء.</p></div><div class="card"><h3>السائلة</h3><p>ليس لها شكلٌ محدَّد، وتأخذ شكل الحيِّز الذي توضع فيه. جزيئاتها متباعدةٌ بعضها عن بعض، وتتحرَّك بحريةٍ أكبر ممَّا في المواد الصُّلبة، ولكنها أقل ممَّا في الغازات.</p></div><div class="card"><h3>الغازية</h3><p>ليس لها شكلٌ محدَّد، وتشغل أيَّ حيِّزٍ توضع فيه، وجزيئاتها في حركةٍ مستمرة، وتنتشر في كل اتجاه. وهي الأقل تماسكًا وكثافةً بين حالات المادة الثلاث.</p></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الجزيئات في جسمٍ صُلبٍ وسائلٍ وغاز</h2><span class="src">ص ٧٥</span></div>
+<div class="body"><p class="t">ويرجع اختلاف حركة الجزيئات إلى أن جزيئات السوائل لديها طاقةٌ أعلى قليلًا من طاقة جزيئات المواد الصُّلبة، وأقل من طاقة جزيئات الغاز. وتزداد كثافة السائل عند تحوُّله إلى الحالة الصُّلبة، ويشذُّ عن هذه القاعدة الماء الذي يصبح أقلَّ كثافةً عندما يتجمَّد.</p><div class="box idea">تكون الجزيئات في الجسم الصُّلب أكثر تراصًّا. وكلَّما زادت كمية الطاقة تبدأ الجزيئات في التحرُّك والتباعد، وتشغل حيِّزًا أكبر.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٧٥</h2><span class="src">ص ٧٥</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: إذا أسقطتُ جسمًا في ٥ مللترات من الماء، وارتفع الماء إلى تدريج ٨ مللترات، فما حجم الجسم؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>حجم الجسم = ٨ − ٥ = <b>٣ مل = ٣ سم³</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٧٥ — تابع</h2><span class="src">ص ٧٥</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: ما الفرق بين الكتلة والوزن؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الكتلة</b> مقدار ما في الجسم من مادة، ولا تتغيَّر، وتقاس بالجرام أو الكيلوجرام بالميزان. أمَّا <b>الوزن</b> فهو مقدار جذب الأرض للجسم، ويتغيَّر من مكانٍ لآخر (كالقمر)، ويقاس بالنيوتن بالميزان النابضي.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما الكثافة؟</h2><span class="src">ص ٧٦</span></div>
+<div class="body"><p class="t">إذا كان صندوقٌ كبيرٌ مغطًّى بغطاءٍ علويٍّ فارغًا، فإن حجم هذا الصندوق كبيرٌ لكن كتلته صغيرة. فإذا وضعتُ عددًا من الكرات المعدنية في الصندوق فإن كتلته تزداد ويبقى حجمه ثابتًا. وكلَّما أضفتُ كراتٍ أكثر عملتُ على زيادة كثافة الصندوق. <b>الكثافة</b> هي قياس مقدار الكتلة في حجمٍ معيَّن.</p><div class="box idea">وتقاس الكثافة بالجرامات في كل سنتمترٍ مكعب (جم/سم³)، ومن ذلك أن كثافة الماء ١ جم/سم³. ولإيجاد كثافة جسمٍ صلب أقسم كتلة الجسم بالجرامات على حجمه بالسنتمترات المكعبة:<br><b>الكثافة = الكتلة ÷ الحجم</b></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الكثافة والطفو</h2><span class="src">ص ٧٦</span></div>
+<div class="body"><p class="t">ويمكن لجسمين لهما الحجم نفسه أن تكون كثافتاهما مختلفة. أفترض أن صندوقين لهما الحجم نفسه؛ أحدهما مملوءٌ بالريش، والآخر مملوءٌ بالحديد. أيُّهما تكون كثافته أكبر؟ صندوق الحديد؛ لأنه يحوي كتلةً أكبر في حيِّزٍ مماثلٍ للمملوء بالريش.</p><p class="t">ويطفو الجسم إذا كان أقلَّ كثافةً من السائل أو الغاز الذي يوضع فيه، ويغرق إذا كان أكثر كثافةً منها. ويمكن أن تطفو سفينةٌ مصنوعةٌ من الفولاذ على الماء رغم أن كثافة الفولاذ أعلى من كثافة الماء؛ لأن هيكل السفينة وحجراتها مملوءةٌ بالهواء، ويجعل الهواء الكثافة الكلية للسفينة أقل من كثافة الماء، ممَّا يجعلها تطفو على سطحه.</p><div class="box note" style="font-size:24px;">قال تعالى: ﴿أَلَمْ تَرَ أَنَّ الْفُلْكَ تَجْرِي فِي الْبَحْرِ بِنِعْمَتِ اللَّهِ لِيُرِيَكُم مِّنْ آيَاتِهِ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّكُلِّ صَبَّارٍ شَكُورٍ﴾ [لقمان: ٣١]</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كثافة بعض المواد الشائعة</h2><span class="src">ص ٧٦</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:45%">المادة</th><th>الكثافة جم/سم³</th></tr><tr><td>الهيليوم</td><td>٠٫٠٠٠١٧٥</td></tr><tr><td>الهواء</td><td>٠٫٠٠١٣</td></tr><tr><td>الريش</td><td>٠٫٠٠٢٥</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كثافة بعض المواد الشائعة — تابع</h2><span class="src">ص ٧٦</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:45%">المادة</th><th>الكثافة جم/سم³</th></tr><tr><td>الجليد</td><td>٠٫٩٢</td></tr><tr><td>الماء</td><td>١</td></tr><tr><td>الجليسرين</td><td>١٫٢٦١</td></tr><tr><td>الفولاذ</td><td>٧٫٨</td></tr></table><div class="box ask" style="font-size:24px;"><b>أقرأ الصورة:</b> كيف يساعد الهواء داخل هذه السفينة المصنوعة من الفولاذ على طفوها؟ <span class="muted">إرشاد: أيُّ المواد كثافتها أقل: الهواء أم الماء؟</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كثافة بعض المواد الشائعة — تابع</h2><span class="src">ص ٧٦</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الصورة»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الهواء كثافته (٠٫٠٠١٣) أقل كثيرًا من الماء، فيجعل <b>الكثافة الكلية</b> للسفينة أقل من كثافة الماء فتطفو.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>قوة الطفو</h2><span class="src">ص ٧٦ – ٧٧</span></div>
+<div class="body"><p class="t">يصف الطفو قدرة جسمٍ على مقاومة الانغمار في مائع، والمائع سائلٌ أو غاز. وتنشأ قوة الطفو لأن الجسم في أثناء الانغمار يُبعد المائع عن طريقه ليحلَّ محلَّه، وفي الوقت نفسه يدفع المائع الجسم إلى أعلى. ويمكن تفسير طفو الجسم أو انغماره بحسب <b>مبدأ أرخميدس</b>، وينصُّ على أن قوة الطفو تساوي وزن المائع المُزاح. فإذا كانت قوة الطفو أكبر من وزن الجسم فإن الجسم يطفو؛ ومثال ذلك تدفع قوة الطفو مكعب الجليد إلى أعلى في اتجاه سطح الماء في كأسٍ زجاجية.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>قوة الطفو — تابع</h2><span class="src">ص ٧٦ – ٧٧</span></div>
+<div class="body"><p class="t">ويفسِّر مبدأ أرخميدس لماذا تطفو السفن في الماء، والبالونات في الهواء. إذن الطفو يعتمد على الكثافة؛ ولذلك يمكن جعل أيِّ شيءٍ يطفو أو ينغمر إذا غيَّرت كتلته أو حجمه بحيث تتغيَّر كثافته.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الطفو والشكل والتوتر السطحي</h2><span class="src">ص ٧٧</span></div>
+<div class="body"><p class="t">يعتمد الطفو أيضًا على شكل الجسم؛ فإذا وضعتُ قطعة ألومنيومٍ في الماء فإنها ستنغمر، لكن إذا صنعنا من القطعة نفسها علبةً من الألومنيوم فإن العلبة يمكن أن تطفو. لماذا؟ لأن علبة الألومنيوم تحتوي على هواء، وذلك يعني أن كثافتها أقل من كثافة الماء، فتطفو.</p><div class="box idea">كثيرٌ من السوائل لها خاصيةٌ تساعد على الطفو تسمَّى <b>التوتر السطحي</b>. تنشأ هذه الخاصية عن انجذاب أجزاء السائل بعضها نحو بعض، لتشكِّل ما يشبه غشاءً فوق سطح السائل، يحدُّ من انغمار الأجسام في السائل.</div><div class="muted" style="font-size:24px;line-height:1.5">الصورة (ص ٧٧): تطفو بالونات الهيليوم هذه في الهواء؛ لأن كثافة الهيليوم أقل من كثافة الهواء.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تأثير الكثافة</h2><span class="src">ص ٧٧</span></div>
+<div class="body"><ul class="list num"><li><b>أتوقَّع:</b> ماذا يحدث إذا سكبتُ ماءً، وجليسرين نقيًّا، وزيت أطفال، وزيت ذرة في مخبارٍ مُدرَّج دون أن أمزجها معًا.</li><li><b>أقيس:</b> أضيف صبغةً ملوَّنةً زرقاء إلى ٢٠ مل من الماء، وأسكب الماء في مخبارٍ مُدرَّجٍ سعته ١٠٠ مل.</li><li><b>ألاحظ:</b> أسكب ببطء ٢٠ مل من زيت الذرة في المخبار المُدرَّج، ثم ٢٠ مل من الجليسرين، ثم ٢٠ مل من زيت الأطفال. أصف ما يحدث لكل مادةٍ في المخبار المُدرَّج.</li><li><b>أتواصل:</b> أرسم مخططًا يبيِّن المخبار المُدرَّج والمواد فيه، وأكتب أسماءها.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تأثير الكثافة — الأسئلة</h2><span class="src">ص ٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">١ – أتوقَّع: ماذا يحدث إذا سكبتُ هذه السوائل في المخبار دون مزجها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> لن تختلط، وستترتَّب في طبقاتٍ بحسب كثافتها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تأثير الكثافة — الأسئلة — تابع</h2><span class="src">ص ٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أستنتج: علامَ يدلُّ المخطَّط بشأن كثافة كل مادة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>المادة في الأسفل هي <b>الأكبر كثافة</b> (الجليسرين)، ثم الماء، ثم الزيوت في الأعلى لأنها <b>الأقل كثافة</b>؛ فكلُّ طبقةٍ أقل كثافةً من التي تحتها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>تأثير الكثافة — الأسئلة — تابع</h2><span class="src">ص ٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أتوقَّع: لو وضعتُ زرَّ قميصٍ في المخبار المُدرَّج فأين يستقر؟ وأين تستقر كذلك قطعة فلِّين وقطعة نقدٍ معدنية؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> تطفو <b>قطعة الفلين</b> فوق الطبقة العليا لأنها الأقل كثافة، وتستقرُّ <b>قطعة النقد</b> في القاع لأنها الأكبر كثافة، ويستقرُّ <b>الزر</b> عند الطبقة التي تقارب كثافتها كثافته (غالبًا بين الماء والجليسرين).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٧٧</h2><span class="src">ص ٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: كيف تؤثِّر الكثافة في قدرة الجسم على الطفو؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>إذا كانت كثافة الجسم <b>أقل</b> من كثافة المائع فإنه يطفو، وإذا كانت <b>أكبر</b> فإنه يغرق.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٧٧ — تابع</h2><span class="src">ص ٧٧</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: كيف يمكن لجسمٍ كتلته صغيرةٌ أن يكون أعلى كثافةً من جسمٍ كتلته كبيرة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>إذا كان حجمه <b>صغيرًا جدًّا</b>؛ فالكثافة = الكتلة ÷ الحجم، فمسمارٌ فولاذيٌّ صغيرٌ أعلى كثافةً من صندوقٍ كبيرٍ مملوءٍ بالريش.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما الخصائص الفيزيائية؟</h2><span class="src">ص ٧٨</span></div>
+<div class="body"><p class="t"><b>الخصائص الفيزيائية</b> للمادة هي صفاتٌ يمكن ملاحظتها دون أن تغيِّر في طبيعة المادة، وتساعدها هذه الخصائص على تمييز الموادِّ بعضها من بعض. ومن الخصائص الفيزيائية الكثافة واللون والقساوة والمغناطيسية، ودرجة الغليان والملمس، وقابلية الطرق، والموصلية.</p><div class="box note"><b>الموصلات والعوازل:</b> الموصلية صفةٌ فيزيائيةٌ تصف قدرة المادة على توصيل الحرارة والكهرباء. ويختلف انتقال الحرارة والكهرباء في الموصلات عنه في العوازل.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الموصلات والعوازل</h2><span class="src">ص ٧٨</span></div>
+<div class="body"><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box idea"><b>الموصلات:</b> فلزاتٌ تسمح بانتقال الكهرباء والحرارة فيها بسهولة، ومنها: الألومنيوم والنحاس والذهب والفضة. ويعدُّ النحاس موصلًا جيدًا؛ لذا يُستخدم غالبًا في الدوائر الكهربائية.</div></div><div style="flex:1 1 0"><div class="box warn"><b>العوازل:</b> لافلزات تقاوم انتقال الكهرباء والحرارة من خلالها، ومنها: الزجاج والمطاط والبلاستيك.</div></div></div><div class="box ask" style="font-size:23px;"><b>أقرأ الصورة:</b> ما الخصائص الفيزيائية للأجسام الظاهرة في الصور أعلاه؟ <span class="muted">إرشاد: أبحث عن صفاتٍ تساعدني على تحديد طبيعة الأجسام. (يُستخدم الألماس في قصِّ الصخور، ويسري التيار الكهربائي في أسلاكٍ موصلة.)</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الموصلات والعوازل — تابع</h2><span class="src">ص ٧٨</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الصورة»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الألماس:</b> القساوة العالية (يقصُّ الصخور). <b>أسلاك النحاس:</b> الموصلية للكهرباء وقابلية السحب.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٧٨</h2><span class="src">ص ٧٨</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: كيف يساعد إنتاج أنواعٍ جديدةٍ من البلاستيك على تشجيع اختراعاتٍ جديدةٍ وابتكارات؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> لأن البلاستيك الجديد قد يمتلك خصائص فيزيائيةً جديدة (عازل، خفيف، مرن، قوي)؛ فيُستخدم في صنع أجهزةٍ وأدواتٍ لم تكن ممكنة من قبل.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٧٨ — تابع</h2><span class="src">ص ٧٨</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: أصف الأنواع المختلفة من الملابس الواقية التي يرتديها العاملون في المهن التي تتطلَّب استخدام الكهرباء والحرارة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> قفازاتٌ وأحذيةٌ من <b>المطاط</b> العازل لعمال الكهرباء، وملابس وقفازاتٌ مقاومةٌ للحرارة ونظاراتٌ واقيةٌ للحدَّادين واللحَّامين.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>القياس</h3><p>يمكن قياس المادة بكتلتها، أو حجمها، أو وزنها.</p></div><div class="card"><h3>الكثافة</h3><p>تقيس كثافة جسمٍ ما مقدار كتلته التي تشغل حيِّزًا معيَّنًا.</p></div><div class="card"><h3>الخصائص الفيزيائية</h3><p>ومنها الكثافة والقساوة والرائحة والمغناطيسية والموصلية — تساعد على تصنيف المواد المختلفة.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات — أنظِّم أفكاري:</b> أعمل مطويةً ثلاثية، وأكمل العبارات فيها، وأضيف تفاصيل أخرى حول الخصائص الفيزيائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفردات: يمكن حساب كثافة جسمٍ باستخدام ……… و………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الكتلة</b> و<b>الحجم</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أستنتج: كيف يساعد تسخين هواءٍ في بالونٍ على طفوه في الهواء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>التسخين يجعل جزيئات الهواء تتباعد فتقلُّ <b>كثافته</b>؛ فتصبح كثافة البالون أقل من كثافة الهواء المحيط البارد فيطفو.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التفكير الناقد: أصمِّم تجربةً أحدِّد فيها ما إذا كان جسمٌ ما مصنوعًا من ذهبٍ خالصٍ يمكنني حساب كثافته. (علمًا بأن كثافة الذهب عند درجة حرارة الغرفة ١٩٫٣٠ جم/سم³)</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أقيس كتلة الجسم بالميزان، وأقيس حجمه بغمره في ماءٍ داخل مخبارٍ مدرَّج (الماء المُزاح)، ثم أحسب الكثافة = الكتلة ÷ الحجم؛ فإن كانت ١٩٫٣٠ جم/سم³ تقريبًا فهو ذهبٌ خالص، وإلا فليس كذلك.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦)</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختار الإجابة الصحيحة: أيٌّ ممَّا يأتي ليس من الخصائص الفيزيائية للمادة؟ أ. القساوة   ب. درجة الغليان   جـ. الكثافة   د. القابلية للاشتعال</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د. القابلية للاشتعال.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦) — تابع</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أختار الإجابة الصحيحة: ما الخاصية التي تحدِّد إمكانية انغمار جسمٍ صلبٍ في سائل؟ أ. الكثافة   ب. الكتلة   جـ. اللون   د. الوزن</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ. الكثافة.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦) — تابع</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – السؤال الأساسي: كيف نصف خصائص المادة؟ وكيف نقيسها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>نصفها <b>بخصائصها الفيزيائية</b> (الحالة، اللون، القساوة، الملمس، المغناطيسية، الموصلية، درجة الغليان، الكثافة)، ونقيس <b>الكتلة</b> بالميزان، و<b>الوزن</b> بالميزان النابضي، و<b>الحجم</b> بالمخبار المدرَّج أو بالقانون ل × ض × ع، ثم نحسب <b>الكثافة</b> = الكتلة ÷ الحجم.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والكتابة · العلوم والرياضيات</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">الكتابة التوضيحية: ترتفع الغوَّاصة إلى سطح المحيط، ثم تغوص في الماء. أوضِّح كيف يحدث هذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> تملأ الغوَّاصة خزاناتها بالماء فتزداد كتلتها وكثافتها فتغوص، وتطرد الماء منها وتملؤها بالهواء فتقلُّ كثافتها فترتفع إلى السطح.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والكتابة · العلوم والرياضيات — تابع</h2><span class="src">ص ٧٩</span></div>
+<div class="body"><div class="qa"><p class="q">قياس الكثافة: وضعتُ قطعةً من الصلصال كتلتها ٢٢ جم في مخبارٍ مُدرَّجٍ يحتوي على ماء، ارتفع مستوى الماء من ٤٠ إلى ٥٤ مل. ما كثافة الصلصال؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الحجم = ٥٤ − ٤٠ = ١٤ سم³، الكثافة = ٢٢ ÷ ١٤ ≈ <b>١٫٥٧ جم/سم³</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>مهارة الاستقصاء: القياس</h2><span class="src">ص ٨٠</span></div>
+<div class="body"><p class="t">كما تعلَّمت، إن الأشياء من حولنا جميعها تشكِّل المادة. هناك ملايين الأشياء المختلفة في هذا العالم. كيف يميِّز العلماء بين هذه الأشياء جميعها؟ من طرق التمييز بينها <b>القياس</b> ومقارنة الخصائص الفيزيائية المشتركة للأشياء.</p><div class="box idea"><b>أتعلَّم:</b> القياس هو حساب المسافة أو الزمن أو الحجم أو المساحة، أو الكتلة، أو درجة حرارة الجسم. من المهم تسجيل القياسات. والكثافة إحدى الخواص الفيزيائية التي يمكن قياسها؛ وهي نسبة الكتلة إلى الحجم، ووحدة قياسها جرامٌ لكل سنتمترٍ مكعب.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>مهارة الاستقصاء: القياس — تابع</h2><span class="src">ص ٨٠</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">جسمٌ مجهول</th><th></th></tr><tr><td>اللون</td><td>أبيض</td></tr><tr><td>الملمس</td><td>أملس ناعم</td></tr><tr><td>الكثافة</td><td>٢٫٦٣ جم/سم³</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أجرِّب</h2><span class="src">ص ٨٠ – ٨١</span></div>
+<div class="body"><p class="t">من خلال الأجسام المدرجة في الجدول، تُرى أيُّها يطابق الجسم المجهول الموصوف في الجدول المجاور؟ <b>المواد والأدوات:</b> قطعةٌ خشبية، مكعب سكر، كرة جولف، كرة تنس الطاولة، قطعةٌ من الورق، طباشير، ملعقةٌ بلاستيكية، ميزان، كتل وزن، مسطرة، مخبارٌ مدرَّج، ماء، قلم رصاص.</p><ul class="list num"><li>ألاحظ لون كل جسمٍ من الأجسام السابقة وملمسها.</li><li>أسجِّل البيانات في جدول.</li><li>أقيس كتلة كل جسمٍ بالجرام بالميزان، وأسجِّلها.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أجرِّب — تابع</h2><span class="src">ص ٨٠ – ٨١</span></div>
+<div class="body"><ul class="list num" style="counter-reset:n 3"><li>أوجد حجم الأجسام المستطيلة المنتظمة: الحجم = الطول × العرض × الارتفاع.</li><li>أوجد حجم الأجسام غير المنتظمة بالماء المُزاح (وإذا طفا الجسم أدفعه برأس قلم الرصاص تحت الماء).</li><li>أحسب كثافة كل جسم: الكثافة = الكتلة ÷ الحجم، وأسجِّلها.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أطبِّق</h2><span class="src">ص ٨١</span></div>
+<div class="body"><div class="qa"><p class="q">١ – أستخدم البيانات في الجدول للإجابة عن هذه الأسئلة: أيُّ الأجسام له أقل كثافة؟ أيُّها كان الجسم المجهول؟ هل الجسم الأصغر حجمًا هو الجسم الأخفُّ وزنًا من الجسم الأكبر حجمًا دائمًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> تُحدَّد الإجابتان الأوليان من قياساتي (غالبًا الورق أو كرة تنس الطاولة الأقل كثافة)؛ والجسم المجهول هو الجسم الأبيض الأملس الذي تقترب كثافته المقيسة من ٢٫٦٣ جم/سم³. و<b>لا</b>؛ فالجسم الأصغر ليس دائمًا الأخفَّ، لأن ذلك يعتمد على كثافته.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أطبِّق — تابع</h2><span class="src">ص ٨١</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أصمِّم رسمًا بيانيًّا لعرض قياسات الكثافة الخاصة بي، ثم أُلوِّن أعمدة الرسم البياني للمقارنة بين الكثافات من الأقل إلى الأكبر.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> رسمٌ بالأعمدة: المحور الأفقي أسماء الأجسام، والرأسي الكثافة (جم/سم³)، مرتَّبة تصاعديًّا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أطبِّق — تابع</h2><span class="src">ص ٨١</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – أختار بعض العناصر من الصف، وأتوقَّع أيُّها له أدنى كثافة. أقيس كتلة كلٍّ منها وحجمه، ثم أحسب كثافته. هل كان توقُّعي صحيحًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> أتوقَّع ثم أقيس وأحسب، وأقارن النتيجة بتوقُّعي.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">وحدة قياس الوزن:</p><div class="opts"><button class="opt" type="button">الجرام</button><button class="opt" type="button">النيوتن</button><button class="opt" type="button">المللتر</button><button class="opt" type="button">السنتمتر المكعب</button></div><div class="fb"></div></div><div class="quiz" data-right="0"><p class="q">كثافة جسمٍ كتلته ٣٠ جم وحجمه ١٠ سم³:</p><div class="opts"><button class="opt" type="button">٣ جم/سم³</button><button class="opt" type="button">٣٠٠ جم/سم³</button><button class="opt" type="button">٠٫٣ جم/سم³</button><button class="opt" type="button">٤٠ جم/سم³</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="2"><p class="q">مادةٌ عازلة:</p><div class="opts"><button class="opt" type="button">النحاس</button><button class="opt" type="button">الفضة</button><button class="opt" type="button">المطاط</button><button class="opt" type="button">الألومنيوم</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">حالةٌ للمادة لها حجمٌ محدَّد وليس لها شكلٌ محدَّد:</p><div class="opts"><button class="opt" type="button">الصُّلبة</button><button class="opt" type="button">السائلة</button><button class="opt" type="button">الغازية</button><button class="opt" type="button">لا شيء</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">يطفو الجليد على الماء لأن:</p><div class="opts"><button class="opt" type="button">كتلته كبيرة</button><button class="opt" type="button">كثافته أقل من الماء</button><button class="opt" type="button">حجمه صغير</button><button class="opt" type="button">لونه أبيض</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="2"><p class="q">كتلة رائد الفضاء على القمر:</p><div class="opts"><button class="opt" type="button">أقل منها على الأرض</button><button class="opt" type="button">أكبر</button><button class="opt" type="button">لا تتغيَّر</button><button class="opt" type="button">صفر</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أفرِّق بجملةٍ واحدةٍ بين الكتلة والوزن.</li><li>أكتب قانون الكثافة.</li><li>لماذا تطفو السفينة الفولاذية؟</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: جزيئات المادة في حالاتها الثلاث</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" data-s="0">صُلب</button><button class="fBtn" data-s="1">سائل</button><button class="fBtn" data-s="2">غاز</button><span class="fPill warn" id="t2s5aL">—</span></div><svg viewBox="0 0 1000 400" style="width:100%;max-height:46vh"><rect width="1000" height="400" rx="22" fill="#eef4fb"/><rect id="t2s5aBox" x="300" y="40" width="400" height="320" rx="14" fill="#fff" stroke="#6a7fa8" stroke-width="4"/><g id="t2s5aG"></g></svg><div class="box idea" id="t2s5aD" style="font-size:25px">—</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مختبر افتراضي: الكثافة والماء المُزاح</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">الكتلة (جم)</span><input id="t2s5bM" type="range" min="2" max="80" value="22" style="width:260px;accent-color:var(--g)"><span class="fPill warn" id="t2s5bMv"></span><span class="fPill">الحجم (سم³)</span><input id="t2s5bV" type="range" min="2" max="40" value="14" style="width:260px;accent-color:var(--g)"><span class="fPill warn" id="t2s5bVv"></span></div><svg viewBox="0 0 1000 380" style="width:100%;max-height:46vh"><rect width="1000" height="380" rx="22" fill="#f7fbff"/><rect x="180" y="40" width="120" height="300" rx="10" fill="none" stroke="#557" stroke-width="4"/><rect id="t2s5bW" x="184" width="112" fill="#7cc4f2" opacity=".7"/><line id="t2s5bW0" x1="170" x2="310" stroke="#c22" stroke-dasharray="6 5" stroke-width="3"/><rect id="t2s5bR" x="215" width="50" rx="8" fill="#b07a46"/><g font-size="22" fill="#557"><text x="315" y="340">0</text><text x="315" y="280">20</text><text x="315" y="220">40</text><text x="315" y="160">60</text><text x="315" y="100">80</text><text x="315" y="40">100</text></g><g font-size="30" fill="#1b2a4a"><text x="900" y="90" text-anchor="end">حجم الماء قبل: ٤٠ مل</text><text id="t2s5bA" x="900" y="140" text-anchor="end"></text><text id="t2s5bB" x="900" y="190" text-anchor="end"></text><text id="t2s5bK" x="900" y="260" text-anchor="end" font-size="36" fill="#0b7a43"></text><text id="t2s5bF" x="900" y="320" text-anchor="end" font-size="26" fill="#a24b00"></text></g></svg><div class="fCap">الكثافة = الكتلة ÷ الحجم. حجم الجسم غير المنتظم = حجم الماء المُزاح.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: هل تطفو أم تغرق؟ (جدول الكتاب)</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" data-m="0">الهيليوم</button><button class="fBtn" data-m="1">الهواء</button><button class="fBtn" data-m="2">الريش</button><button class="fBtn" data-m="3">الجليد</button><button class="fBtn" data-m="4">الجليسرين</button><button class="fBtn" data-m="5">الفولاذ</button></div><svg viewBox="0 0 1000 380" style="width:100%;max-height:44vh"><rect width="1000" height="380" rx="22" fill="#eef7ff"/><rect x="250" y="120" width="500" height="230" fill="#7cc4f2" opacity=".55"/><line x1="250" y1="120" x2="750" y2="120" stroke="#2a7fc0" stroke-width="4"/><text x="740" y="340" font-size="24" fill="#1d5f8f" text-anchor="end">ماء: ١ جم/سم³</text><rect id="t2s5cO" x="450" y="60" width="100" height="100" rx="12" stroke="#334" stroke-width="3"/></svg><div class="box idea" id="t2s5cD" style="font-size:26px">اختر مادة.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>دائرة اختبار التوصيل</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" data-k="0">نحاس</button><button class="fBtn" data-k="1">ألومنيوم</button><button class="fBtn" data-k="2">ذهب</button><button class="fBtn" data-k="3">فضة</button><button class="fBtn" data-k="4">زجاج</button><button class="fBtn" data-k="5">مطاط</button><button class="fBtn" data-k="6">بلاستيك</button></div><svg viewBox="0 0 1000 360" style="width:100%;max-height:44vh"><rect width="1000" height="360" rx="22" fill="#f6f8fb"/><rect x="120" y="150" width="70" height="120" rx="8" fill="#333"/><rect x="140" y="135" width="30" height="18" fill="#999"/><text x="155" y="215" fill="#fff" font-size="26" text-anchor="middle">+</text><polyline points="155,135 155,70 470,70" fill="none" stroke="#333" stroke-width="6"/><polyline points="155,270 155,320 760,320 760,230" fill="none" stroke="#333" stroke-width="6"/><polyline points="560,70 760,70 760,160" fill="none" stroke="#333" stroke-width="6"/><rect id="t2s5dS" x="470" y="52" width="90" height="36" rx="8" fill="#c97a3a"/><text id="t2s5dT" x="515" y="125" font-size="26" text-anchor="middle" fill="#334">المادة</text><circle id="t2s5dG" cx="760" cy="195" r="58" fill="#ffe14d" opacity="0"/><circle cx="760" cy="195" r="34" fill="#fff" stroke="#888" stroke-width="4"/><path d="M745 200 q15 -25 30 0" stroke="#888" stroke-width="3" fill="none"/></svg><div class="box idea" id="t2s5dD" style="font-size:26px">اختر مادةً وضعها في الدائرة.</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟ — أسرار الكثافة</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>الماء يشذُّ عن القاعدة: يصبح <b>أقل كثافة</b> عندما يتجمَّد؛ ولهذا يطفو الجليد ويحمي الكائنات تحت سطح البحيرات المتجمِّدة. (الشذوذ من الكتاب ص ٧٥)</p></div><div class="fFact"><div class="n">٢</div><p>كثافة الفولاذ <b>٧٫٨</b> جم/سم³ — أي إن مكعبًا منه أثقل من مكعب ماءٍ مماثلٍ بنحو ٨ مرات! (من جدول الكتاب)</p></div><div class="fFact"><div class="n">٣</div><p><b>توضيح إضافي:</b> البحر الميت شديد الملوحة؛ فكثافة مائه كبيرةٌ جدًّا، ويطفو فيه الإنسان بسهولة.</p></div></div><div class="fCap">الحقيقتان الأوليان مبنيتان على الكتاب، والثالثة توضيحٌ إضافي.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2s5f"><div class="fCard"><div class="fIn"><div class="fF"><span>الكتلة</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مقدار ما في الجسم من مادة (جم، كجم).</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الوزن</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مقدار جذب الأرض للجسم (نيوتن).</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الحجم</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>الحيِّز الذي يشغله الجسم (مل، سم³).</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الكثافة</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>الكتلة ÷ الحجم (جم/سم³).</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الموصلات</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>فلزاتٌ تنقل الكهرباء والحرارة بسهولة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>العوازل</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>لافلزات تقاوم انتقال الكهرباء والحرارة.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2s5fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: سُلَّم الكثافة</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2s5gP"><button class="fChip" type="button" data-i="3">الماء</button><button class="fChip" type="button" data-i="2">الجليد</button><button class="fChip" type="button" data-i="1">الهواء</button><button class="fChip" type="button" data-i="4">الفولاذ</button><button class="fChip" type="button" data-i="0">الهيليوم</button></div><div class="fSlots" id="t2s5gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div><div class="fSlot">٥</div></div><div class="fFb" id="t2s5gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2s5gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّب المواد من الأقل كثافةً إلى الأكبر (جدول ص ٧٦).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>في المطبخ</h4><p>ضع بيضةً في كوب ماء ثم أضف ملحًا تدريجيًّا: ماذا يحدث؟ فسِّر بالكثافة.</p></div><div class="fBox warm"><h4>سلامة الكهرباء</h4><p>لا تلمس الأجهزة الكهربائية بيدٍ مبلَّلة، واحرص على سلامة الغلاف البلاستيكي العازل للأسلاك.</p></div><div class="fBox "><h4>تحدٍّ هندسي</h4><p>اصنع من ورق الألومنيوم قاربًا يحمل أكبر عددٍ من قطع النقد دون أن يغرق.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أفرِّق بين الكتلة والوزن، وأقيس الحجم.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصف حالات المادة الثلاث وترتيب جزيئاتها.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أحسب الكثافة وأفسِّر الطفو والانغمار.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أذكر أمثلةً على الخصائص الفيزيائية، وأميِّز الموصلات من العوازل.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أستخدم مهارة القياس لتحديد جسمٍ مجهول.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف السادس الابتدائي — الجزء الثاني من المقرر<br>الوحدة الخامسة: المادة · الفصل التاسع: تصنيف المادة · الدرس الأول: الخصائص الفيزيائية للمادة<br>المصدر: كتاب الطالب، صفحات الكتاب: ٦٩ – ٨١ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t2s5a';function $(i){return document.getElementById(c+i);}if(!$('G'))return;var NS='http://www.w3.org/2000/svg';
+var N=36,P=[],st=0,T=null;var D=['<b>الصُّلب</b>: الجزيئات متراصَّةٌ ومتلاصقة، تهتزُّ في مكانها؛ فله شكلٌ محدَّدٌ وحجمٌ محدَّد.',
+'<b>السائل</b>: الجزيئات متباعدةٌ قليلًا وتتحرَّك بحريَّةٍ أكبر؛ فليس له شكلٌ محدَّد، ويأخذ شكل الإناء، وله حجمٌ محدَّد.',
+'<b>الغاز</b>: الجزيئات في حركةٍ مستمرةٍ وتنتشر في كل اتجاه؛ فليس له شكلٌ محدَّد ولا حجمٌ محدَّد، ويشغل أيَّ حيِّزٍ يوضع فيه.'];
+var L=['تهتزُّ في مكانها','تنزلق بعضها فوق بعض','تنتشر بسرعة'];
+for(var i=0;i<N;i++){var e=document.createElementNS(NS,'circle');e.setAttribute('r',15);e.setAttribute('fill','#d6336c');e.setAttribute('stroke','#8a1c45');$('G').appendChild(e);P.push({e:e,x:0,y:0,vx:0,vy:0,hx:0,hy:0});}
+function set(s){st=s;$('D').innerHTML=D[s];$('L').textContent=L[s];
+P.forEach(function(p,i){if(s==0){p.hx=330+(i%6)*34+17;p.hy=200+Math.floor(i/6)*26-40+60;p.x=p.hx;p.y=p.hy;}
+else if(s==1){p.x=320+Math.random()*360;p.y=210+Math.random()*130;}else{p.x=320+Math.random()*360;p.y=60+Math.random()*280;}
+var sp=[0,1.6,5][s],a=Math.random()*6.3;p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;});
+var bs=$('D').closest('.slide').querySelectorAll('[data-s]');for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',+bs[j].getAttribute('data-s')==s);}
+function step(){P.forEach(function(p){if(st==0){p.x=p.hx+(Math.random()-.5)*4;p.y=p.hy+(Math.random()-.5)*4;}else{p.x+=p.vx;p.y+=p.vy;var top=st==1?200:55;
+if(p.x<318||p.x>682)p.vx*=-1;if(p.y<top||p.y>342)p.vy*=-1;p.x=Math.max(318,Math.min(682,p.x));p.y=Math.max(top,Math.min(342,p.y));}
+p.e.setAttribute('cx',p.x.toFixed(1));p.e.setAttribute('cy',p.y.toFixed(1));});}
+var bs=$('D').closest('.slide').querySelectorAll('[data-s]');for(var j=0;j<bs.length;j++)bs[j].onclick=function(){set(+this.getAttribute('data-s'));};
+set(0);T=setInterval(function(){if($('G').closest('.slide').classList.contains('on'))step();},40);})();
+(function(){var c='t2s5b';function $(i){return document.getElementById(c+i);}if(!$('M'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function go(){var m=+$('M').value,v=+$('V').value,d=m/v;$('Mv').textContent=ar(m)+' جم';$('Vv').textContent=ar(v)+' سم³';
+var lv=40+v,y=340-lv*3;$('W').setAttribute('y',y);$('W').setAttribute('height',340-y-4);$('W0').setAttribute('y1',340-120);$('W0').setAttribute('y2',340-120);
+var h=Math.max(10,v*3*0.9);$('R').setAttribute('height',h);$('R').setAttribute('y',336-h);
+$('A').textContent='حجم الماء بعد: '+ar(lv)+' مل';$('B').textContent='حجم الجسم = '+ar(lv)+' − ٤٠ = '+ar(v)+' سم³';
+$('K').textContent='الكثافة = '+ar(m)+' ÷ '+ar(v)+' ≈ '+ar(d.toFixed(2))+' جم/سم³';$('F').textContent=d<1?'أقل من كثافة الماء ← يطفو':'أكبر من كثافة الماء ← يغرق';}
+$('M').addEventListener('input',go);$('V').addEventListener('input',go);go();})();
+(function(){var c='t2s5c',M=[["الهيليوم",0.000175,"#c9e7ff"],["الهواء",0.0013,"#e6f2ff"],["الريش",0.0025,"#f3efe2"],["الجليد",0.92,"#d7f3ff"],["الجليسرين",1.261,"#f6e7a1"],["الفولاذ",7.8,"#9aa4b1"]];function $(i){return document.getElementById(c+i);}if(!$('O'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+var t=null,cur=60;function go(k){var m=M[k],d=m[1],tgt;if(d<1){var sub=Math.max(0.0,d)*100;tgt=120-100+sub;if(d<0.01)tgt=10;}else tgt=245;
+$('O').setAttribute('fill',m[2]);clearInterval(t);t=setInterval(function(){cur+= (tgt-cur)*0.12;$('O').setAttribute('y',cur.toFixed(1));if(Math.abs(tgt-cur)<.5)clearInterval(t);},30);
+var r=d<1?(d<0.01?'<b>يرتفع</b> في الهواء ويطفو؛ كثافته أقل كثيرًا من الماء.':'<b>يطفو</b> على الماء؛ لأن كثافته أقل من كثافة الماء.'):'<b>يغرق</b> في الماء؛ لأن كثافته أكبر من كثافة الماء.';
+$('D').innerHTML='كثافة <b>'+m[0]+'</b> = '+ar(d)+' جم/سم³ — '+r;
+var bs=$('D').closest('.slide').querySelectorAll('[data-m]');for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',+bs[j].getAttribute('data-m')==k);}
+var bs=$('D').closest('.slide').querySelectorAll('[data-m]');for(var j=0;j<bs.length;j++)bs[j].onclick=function(){go(+this.getAttribute('data-m'));};go(3);})();
+(function(){var c='t2s5d',M=[["نحاس",1],["ألومنيوم",1],["ذهب",1],["فضة",1],["زجاج",0],["مطاط",0],["بلاستيك",0]];function $(i){return document.getElementById(c+i);}if(!$('S'))return;
+var col=['#c97a3a','#c3c8cf','#e0b43c','#d9dde3','#bfe3ef','#333','#4a90d9'];
+function go(k){var m=M[k];$('S').setAttribute('fill',col[k]);$('T').textContent=m[0];$('G').setAttribute('opacity',m[1]?0.85:0);
+$('D').innerHTML=m[1]?'أضاء المصباح: <b>'+m[0]+'</b> فلزٌّ <b>موصل</b> يسمح بانتقال الكهرباء والحرارة بسهولة.':'المصباح لم يُضئ: <b>'+m[0]+'</b> مادةٌ <b>عازلة</b> لا فلزية تقاوم انتقال الكهرباء والحرارة.';
+var bs=$('D').closest('.slide').querySelectorAll('[data-k]');for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',+bs[j].getAttribute('data-k')==k);}
+var bs=$('D').closest('.slide').querySelectorAll('[data-k]');for(var j=0;j<bs.length;j++)bs[j].onclick=function(){go(+this.getAttribute('data-k'));};})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2s5f');
+EG.order({pool:'t2s5gP', slots:'t2s5gS', fb:'t2s5gFb', reset:'t2s5gR', n:5});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

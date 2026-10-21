@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – رابع ابتدائي – ف2 – الدرس الثاني: الكهرباء</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#5E9E1E;--g-dark:#3B650F;--g-light:#EFF7E5}
+.card{border-color:#CFE5B4}
+.cover{background:linear-gradient(140deg,#3B650F 0%,#5E9E1E 55%,#8FC456 100%)}
+.endS{background:linear-gradient(140deg,#3B650F,#5E9E1E)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>الكهرباء</h1><div class="rule"></div>
+<div class="meta">الصف الرابع الابتدائي<br>الوحدة السابعة: القوى والطاقة<br>الفصل العاشر: الطاقة — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أصف الشحنات الكهربائية الموجبة والسالبة وتفاعلها.</li><li>أفسِّر الكهرباء الساكنة والتفريغ الكهربائي والبرق.</li><li>أحدِّد أجزاء الدائرة الكهربائية، وأفرِّق بين الدائرة المفتوحة والمغلقة.</li><li>أقارن بين دوائر التوالي والتوازي، وأستخدم الكهرباء بأمان.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ١٤٨</span></div>
+<div class="body"><div class="box ask" style="font-size:38px;">يحتاج هذا المصباح إلى الكهرباء لكي يضيء. ما الكهرباء؟ وكيف تعمل؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ١٥٠</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الكهرباء الساكنة</h3><p>تجمُّع الشحنات الكهربائية على سطح جسمٍ ما.</p></div><div class="card"><h3>التفريغ الكهربائي</h3><p>انتقال الشحنات المتجمِّعة سريعًا إلى جسمٍ آخر.</p></div><div class="card"><h3>التيار الكهربائي</h3><p>سريان الشحنات الكهربائية عبر بعض الموادّ.</p></div><div class="card"><h3>الدائرة الكهربائية</h3><p>مسارٌ مغلقٌ يسري فيه التيار الكهربائي.</p></div><div class="card"><h3>المقاومة</h3><p>الجهاز أو الأداة التي يزوِّدها المصدر بالطاقة.</p></div><div class="card"><h3>دائرة التوالي</h3><p>يسري فيها التيار في مسارٍ واحدٍ دون أن يتفرَّع.</p></div><div class="card"><h3>دائرة التوازي</h3><p>يتفرَّع فيها التيار ويسري في أكثر من اتجاه.</p></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس — تابع</h2><span class="src">ص ١٥٠</span></div>
+<div class="body"><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>الاستنتاج</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>كيف تتفاعل البالونات المدلوكة؟</h2><span class="src">ص ١٤٩</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>أتوقَّع:</b> كيف يتفاعل بالونان إذا دُلك أحدهما بقطعة صوف؟ وكيف يتفاعلان إذا دُلك كلٌّ منهما بقطعة الصوف؟ أكتب توقُّعاتي. <span class="muted">(نشاطٌ استقصائي)</span></div><h4 class="hl" style="font-size:30px;margin-bottom:8px">أحتاج إلى</h4><ul class="list"><li>بالونين منفوخين</li><li>خيطين طول كلٍّ منهما ٥٠ سم</li><li>قطعة صوف</li><li>شريطٍ لاصق</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>كيف تتفاعل البالونات المدلوكة؟ — تابع</h2><span class="src">ص ١٤٩</span></div>
+<div class="body"><h4 class="hl" style="font-size:30px;margin-bottom:8px">أختبر توقُّعاتي</h4><ul class="list num"><li>أنفخ بالونين، وأربط كلًّا منهما بخيط، ثم يقوم زميلي بتعليقهما في الهواء، بحيث تكون المسافة بينهما مناسبةً (حوالي نصف متر).</li><li><b>ألاحظ.</b> أدلك أحد البالونين بقطعة الصوف عشر مرَّات. ماذا يحدث؟ أسجِّل مشاهداتي.</li><li>أدلك البالون الثاني بقطعة الصوف عشر مرَّات، ثم أسجِّل مشاهداتي.</li><li>أضع قطعة الصوف بين البالونين، وألاحظ ما يحدث وأسجِّله.</li><li>أضع يدي بين البالونين، وألاحظ ما يحدث وأسجِّله.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج</h2><span class="src">ص ١٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أتواصل: هل اتفقت نتائجي مع توقُّعاتي؟ لماذا؟ كيف تفاعل البالونان؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> عندما دُلك البالونان كلاهما بالصوف <b>تنافرا</b> (ابتعد أحدهما عن الآخر)؛ لأن كلًّا منهما اكتسب شحنةً من النوع نفسه (سالبة). أمَّا قطعة الصوف فجذبت البالونين.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أستنتج: كيف أثَّرت قطعة الصوف في البالونين؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>نقلت <b>شحناتٍ سالبة</b> إلى البالونين عند الدلك، فأصبحا مشحونين بشحنةٍ سالبة، وأصبحت قطعة الصوف موجبة الشحنة فجذبتهما.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشف أكثر: أفكُّ رباط أحد البالونين، وأدلكه بقطعة الصوف، وأقرِّبه إلى الجدار. ماذا يحدث؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>يلتصق</b> البالون بالجدار؛ لأن شحناته السالبة تُبعد الشحنات السالبة في الجدار وتجاذب الشحنات الموجبة فيه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما الشحنة الكهربائية؟</h2><span class="src">ص ١٥٠</span></div>
+<div class="body"><p class="t">عندما نسمع صوت المؤذِّن ينادي للصلاة، أو نتابع برامجنا التلفزيونية المفضَّلة، أو نستمتع بالقراءة تحت ضوء المصباح فإننا ندرك أثر الكهرباء في حياتنا.</p><p class="t">تتولَّد الكهرباء نتيجة الشحنات الكهربائية. والشحنات الكهربائية صغيرةٌ جدًّا لا يمكن رؤيتها أو شمُّها أو قياس وزنها، ولكنَّ هذه الشحنات من خصائص المادة، شأنها في ذلك شأن القساوة واللون وغيرهما.</p><p class="t"><b>الجسيمات الموجبة والجسيمات السالبة:</b> من المعلوم أن الذرَّة أصغر جزءٍ في المادة. وهي تحتوي على جسيماتٍ صغيرةٍ جدًّا، بعضها يحمل الشحنة الموجبة، ويرمز إليها بالرمز (+). وبعضها الآخر يحمل الشحنة السالبة، ويرمز إليها بالرمز (−).</p></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>الشحنة الكلِّية</h2><span class="src">ص ١٥٠ – ١٥١</span></div>
+<div class="body"><ul class="list num"><li>البالون وقطعة الصوف متعادلان، أي أن كلًّا منهما له عدد شحناتٍ موجبة (+) مساويةٌ للشحنات السالبة (−).</li><li>عند دلك البالون بقطعة الصوف تتراكم عليه شحناتٌ سالبة (−).</li><li>الشحنات السالبة للبالون تتجاذب مع الشحنات الموجبة للجدار، فيلتصق البالون بالجدار.</li><li>بعد فترةٍ يعود البالون إلى حالة التعادل، ويسقط عن الجدار.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>تفاعل الشحنات · تجمُّع الشحنات · الكهرباء الساكنة</h2><span class="src">ص ١٥١</span></div>
+<div class="body"><p class="t"><b>تفاعل الشحنات:</b> إننا لا نرى الشحنات الكهربائية ولا نحسُّ بها، ولكن يمكن ملاحظة تأثير بعضها في بعض؛ فالشحنات الكهربائية المختلفة (الموجبة مع السالبة) تتجاذب. أمَّا الشحنات الكهربائية المتشابهة في النوع (موجبتين معًا أو سالبتين معًا) فإنها تتنافر. وفي معظم الموادِّ يكون عدد الشحنات الموجبة مساويًا عدد الشحنات السالبة. وفي هذه الحالة نقول إن المادة متعادلةٌ كهربائيًّا.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>تفاعل الشحنات · تجمُّع الشحنات · الكهرباء الساكنة — تابع</h2><span class="src">ص ١٥١</span></div>
+<div class="body"><p class="t"><b>تجمُّع الشحنات:</b> عندما يتلامس جسمان فإن الشحنات الكهربائية تتحرَّك من أحدهما إلى الآخر، وتتحرَّك الشحنات السالبة بسهولةٍ أكثر من الشحنات الموجبة. وهذا ما حدث عند دلك البالون بقطعة الصوف؛ حيث انتقلت الشحنات السالبة من الصوف إلى البالون. وبذلك تجمَّعت على البالون شحناتٌ سالبةٌ أكثر من الشحنات الموجبة. وتجمُّع الشحنات يعني أن نوعًا معيَّنًا من الشحنات يكون أكثر على الجسم. وفي حالة البالون وقطعة الصوف، نقول إن البالون اكتسب شحناتٍ سالبة. أمَّا قطعة الصوف فقد اكتسبت شحناتٍ موجبة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>تفاعل الشحنات · تجمُّع الشحنات · الكهرباء الساكنة — تابع</h2><span class="src">ص ١٥١</span></div>
+<div class="body"><div class="box idea" style="font-size:23px;"><b>الكهرباء الساكنة:</b> تجمُّع الشحنات الكهربائية على سطح جسمٍ ما يسمَّى <b>الكهرباء الساكنة</b>. وعند دلك الأجسام معًا تتلامس سطوحها في مواقع عديدة. وبذلك يزداد تجمُّع الشحنات عليها فتتكوَّن كهرباء ساكنةٌ أكثر. وعندما قرَّبنا البالون المشحون بالكهرباء السالبة من الجدار فإن هذه الشحنات السالبة أبعدت الشحنات السالبة على الجدار، أي تنافرت معها، وفي الوقت نفسه تجاذبت مع الشحنات الموجبة على الجدار، وهذا ما يسبِّب التصاق البالون بالجدار.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥١</h2><span class="src">ص ١٥١</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: يميل ورق التغليف البلاستيكي إلى اكتساب الشحنات السالبة، ماذا يحدث إذا دلكنا به بالونًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> ينتقل جزءٌ من الشحنات السالبة من البالون إلى ورق التغليف، فيصبح ورق التغليف <b>سالب الشحنة</b> والبالون <b>موجب الشحنة</b>، فيتجاذبان.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥١ — تابع</h2><span class="src">ص ١٥١</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: لماذا تلتصق بعض أنواع الملابس بأجسامنا عند ارتدائها في بعض الأحيان؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>بسبب <b>الكهرباء الساكنة</b>؛ فاحتكاك الملابس بالجسم يجعلها تكتسب شحناتٍ تجاذب الشحنات المخالفة على الجسم فتلتصق به.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تتحرَّك الشحنات الكهربائية؟</h2><span class="src">ص ١٥٢</span></div>
+<div class="body"><p class="t">يشعر البعض بلسعةٍ كهربائيةٍ خفيفةٍ بعد أن يمشي على السجَّاد ثم يلامس مقبض الباب. تُرى لماذا يحدث ذلك؟ إن هذه اللسعة الكهربائية الخفيفة سببها الحركة السريعة للشحنات الكهربائية التي تجمَّعت على الجسم نتيجة ذلك القدمين بالسجَّادة.</p><p class="t"><b>التفريغ الكهربائي:</b> عندما أمشي على السجَّادة فإن جسمي يكتسب شحناتٍ سالبةً ويحتفظ بها. هذه الشحنات انتقلت إليَّ من السجَّادة. وعندما ألمس جسمًا ما تتحرَّك الشحنات السالبة، وتنتقل إليه هذه الشحنات سريعًا بما يسمَّى عملية <b>التفريغ الكهربائي</b>. لذا أشعر باللسعة الكهربائية الخفيفة وقد أسمع في بعض الأحيان صوت فرقعةٍ خفيفة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تتحرَّك الشحنات الكهربائية؟ — تابع</h2><span class="src">ص ١٥٢</span></div>
+<div class="body"><p class="t"><b>البرق:</b> هل شاهدتَ يومًا البرق في السماء؟ يحدث البرق بسبب تفريغ الكهرباء الساكنة في الظروف الجوية العاصفة. فمن المعلوم أن الغيوم تحتوي على قطراتٍ من الماء والجليد. ونتيجةً لاحتكاك بعضها ببعضٍ فإن بعض قطرات الماء تكتسب شحناتٍ موجبة، وتتحرَّك إلى أعلى الغيمة. بينما تكتسب قطراتٌ أخرى الشحنة السالبة، وتتحرَّك إلى أسفل الغيمة. وعندما تتراكم الشحنات بدرجةٍ كبيرةٍ جدًّا تنتقل إلى الأرض على شكل برق.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تتحرَّك الشحنات الكهربائية؟ — تابع</h2><span class="src">ص ١٥٢</span></div>
+<div class="body"><p class="t"><b>التيار الكهربائي:</b> وقد تنتقل الشحنات الكهربائية في ظروفٍ غير تلك التي عرفتها في حالات التفريغ الكهربائي. الشحنات الكهربائية يمكنها أن تسري عبر بعض الموادّ، بصورةٍ مماثلةٍ لجريان المياه في الأنهار. وسريان الشحنات الكهربائية بهذه الطريقة يُعرف <b>بالتيار الكهربائي</b>.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الصورة</span><h2>التيار الكهربائي في حياتنا</h2><span class="src">ص ١٥٢</span></div>
+<div class="body"><div class="box ask" style="font-size:30px;">يُستخدم التيار الكهربائي في الإضاءة وتشغيل الأجهزة. ما بعض استخدامات الكهرباء في هذا المتنزَّه؟</div><div class="qa"><p class="q">إجابة سؤال «أقرأ الصورة»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> <b>إضاءة</b> المصابيح الكثيرة على اللعبة، و<b>تشغيل</b> المحرِّكات التي تُدير اللعبة الدوَّارة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الدوائر الكهربائية · المفتاح الكهربائي</h2><span class="src">ص ١٥٣</span></div>
+<div class="body"><p class="t">التيار الكهربائي لا يسري إلا في مسارٍ مغلقٍ يسمَّى <b>الدائرة الكهربائية</b>. ولتكوين دائرةٍ كهربائيةٍ بسيطةٍ يلزم ثلاثة أجزاءٍ أساسية، هي: مصدرٌ كهربائي، والمقاومة، وأسلاك التوصيل.</p><p class="t">مصدر الطاقة — ومنه البطارية — يوفِّر الطاقة اللازمة لتحريك الشحنات الكهربائية في الدائرة. و<b>المقاومة</b> هي الجهاز أو الأداة التي يزوِّدها المصدر بالطاقة. المصباح الكهربائي والمروحة يمثِّلان المقاومة في الدوائر الكهربائية. أمَّا أسلاك التوصيل فتنقل الشحنات الكهربائية من المصدر وإليه.</p><p class="t">ولكي يسري التيار الكهربائي يجب أن تكون الدائرة الكهربائية مغلقة. الدائرة المغلقة تكون جميع أجزائها متَّصلةً معًا، وليس بها أيُّ قطعٍ في أسلاك توصيلها.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الدوائر الكهربائية · المفتاح الكهربائي — تابع</h2><span class="src">ص ١٥٣</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>المفتاح الكهربائي:</b> الكثير من الدوائر الكهربائية يوصل معها مفتاحٌ كهربائي. وعندما يكون المفتاح في وضع توصيل تصبح الدائرة الكهربائية مغلقة، ويسري فيها التيار الكهربائي، وعندما يكون المفتاح غير موصلٍ ينقطع التيار الكهربائي، ولا يسري في الدائرة الكهربائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الصورة</span><h2>الدوائر الكهربائية المفتوحة والمغلقة</h2><span class="src">ص ١٥٣</span></div>
+<div class="body"><div class="box note" style="font-size:24px;">في الصورة: مصباحٌ يدوي — الدائرة مفتوحة: المصباح غير مضاء. الدائرة مغلقة: المصباح مضاء.</div><div class="box ask">ماذا يحدث للدائرة الكهربائية عند إغلاق المفتاح؟ وماذا يحدث لها عند فتحه؟ <span class="muted">إرشاد: أتتبَّع مسار الدائرة في كلِّ مصباح.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الصورة</span><h2>الدوائر الكهربائية المفتوحة والمغلقة — تابع</h2><span class="src">ص ١٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الصورة»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>عند <b>إغلاق</b> المفتاح تصبح الدائرة مغلقةً فيسري التيار <b>ويضيء</b> المصباح. وعند <b>فتحه</b> ينقطع المسار فلا يسري التيار <b>وينطفئ</b> المصباح.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٣</h2><span class="src">ص ١٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: ما الفرق بين الكهرباء الساكنة والكهرباء المتحرِّكة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الكهرباء الساكنة</b> شحناتٌ تتجمَّع على سطح جسمٍ وتبقى عليه. أمَّا <b>الكهرباء المتحرِّكة (التيار الكهربائي)</b> فهي سريان الشحنات باستمرارٍ في مسارٍ مغلق (دائرة كهربائية).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٣ — تابع</h2><span class="src">ص ١٥٣</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: ما الذي يحدث عند توصيل طرفَي سلكٍ بطرفَي بطارية؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> تتكوَّن دائرةٌ مغلقةٌ <b>بلا مقاومة</b>، فيسري فيها تيارٌ كبيرٌ يسخِّن السلك والبطارية بشدَّة وتفرغ البطارية بسرعة، وقد يكون ذلك خطرًا. <span class="muted">(لا يُجرَّب ذلك.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>دوائر التوالي ودوائر التوازي</h2><span class="src">ص ١٥٤ – ١٥٥</span></div>
+<div class="body"><p class="t">الكثير من الدوائر الكهربائية تحتوي على أكثر من مقاومة، أي يمكن استخدامها لتشغيل أكثر من جهازٍ أو أداةٍ معًا. هذه المقاومات توصل في الدوائر الكهربائية بطريقتين: طريقة التوالي، وطريقة التوازي.</p><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box idea" style="font-size:23px;"><b>دائرة التوالي:</b> يسري التيار الكهربائي في اتجاهٍ ثابتٍ في جميع أجزاء المسار دون أن يتفرَّع. وعند إغلاق الدائرة يضيء المصباحان. وعند فكِّ أحدهما فإن المصباح الآخر ينطفئ؛ لأن الدائرة أصبحت مفتوحة.</div></div><div style="flex:1 1 0"><div class="box idea" style="font-size:23px;"><b>دائرة التوازي:</b> تشبه مجموعةً من الطرق التي تؤدِّي جميعها إلى مكانٍ واحد، ولكن عبر مساراتٍ مختلفة. يتفرَّع التيار ويكون سريانه في أكثر من اتجاه. وعند فكِّ أحد المصباحين يبقى المصباح الآخر مضيئًا.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>دوائر التوالي ودوائر التوازي — تابع</h2><span class="src">ص ١٥٤ – ١٥٥</span></div>
+<div class="body"><p class="t">تُستخدم دوائر التوازي الكهربائية في المنازل؛ فإذا فُصل التيار الكهربائي عن أحد الأجهزة أو المصابيح فإن بقية الأجهزة والمصابيح في المنزل تستمرُّ في العمل. لكن لو استُخدمت دوائر التوالي فإن فصل أحد الأجهزة سيؤدِّي إلى توقُّف عمل جميع الأجهزة والمصابيح الأخرى.</p><div class="box note" style="font-size:22px;"><b>حقيقة:</b> البطاريات مصدرٌ للطاقة الكهربائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>التوالي والتوازي</h2><span class="src">ص ١٥٥</span></div>
+<div class="body"><div class="box ask" style="font-size:30px;">كيف تختلف دائرة التوالي عن دائرة التوازي؟ <span class="muted">إرشاد: تشير الأسهم إلى سريان التيار الكهربائي.</span></div><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>في <b>دائرة التوالي</b> يسري التيار في مسارٍ واحد، فإذا فُكَّ مصباحٌ انطفأ الآخر. وفي <b>دائرة التوازي</b> يتفرَّع التيار إلى أكثر من مسار، فإذا فُكَّ مصباحٌ بقي الآخر مضيئًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>أعمل دائرة توازٍ</h2><span class="src">ص ١٥٥</span></div>
+<div class="body"><ul class="list num"><li>أضع مصباحين كهربائيين في حاملين بعنايةٍ ورفق.</li><li>أصل الحامل الأول بسلكَي توصيلٍ مع الحامل الثاني، كما في الشكل.</li><li><b>ألاحظ.</b> أستخدم سلكين آخرين مع قطبَي بطارية. ماذا حدث؟</li><li>أنزع أحد المصباحين من حامله. ماذا حدث الآن؟ ولماذا؟</li></ul><div class="box warn" style="font-size:22px;">أحذر. قد تصبح المصابيح ساخنة.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>أعمل دائرة توازٍ — تابع</h2><span class="src">ص ١٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – ماذا حدث؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>أضاء المصباحان</b> معًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>أعمل دائرة توازٍ — تابع</h2><span class="src">ص ١٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – ماذا حدث بعد نزع أحد المصباحين؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>بقي المصباح الآخر مضيئًا</b>؛ لأن دائرة التوازي لها أكثر من مسار، فيستمرُّ التيار في المسار الآخر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٥</h2><span class="src">ص ١٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: دائرة توازٍ بها مصباحٌ ومروحة، ماذا يحدث للمروحة في الدائرة إذا احترقت فتيلة المصباح؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تستمرُّ المروحة في العمل</b>؛ لأن لها مسارًا مستقلًّا في دائرة التوازي.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٥ — تابع</h2><span class="src">ص ١٥٥</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: هل المصابيح في المنزل متَّصلةٌ على التوازي أم على التوالي؟ لماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>على <b>التوازي</b>؛ لكي يعمل كلُّ مصباحٍ وجهازٍ مستقلًّا، فإذا فُصل أحدها استمرَّت البقية في العمل.</div></div><div class="box note" style="font-size:22px;"><b>نشاطٌ أسري:</b> ابحث مع طفلك عن المصابيح المتصلة على التوالي أو التوازي في إحدى غرف المنزل بحيث تضاء أو تنطفئ بعض المصابيح أو جميعها عند فتح أو غلق أحد مفاتيح الغرفة الكهربائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تستخدم الكهرباء بأمان؟</h2><span class="src">ص ١٥٦</span></div>
+<div class="body"><p class="t">بعض الموادِّ تسمح بمرور الكهرباء خلالها. المقاومة الكهربائية هي قدرة الموادِّ على منع أو تقليل مرور التيار الكهربائي خلالها. إن مرور تيارٍ كهربائيٍّ في سلكٍ ذي مقاومةٍ قليلةٍ خطرٌ جدًّا؛ لأنه يسبِّب رفع درجة حرارته بشكلٍ كبير، ممَّا قد يسبِّب حدوث حريق. ومن الخطورة لمس أسلاك الكهرباء وخصوصًا المكشوفة منها.</p><p class="t"><b>القواطع الكهربائية والمنصهرات (الفيوزات):</b> المنصهر أداةٌ تساعد على منع حدوث حريقٍ كهربائي، حيث يحتوي المنصهر على شريطٍ رقيقٍ مقاومته الكهربائية كبيرة. وإذا مرَّ فيه تيارٌ كهربائيٌّ كبيرٌ ارتفعت درجة حرارته وانصهر، فتفتح الدائرة الكهربائية، ويتوقَّف مرور التيار الكهربائي.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تستخدم الكهرباء بأمان؟ — تابع</h2><span class="src">ص ١٥٦</span></div>
+<div class="body"><p class="t">يوجد الآن أجهزةٌ وأدواتٌ تعمل عمل المنصهر تسمَّى القواطع الكهربائية. القاطع الكهربائي مفتاحٌ يحمي الدائرة الكهربائية؛ حيث يفتح الدائرة الكهربائية عند مرور تيارٍ كبيرٍ خطرٍ خلالها، فلا يمرُّ فيها التيار. المنصهر لا يُستخدم إلا مرَّةً واحدةً فقط، لكنَّ القاطع يعاد استخدامه.</p><div class="box warn" style="font-size:22px;">موزِّعات الكهرباء الحديثة مزوَّدةٌ بقواطع تفصل التيار الكهربائي عند مرور تيارٍ كهربائيٍّ كبير. إذا احترق سلك المنصهر لا يمكن إعادة استخدامه. معظم المنازل تستخدم القواطع الكهربائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٦</h2><span class="src">ص ١٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: في المباني الجديدة تستخدم القواطع الكهربائية أكثر من المنصهرات. لماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأن <b>القاطع يعاد استخدامه</b> بعد فصله، أمَّا المنصهر فيُستخدم مرَّةً واحدةً فقط ويجب استبداله عند احتراقه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٥٦ — تابع</h2><span class="src">ص ١٥٦</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: هل توصل القواطع الكهربائية في الدوائر على التوالي أم على التوازي؟ لماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>على التوالي</b> مع الدائرة التي تحميها؛ لكي يمرَّ فيه التيار نفسه، فإذا زاد التيار فصل القاطع الدائرة كلَّها وقطع التيار عنها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الكهرباء الساكنة</h3><p>الكهرباء الساكنة هي تجمُّع الشحنات الكهربائية على سطح جسمٍ ما.</p></div><div class="card"><h3>التيار الكهربائي</h3><p>التيار الكهربائي سريان الشحنات الكهربائية في مسارٍ مغلق.</p></div><div class="card"><h3>الدائرة الكهربائية</h3><p>المسار المغلق الذي يسري فيه التيار الكهربائي يسمَّى دائرةً كهربائية، ويوجد نوعان من الدوائر الكهربائية.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات — أنظِّم أفكاري:</b> أعمل مطويةً ألخِّص فيها ما تعلَّمته عن الكهرباء: الكهرباء الساكنة — التيار الكهربائي — الدائرة الكهربائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفردات: المسار الذي تسري الكهرباء فيه يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الدائرة الكهربائية</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أستنتج: قام محمَّد بإيصال جهاز تسخينٍ بمصدر الكهرباء في غرفته، وفجأةً انقطع التيار الكهربائي عن جميع الأجهزة والمصابيح في الغرفة. أتوقَّع لماذا حدث ذلك؟ وماذا ينبغي على محمَّد أن يفعل؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أدلَّة من النص:</b> القاطع يفتح الدائرة عند مرور تيارٍ كبيرٍ خطر. <b>استنتاجات:</b> جهاز التسخين سحب تيارًا كبيرًا ففصل <b>القاطع الكهربائي</b> (أو انصهر المنصهر). على محمَّد أن يفصل جهاز التسخين، ويطلب من أحد الكبار إعادة تشغيل القاطع، وألَّا يشغِّل أجهزةً كثيرةً معًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التفكير الناقد: إذا أضفتُ مصباحًا كهربائيًّا إلى مجموعة مصابيح موصولةٍ على التوالي، فماذا يحدث للتيار المارِّ في الدائرة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>يقلُّ</b> التيار المارُّ في الدائرة؛ لأن المقاومة الكلِّية تزداد، فتضيء المصابيح بدرجةٍ أقلّ. <span class="muted">(توضيحٌ إضافي.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥)</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختار الإجابة الصحيحة: أيٌّ ممَّا يلي يصل المقاومات في الدائرة الكهربائية في مساراتٍ مستقلَّةٍ يتفرَّع فيها التيار الكهربائي؟<br>أ – التفريغ الكهربائي.   ب – مفتاح الدائرة.   جـ – دائرة التوالي.   د – دائرة التوازي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – دائرة التوازي.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥) — تابع</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – السؤال الأساسي: كيف تؤثِّر الكهرباء في حياتنا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>نستخدم الكهرباء في <b>الإضاءة</b> وتشغيل <b>الأجهزة</b> (التلفاز، المراوح، مكبِّرات صوت الأذان…) والتسخين والتبريد. وتظهر <b>الكهرباء الساكنة</b> في التصاق الملابس واللسعة الكهربائية والبرق. ويجب استخدامها بأمانٍ باستخدام القواطع وعدم لمس الأسلاك المكشوفة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والصحة · العلوم والفن</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">الاستخدام الآمن للكهرباء: أكتب مقالةً أبيِّن فيها كيف أستخدم الكهرباء بشكلٍ آمن، وأوضِّح بعض الأخطاء التي يرتكبها الناس عند استخدام الكهرباء.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> لا ألمس الأسلاك المكشوفة، ولا ألمس الأجهزة ويداي مبلَّلتان، ولا أُدخل أشياء في المقابس، ولا أشغِّل أجهزةً كثيرةً على موزِّعٍ واحد. ومن الأخطاء: استخدام أسلاكٍ تالفة، وتحميل المقابس فوق طاقتها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والصحة · العلوم والفن — تابع</h2><span class="src">ص ١٥٧</span></div>
+<div class="body"><div class="qa"><p class="q">تصميم الدوائر الكهربائية: أصمِّم دائرة التوالي ودائرة التوازي، وأرسمهما.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> <b>التوالي:</b> بطاريةٌ ومصباحان في مسارٍ واحدٍ متتالٍ. <b>التوازي:</b> بطاريةٌ يخرج منها مساران، في كلِّ مسارٍ مصباح.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>هل يؤثِّر عدد مرَّات دلك بالونٍ في مقدار شحنته؟ (استقصاءٌ مبنيّ)</h2><span class="src">ص ١٥٨</span></div>
+<div class="body"><p class="t"><b>أحتاج إلى:</b> بالونٍ منفوخ، قطعةٍ من الصوف، حبوب الأرز المنفوش، لفَّة ورق تنشيف، ماء.</p><div class="box idea" style="font-size:23px;"><b>أكوِّن فرضية:</b> عندما أدلك قطعة صوفٍ ببالونٍ يُشحن البالون بشحنةٍ سالبة، ماذا يحدث لشحنة البالون إذا استمرَّ دلك البالون؟ أكتب فرضيتي في صورة «إذا استمرَّ في دلك البالون بالصوف فإن شحنته ………»</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>هل يؤثِّر عدد مرَّات دلك بالونٍ في مقدار شحنته؟ (استقصاءٌ مبنيّ) — تابع</h2><span class="src">ص ١٥٨</span></div>
+<div class="body"><ul class="list num"><li>أعمل جدول بياناتٍ (عدد مرَّات الدلك ١ – ٥ — عدد الحبَّات المنجذبة). أنثر حفنةً أو اثنتين من حبوب الأرز المنفوش على الطاولة.</li><li><b>أستخدم الأعداد.</b> أدلك البالون مرَّةً واحدةً بقطعة الصوف. أمرِّر البالون برفقٍ فوق حبوب الأرز. ثم أعدُّ الحبوب التي انجذبت للبالون. ثم أسجِّل عدد الحبوب المنجذبة في الجدول.</li><li>أزيل جميع الحبوب العالقة على البالون، ثم أنظِّف البالون بمسحه برفقٍ بمنشفةٍ ورقيةٍ رطبة.</li><li>أكرِّر الخطوة ٢ والخطوة ٣ عدَّة مرَّات، بحيث أزيد عدد مرَّات الدلك مرَّةً واحدةً في كلِّ مرَّة.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أستخلص النتائج</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">الفرضية المقترحة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> إذا استمرَّ دلك البالون بالصوف فإن شحنته <b>تزداد</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أفسِّر البيانات: أرجع إلى جدول البيانات. كيف أثَّرت زيادة عدد مرَّات دلك البالون في عدد حبَّات الأرز التي جذبها؟ هل فرضيتي صحيحة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> كلَّما زاد عدد مرَّات الدلك <b>زاد عدد الحبَّات</b> المنجذبة؛ لأن الشحنة على البالون ازدادت، فالفرضية صحيحة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أستنتج: لماذا كان يجب مسح البالون بورقة تنشيفٍ رطبةٍ بعد كلِّ عملية اختبار؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>لكي <b>أزيل الشحنات</b> المتبقِّية ويعود البالون متعادلًا، فتبدأ كلُّ محاولةٍ من الحالة نفسها (ضبط المتغيِّرات).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أتواصل: أعمل رسمًا بيانيًّا لنتائجي، بحيث أضع على أحد المحاور عدد حبَّات الأرز التي انجذبت، وعلى المحور الآخر عدد مرَّات الدلك، وأختار عنوانًا للمنحنى.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> المحور الأفقي: عدد مرَّات الدلك، والرأسي: عدد الحبَّات المنجذبة. العنوان: «أثر عدد مرَّات الدلك في شحنة البالون».</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>استقصاءٌ موجَّه · استقصاءٌ مفتوح</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">استقصاءٌ موجَّه: هل يؤثِّر نوع الموادِّ في مقدار شحنتها؟ أذكر أسماء موادَّ أخرى تنتج كهرباء ساكنة. هل يؤثِّر الورق مثل تأثير الصوف؟ أكتب فرضياتٍ لموادَّ يمكن اختبارها، وأصمِّم تجربةً لفحص ما إذا كان استخدام الورق بدلًا من الصوف يولِّد كهرباء ساكنة، ثم أقارن نتائج التجربتين.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> موادُّ مثل الصوف، والشعر، والبلاستيك، والحرير. <b>فرضية:</b> إذا دلكتُ البالون بالورق فإنه يجذب عددًا <b>أقلَّ</b> من الحبَّات مقارنةً بالصوف. أكرِّر خطوات التجربة نفسها مع تغيير مادة الدلك فقط، وأقارن الأعداد.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أعمل كالعلماء</span><h2>استقصاءٌ موجَّه · استقصاءٌ مفتوح — تابع</h2><span class="src">ص ١٥٩</span></div>
+<div class="body"><div class="qa"><p class="q">استقصاءٌ مفتوح: ماذا أريد أن أعرف أيضًا عن الكهرباء الساكنة؟ (مثال: أيُّ الموادِّ موصلة، وأيُّها عازلة؟) أعمل استقصاءً للإجابة عن السؤال، وأكتبه بحيث يتمكَّن من يقرؤه من اتباع الخطوات نفسها وتنفيذها.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> أتبع خطوات الطريقة العلمية: <b>أسأل سؤالًا ← أكوِّن فرضية ← أختبر الفرضية ← أستنتج</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">الشحنات المتشابهة:</p><div class="opts"><button class="opt" type="button">تتجاذب</button><button class="opt" type="button">تتنافر</button><button class="opt" type="button">لا تتأثَّر</button><button class="opt" type="button">تختفي</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">يحدث البرق بسبب:</p><div class="opts"><button class="opt" type="button">التيار في الأسلاك</button><button class="opt" type="button">تفريغ الكهرباء الساكنة</button><button class="opt" type="button">المغناطيس</button><button class="opt" type="button">الحرارة</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">الجزء الذي يوفِّر الطاقة في الدائرة:</p><div class="opts"><button class="opt" type="button">المصباح</button><button class="opt" type="button">البطارية</button><button class="opt" type="button">السلك</button><button class="opt" type="button">المفتاح</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">في دائرة التوالي إذا فُكَّ مصباحٌ فإن الآخر:</p><div class="opts"><button class="opt" type="button">يبقى مضيئًا</button><button class="opt" type="button">ينطفئ</button><button class="opt" type="button">يضيء أكثر</button><button class="opt" type="button">يحترق</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">توصل مصابيح المنازل على:</p><div class="opts"><button class="opt" type="button">التوالي</button><button class="opt" type="button">التوازي</button><button class="opt" type="button">المنصهر</button><button class="opt" type="button">البطارية</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">أداة أمانٍ يعاد استخدامها:</p><div class="opts"><button class="opt" type="button">المنصهر</button><button class="opt" type="button">القاطع الكهربائي</button><button class="opt" type="button">السلك</button><button class="opt" type="button">المصباح</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>لماذا يلتصق البالون المدلوك بالجدار؟</li><li>ما الأجزاء الثلاثة للدائرة الكهربائية البسيطة؟</li><li>أذكر قاعدتين للاستخدام الآمن للكهرباء.</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: البالونات والكهرباء الساكنة</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" id="t2e2aR">ادلك البالون الأصفر بالصوف</button><button class="fBtn" id="t2e2aN">قرِّبه من البالون الأحمر</button><button class="fBtn ghost" id="t2e2aZ">إعادة</button></div><svg viewBox="0 0 1000 340" style="width:100%;max-height:44vh"><rect width="1000" height="340" rx="22" fill="#eaf4fb"/><g id="t2e2aY" transform="translate(720 150)"><ellipse rx="85" ry="105" fill="#f5d33a"/><line x1="0" y1="105" x2="0" y2="200" stroke="#999"/><g id="t2e2aYc"></g></g><g id="t2e2aRd" transform="translate(300 150)"><ellipse rx="85" ry="105" fill="#e0433a"/><line x1="0" y1="105" x2="0" y2="200" stroke="#999"/><g id="t2e2aRc"></g></g><g font-size="22" fill="#334"><circle cx="60" cy="300" r="10" fill="#4caf50"/><text x="78" y="307">بروتون (+)</text><circle cx="200" cy="300" r="10" fill="#ff7043"/><text x="218" y="307">إلكترون (−)</text></g><text id="t2e2aT" x="560" y="325" font-size="24" text-anchor="middle" fill="#1b2a4a"></text></svg></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مختبر الدوائر: التوالي والتوازي والمفتاح</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" data-m="0">توالٍ</button><button class="fBtn" data-m="1">توازٍ</button><span class="fPill">عدد المصابيح</span><input id="t2e2bN" type="range" min="1" max="3" value="3" style="width:160px;accent-color:var(--g)"><button class="fBtn ghost" id="t2e2bS">المفتاح: مغلق</button></div><svg viewBox="0 0 1000 360" style="width:100%;max-height:46vh"><rect width="1000" height="360" rx="22" fill="#fbfaf4"/><g id="t2e2bW" fill="none" stroke="#6a4fa0" stroke-width="6"></g><rect x="70" y="140" width="60" height="110" rx="8" fill="#333"/><text x="100" y="135" font-size="24" text-anchor="middle">+</text><text x="100" y="275" font-size="20" text-anchor="middle">بطارية</text><g id="t2e2bBs"><g data-b="0" style="cursor:pointer"><circle id="t2e2bG0" cx="0" cy="0" r="38" fill="#ffe14d" opacity="0"/><circle id="t2e2bB0" cx="0" cy="0" r="22" fill="#fff" stroke="#555" stroke-width="3"/><path d="M-8 4 q8 -14 16 0" stroke="#888" stroke-width="3" fill="none"/><rect x="-8" y="20" width="16" height="12" fill="#999"/><line id="t2e2bX0" x1="-26" y1="-26" x2="26" y2="26" stroke="#c0392b" stroke-width="6" opacity="0"/></g><g data-b="1" style="cursor:pointer"><circle id="t2e2bG1" cx="0" cy="0" r="38" fill="#ffe14d" opacity="0"/><circle id="t2e2bB1" cx="0" cy="0" r="22" fill="#fff" stroke="#555" stroke-width="3"/><path d="M-8 4 q8 -14 16 0" stroke="#888" stroke-width="3" fill="none"/><rect x="-8" y="20" width="16" height="12" fill="#999"/><line id="t2e2bX1" x1="-26" y1="-26" x2="26" y2="26" stroke="#c0392b" stroke-width="6" opacity="0"/></g><g data-b="2" style="cursor:pointer"><circle id="t2e2bG2" cx="0" cy="0" r="38" fill="#ffe14d" opacity="0"/><circle id="t2e2bB2" cx="0" cy="0" r="22" fill="#fff" stroke="#555" stroke-width="3"/><path d="M-8 4 q8 -14 16 0" stroke="#888" stroke-width="3" fill="none"/><rect x="-8" y="20" width="16" height="12" fill="#999"/><line id="t2e2bX2" x1="-26" y1="-26" x2="26" y2="26" stroke="#c0392b" stroke-width="6" opacity="0"/></g></g><text id="t2e2bT" x="560" y="345" font-size="24" text-anchor="middle" fill="#1b2a4a"></text></svg><div class="box idea" id="t2e2bD" style="font-size:24px">—</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مختبر: ما الموادُّ التي تسمح بمرور الكهرباء؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" data-k="0">نحاس</button><button class="fBtn" data-k="1">ألومنيوم</button><button class="fBtn" data-k="2">ذهب</button><button class="fBtn" data-k="3">فضة</button><button class="fBtn" data-k="4">زجاج</button><button class="fBtn" data-k="5">مطاط</button><button class="fBtn" data-k="6">بلاستيك</button></div><svg viewBox="0 0 1000 360" style="width:100%;max-height:44vh"><rect width="1000" height="360" rx="22" fill="#f6f8fb"/><rect x="120" y="150" width="70" height="120" rx="8" fill="#333"/><rect x="140" y="135" width="30" height="18" fill="#999"/><text x="155" y="215" fill="#fff" font-size="26" text-anchor="middle">+</text><polyline points="155,135 155,70 470,70" fill="none" stroke="#333" stroke-width="6"/><polyline points="155,270 155,320 760,320 760,230" fill="none" stroke="#333" stroke-width="6"/><polyline points="560,70 760,70 760,160" fill="none" stroke="#333" stroke-width="6"/><rect id="t2e2cS" x="470" y="52" width="90" height="36" rx="8" fill="#c97a3a"/><text id="t2e2cT" x="515" y="125" font-size="26" text-anchor="middle" fill="#334">المادة</text><circle id="t2e2cG" cx="760" cy="195" r="58" fill="#ffe14d" opacity="0"/><circle cx="760" cy="195" r="34" fill="#fff" stroke="#888" stroke-width="4"/><path d="M745 200 q15 -25 30 0" stroke="#888" stroke-width="3" fill="none"/></svg><div class="box idea" id="t2e2cD" style="font-size:26px">اختر مادةً وضعها في الدائرة.</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>اللسعة الخفيفة عند لمس مقبض الباب بعد المشي على السجَّاد سببها <b>التفريغ الكهربائي</b>. (من الكتاب ص ١٥٢)</p></div><div class="fFact"><div class="n">٢</div><p><b>المنصهر</b> يُستخدم مرَّةً واحدة، أمَّا <b>القاطع</b> فيعاد استخدامه. (من الكتاب ص ١٥٦)</p></div><div class="fFact"><div class="n">٣</div><p>تُستخدم دوائر <b>التوازي</b> في المنازل. (من الكتاب ص ١٥٥)</p></div></div><div class="fCap">جميع الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2e2f"><div class="fCard"><div class="fIn"><div class="fF"><span>الكهرباء الساكنة</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>تجمُّع الشحنات على سطح جسم.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>التفريغ الكهربائي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>انتقال الشحنات سريعًا إلى جسمٍ آخر.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>التيار الكهربائي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>سريان الشحنات في مسارٍ مغلق.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الدائرة الكهربائية</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مصدر + مقاومة + أسلاك.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>دائرة التوالي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مسارٌ واحدٌ للتيار.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>دائرة التوازي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>أكثر من مسارٍ للتيار.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2e2fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: كيف يحدث البرق؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2e2gP"><button class="fChip" type="button" data-i="0">تحتكُّ قطرات الماء والجليد في الغيمة</button><button class="fChip" type="button" data-i="2">تتجمَّع الشحنات السالبة أسفل الغيمة</button><button class="fChip" type="button" data-i="3">تنتقل الشحنات إلى الأرض برقًا</button><button class="fChip" type="button" data-i="1">تكتسب القطرات شحنات</button></div><div class="fSlots" id="t2e2gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div></div><div class="fFb" id="t2e2gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2e2gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّب مراحل حدوث البرق (ص ١٥٢).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>سلامتي أولًا</h4><p>لا ألمس المقبس أو الأجهزة ويداي مبلَّلتان.</p></div><div class="fBox warm"><h4>محقِّق الدوائر</h4><p>اكتشف مع أسرتك هل مصابيح غرفتك متصلةٌ على التوالي أم التوازي.</p></div><div class="fBox "><h4>توفير الطاقة</h4><p>أطفئ المصابيح والأجهزة عند الخروج من الغرفة.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أصف الشحنات الكهربائية الموجبة والسالبة وتفاعلها.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أفسِّر الكهرباء الساكنة والتفريغ الكهربائي والبرق.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أحدِّد أجزاء الدائرة الكهربائية، وأفرِّق بين الدائرة المفتوحة والمغلقة.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أقارن بين دوائر التوالي والتوازي، وأستخدم الكهرباء بأمان.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الرابع الابتدائي — الجزء الثاني من المقرر<br>الوحدة السابعة: القوى والطاقة · الفصل العاشر: الطاقة · الدرس الثاني: الكهرباء<br>المصدر: كتاب الطالب، صفحات الكتاب: ١٤٨ – ١٥٩ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t2e2a';function $(i){return document.getElementById(c+i);}if(!$('R'))return;var NS='http://www.w3.org/2000/svg',extra=0,near=false,T=null;
+var pos=[[-40,-50],[30,-60],[-50,10],[40,0],[-10,50],[20,60]];
+function ch(g,n,ex,shift){g.innerHTML='';pos.forEach(function(p,i){if(i>=n)return;var a=document.createElementNS(NS,'circle');a.setAttribute('cx',p[0]+(shift?shift*0.6:0));a.setAttribute('cy',p[1]);a.setAttribute('r',10);a.setAttribute('fill','#4caf50');g.appendChild(a);
+var e=document.createElementNS(NS,'circle');e.setAttribute('cx',p[0]+14-(shift||0));e.setAttribute('cy',p[1]+4);e.setAttribute('r',8);e.setAttribute('fill','#ff7043');g.appendChild(e);});
+for(var k=0;k<ex;k++){var e=document.createElementNS(NS,'circle');e.setAttribute('cx',-60+k*12);e.setAttribute('cy',-80+k*30);e.setAttribute('r',8);e.setAttribute('fill','#ff7043');e.setAttribute('stroke','#b33');g.appendChild(e);}}
+function draw(){ch($('Yc'),5,extra,0);ch($('Rc'),5,0,near?-26:0);}
+$('R').onclick=function(){extra=4;draw();$('T').textContent='البالون الأصفر عليه أربعة إلكترونات إضافية: أصبح مشحونًا بشحنةٍ سالبة';};
+$('N').onclick=function(){if(!extra){$('T').textContent='البالون الأصفر غير مشحون: لا يحدث تجاذب';return;}near=true;draw();var x=720;clearInterval(T);T=setInterval(function(){x-=6;if(x<470){x=470;clearInterval(T);}$('Y').setAttribute('transform','translate('+x+' 150)');$('Rd').setAttribute('transform','translate('+(300+(720-x)*0.12)+' 150) rotate('+((720-x)*0.03)+')');},30);
+$('T').textContent='يُبعد البالون السالب إلكترونات البالون الأحمر المتعادل إلى طرفه البعيد، فيُجذب طرفه القريب الموجب؛ فيتجاذبان';};
+$('Z').onclick=function(){clearInterval(T);extra=0;near=false;$('Y').setAttribute('transform','translate(720 150)');$('Rd').setAttribute('transform','translate(300 150)');draw();$('T').textContent='البالونان متعادلان: العدد نفسه من البروتونات والإلكترونات';};
+$('Z').onclick();})();
+(function(){var c='t2e2b';function $(i){return document.getElementById(c+i);}if(!$('D'))return;var sl=$('D').closest('.slide');
+var mode=0,on=true,off=[false,false,false];
+var P=[[[380,60],[560,60],[740,60]],[[600,90],[600,190],[600,290]]];
+function wires(n){var w='';if(mode==0){w='<polyline points="100,140 100,60 860,60 860,330 100,330 100,250"/>';}
+else{w='<polyline points="100,140 100,40 860,40 860,330 100,330 100,250"/>';for(var i=0;i<n;i++){var y=P[1][i][1];w+='<polyline points="430,'+(y<100?40:y)+' 430,'+y+' 770,'+y+' 770,'+(y<100?40:y)+'"/>';}
+w+='<line x1="430" y1="40" x2="430" y2="'+P[1][n-1][1]+'"/><line x1="770" y1="40" x2="770" y2="'+P[1][n-1][1]+'"/>';}
+w+='<line x1="230" y1="'+(mode?330:330)+'" x2="'+(on?300:290)+'" y2="'+(on?330:300)+'" stroke="'+(on?'#6a4fa0':'#c0392b')+'" stroke-width="8"/>';$('W').innerHTML=w;}
+function go(){var n=+$('N').value;wires(n);var live=0;for(var i=0;i<3;i++){var g=sl.querySelector('[data-b="'+i+'"]');g.style.display=i<n?'':'none';var p=P[mode][i];if(mode==0)p=[[500,60],[620,60],[740,60]][i];if(n==1)p=mode?P[1][0]:[620,60];if(n==2&&mode==0)p=[[540,60],[700,60]][i]||p;
+g.setAttribute('transform','translate('+p[0]+' '+p[1]+')');$('X'+i).setAttribute('opacity',off[i]&&i<n?1:0);if(i<n&&!off[i])live++;}
+var anyOff=false;for(var i=0;i<n;i++)if(off[i])anyOff=true;
+for(var i=0;i<3;i++){var b=0;if(on&&i<n&&!off[i]){b=mode==0?(anyOff?0:1/(n*n)):1;}$('G'+i).setAttribute('opacity',(b*0.95).toFixed(2));$('B'+i).setAttribute('fill',b>0?'#fff6b0':'#fff');}
+$('T').textContent=!on?'المفتاح مفتوح: لا يسري التيار':mode==0?(anyOff?'انقطع المسار الوحيد: انطفأت جميع المصابيح':'مسارٌ واحد: كلَّما زادت المصابيح قلَّ سطوعها'):'أكثر من مسار: كلُّ مصباحٍ يضيء بالسطوع نفسه';
+$('D').innerHTML=mode==0?'<b>دائرة التوالي:</b> مسارٌ مغلقٌ واحد؛ يسري التيار في جميع المقاومات المتصلة تلو الأخرى، وكلَّما أُضيفت مقاوماتٌ جديدةٌ فإن الطاقة التي تصل إلى كلِّ مقاومةٍ تنقص وتزداد المقاومة الكلية. انقر مصباحًا لتزيله.':'<b>دائرة التوازي:</b> أكثر من مسار؛ وكلَّما قلَّت المقاومة في المسار ازداد التيار. وإذا فُصل التيار في أحد المسارات يتوقَّف سريانه في هذا المسار فقط ويستمرُّ في المسارات الأخرى. انقر مصباحًا لتزيله.';
+$('S').textContent='المفتاح: '+(on?'مغلق':'مفتوح');var bs=sl.querySelectorAll('[data-m]');for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',+bs[j].getAttribute('data-m')==mode);}
+var bs=sl.querySelectorAll('[data-m]');for(var j=0;j<bs.length;j++)bs[j].onclick=function(){mode=+this.getAttribute('data-m');off=[false,false,false];go();};
+var gs=sl.querySelectorAll('[data-b]');for(var j=0;j<gs.length;j++)gs[j].addEventListener('click',function(){var k=+this.getAttribute('data-b');off[k]=!off[k];go();});
+$('S').onclick=function(){on=!on;go();};$('N').addEventListener('input',function(){off=[false,false,false];go();});go();})();
+(function(){var c='t2e2c',M=[["نحاس",1],["ألومنيوم",1],["ذهب",1],["فضة",1],["زجاج",0],["مطاط",0],["بلاستيك",0]];function $(i){return document.getElementById(c+i);}if(!$('S'))return;
+var col=['#c97a3a','#c3c8cf','#e0b43c','#d9dde3','#bfe3ef','#333','#4a90d9'];
+function go(k){var m=M[k];$('S').setAttribute('fill',col[k]);$('T').textContent=m[0];$('G').setAttribute('opacity',m[1]?0.85:0);
+$('D').innerHTML=m[1]?'أضاء المصباح: <b>'+m[0]+'</b> فلزٌّ <b>موصل</b> يسمح بانتقال الكهرباء والحرارة بسهولة.':'المصباح لم يُضئ: <b>'+m[0]+'</b> مادةٌ <b>عازلة</b> لا فلزية تقاوم انتقال الكهرباء والحرارة.';
+var bs=$('D').closest('.slide').querySelectorAll('[data-k]');for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',+bs[j].getAttribute('data-k')==k);}
+var bs=$('D').closest('.slide').querySelectorAll('[data-k]');for(var j=0;j<bs.length;j++)bs[j].onclick=function(){go(+this.getAttribute('data-k'));};})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2e2f');
+EG.order({pool:'t2e2gP', slots:'t2e2gS', fb:'t2e2gFb', reset:'t2e2gR', n:4});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

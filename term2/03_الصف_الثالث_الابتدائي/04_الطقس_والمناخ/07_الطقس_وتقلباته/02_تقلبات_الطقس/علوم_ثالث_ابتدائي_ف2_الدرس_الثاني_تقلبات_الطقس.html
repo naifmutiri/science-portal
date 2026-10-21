@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – ثالث ابتدائي – ف2 – الدرس الثاني: تقلُّبات الطقس</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#DD8E22;--g-dark:#8C5709;--g-light:#FDF2E1}
+.card{border-color:#F3D9AE}
+.cover{background:linear-gradient(140deg,#8C5709 0%,#DD8E22 55%,#F0B65E 100%)}
+.endS{background:linear-gradient(140deg,#8C5709,#DD8E22)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>تقلُّبات الطقس</h1><div class="rule"></div>
+<div class="meta">الصف الثالث الابتدائي<br>الوحدة الرابعة: الطقس والمناخ<br>الفصل السابع: الطقس وتقلُّباته — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أتعرَّفُ أنواعَ الطَّقسِ القاسي.</li><li>أصفُ العاصفةَ الرَّمليَّةَ والرَّعديَّةَ والثَّلجيَّةَ والإعصارَينِ الحلزونيَّ والقمعيَّ.</li><li>أقارنُ بينَ أنواعِ العواصفِ.</li><li>أتَّبعُ قواعدَ السَّلامةِ في ظروفِ الطَّقسِ القاسيةِ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ٢٢</span></div>
+<div class="body"><div class="box ask" style="font-size:38px;">ما نوعُ الطَّقسِ الذي توضِّحُهُ الصُّورةُ؟</div><div class="qa"><p class="q">الإجابة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span><b>إجابة نموذجية مقترحة:</b> <b>عاصفةٌ رمليَّةٌ</b>؛ فالغبارُ يملأُ الجوَّ ويحجبُ الرُّؤيةَ.</div></div><div class="box note" style="font-size:23px;"><b>أسرتي العزيزة:</b> ساعدْ طفلَكَ على البحثِ في وسائلِ التَّواصلِ الاجتماعيِّ عنْ صورٍ أو مقاطعِ فيديو عنْ تقلُّباتِ الطَّقسِ في مناطقِ مملكتِنا الحبيبةِ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ٢٤</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>العاصفةُ الرَّمليَّةُ</h3><p>رياحٌ تحملُ الرَّملَ والغبارَ.</p></div><div class="card"><h3>العاصفةُ الرَّعديَّةُ</h3><p>رعدٌ وبرقٌ وأمطارٌ شديدةٌ ورياحٌ قويَّةٌ.</p></div><div class="card"><h3>الإعصارُ الحلزونيُّ</h3><p>عاصفةٌ كبيرةٌ تتكوَّنُ فوقَ المحيطاتِ.</p></div><div class="card"><h3>العاصفةُ الثَّلجيَّةُ</h3><p>عاصفةٌ مصحوبةٌ بالثَّلجِ.</p></div><div class="card"><h3>الإعصارُ القمعيُّ</h3><p>رياحٌ دوَّارةٌ على هيئةِ قمعٍ.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>المقارنة</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما حالةُ الطَّقسِ؟</h2><span class="src">ص ٢٣</span></div>
+<div class="body"><div class="box idea" style="font-size:28px;"><b>الهدفُ:</b> أتوقَّعُ حالةَ الطَّقسِ. <span class="muted">(نشاطٌ استقصائي — أحتاجُ إلى: أوراقٍ، أقلامِ تلوينٍ)</span></div><ul class="list num"><li><b>ألاحظُ</b> حالةَ الطَّقسِ كلَّ يومٍ مدَّةَ أسبوعٍ.</li><li><b>أسجِّلُ البياناتِ.</b> أصمِّمُ جدولًا كالموضَّحِ، أسجِّلُ فيهِ ما لاحظتُهُ.</li><li><b>أقارنُ</b> بينَ حالةِ الطَّقسِ منْ يومٍ إلى آخرَ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما حالةُ الطَّقسِ؟ — تابع</h2><span class="src">ص ٢٣</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:30%">اليوم</th><th>حالة الطقس</th></tr><tr><td>الأحد</td><td></td></tr><tr><td>الاثنين</td><td></td></tr><tr><td>الثلاثاء</td><td></td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما حالةُ الطَّقسِ؟ — تابع</h2><span class="src">ص ٢٣</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:30%">اليوم</th><th>حالة الطقس</th></tr><tr><td>الأربعاء</td><td></td></tr><tr><td>الخميس</td><td></td></tr><tr><td>الجمعة</td><td></td></tr><tr><td>السبت</td><td></td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلصُ النتائج</h2><span class="src">ص ٢٣</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أقارنُ: فيمَ تتشابهُ حالةُ الطَّقسِ منْ يومٍ إلى آخرَ، وفيمَ تختلفُ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> تتشابهُ الأيَّامُ في أنَّ الطَّقسَ مثلًا مشمسٌ في معظمِها، وتختلفُ في درجةِ الحرارةِ وسرعةِ الرِّياحِ ووجودِ الغيومِ أو الغبارِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلصُ النتائج — تابع</h2><span class="src">ص ٢٣</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشفُ أكثرَ — أتوقَّعُ: أكتبُ تقريرًا حولَ حالةِ الطَّقسِ الأسبوعَ القادمَ. لماذا يُعدُّ توقُّعُ حالةِ الطَّقسِ في الأسبوعِ القادمِ أسهلَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> لأنَّني جمعتُ بياناتٍ عنْ طقسِ الأسبوعِ الحاليِّ، والطَّقسُ في الأيَّامِ المتقاربةِ يكونُ متشابهًا غالبًا، فأستخدمُ ملاحظاتي في التوقُّعِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما أنواعُ الطَّقسِ القاسي؟</h2><span class="src">ص ٢٤</span></div>
+<div class="body"><p class="t">هلْ سبقَ أنْ سمعتَ تحذيرًا منَ اقترابِ حلولِ عاصفةٍ رمليَّةٍ أو رعديَّةٍ، أو غيرِ ذلكَ منْ أنواعِ الطَّقسِ القاسي؟ تبدأُ أنواعُ الطَّقسِ القاسي عادةً برياحٍ أو أمطارٍ خفيفةٍ، ثمَّ تتغيَّرُ حالةُ الطَّقسِ ليحلَّ محلَّها أحدُ أنواعِ الطَّقسِ القاسيةِ. فما أنواعُ الطَّقسِ القاسي؟</p><div class="box idea" style="font-size:24px;"><b>العواصفُ الرَّمليَّةُ:</b> <b>العاصفةُ الرَّمليَّةُ</b> عاصفةٌ تحملُ فيها الرِّياحُ كمِّيَّاتٍ منَ الرَّملِ والغبارِ في الهواءِ. وتُشكِّلُ الرِّمالُ المحمولةُ في الرِّياحِ سحابةً فوقَ سطحِ الأرضِ. وتحدثُ العواصفُ الرَّمليَّةُ في المملكةِ العربيَّةِ السُّعوديَّةِ في أوقاتٍ مختلفةٍ منَ العامِ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما أنواعُ الطَّقسِ القاسي؟ — تابع</h2><span class="src">ص ٢٤</span></div>
+<div class="body"><p class="t">وتحدثُ العواصفُ الرَّمليَّةُ عندما تحملُ الرِّياحُ الرِّمالَ منَ المناطقِ الجافَّةِ التي لا يُغطِّيها غطاءٌ نباتيٌّ، فيؤدِّي ذلكَ إلى إثارةِ الغبارِ، وحملِ الرِّمالِ مسافاتٍ بعيدةً. وتُسبِّبُ العواصفُ الرَّمليَّةُ الكثيرَ منَ المشكلاتِ الصِّحِّيَّةِ، وخصوصًا للأنفِ والعيونِ والجهازِ التَّنفُّسيِّ، ودفنَ النَّباتاتِ والمزارعِ والطُّرقاتِ، وقد تؤدِّي إلى وقوعِ بعضِ حوادثِ الطُّرقِ بسببِ حجبِ الرُّؤيةِ.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>العواصفُ الرَّعديَّةُ · الإعصارُ الحلزونيُّ</h2><span class="src">ص ٢٥</span></div>
+<div class="body"><div class="box idea" style="font-size:25px;"><b>العاصفةُ الرَّعديَّةُ</b> أحدُ أنماطِ الطَّقسِ القاسي؛ وهيَ عاصفةٌ مصحوبةٌ بالرَّعدِ والبرقِ والأمطارِ الشَّديدةِ والرِّياحِ القويَّةِ، وتظهرُ فيها مظاهرُ قدرةِ اللهِ عزَّ وجلَّ.</div><div class="box idea" style="font-size:25px;"><b>الإعصارُ الحلزونيُّ</b> عاصفةٌ كبيرةٌ مصحوبةٌ برياحٍ قويَّةٍ وأمطارٍ غزيرةٍ، وتتكوَّنُ فوقَ المحيطاتِ. وعندما يتحرَّكُ الإعصارُ الحلزونيُّ فوقَ الأرضِ فإنَّ الرِّياحَ والأمطارَ تدمِّرُ معالمَ الأرضِ. فتتأثَّرُ الأشجارُ، وقد يحدثُ الفيضانُ.</div><div class="box note" style="font-size:24px;">يتحرَّكُ الإعصارُ الحلزونيُّ بشكلٍ دائريٍّ، وتبلغُ سرعةُ رياحِهِ ١١٨ كيلومترًا في السَّاعةِ وقد تزيدُ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>العاصفةُ الثَّلجيَّةُ · الإعصارُ القمعيُّ</h2><span class="src">ص ٢٦</span></div>
+<div class="body"><div class="box idea" style="font-size:25px;"><b>العاصفةُ الثَّلجيَّةُ</b> عاصفةٌ مصحوبةٌ بالثَّلجِ، وتكونُ درجةُ الحرارةِ منخفضةً، والرِّياحُ قويَّةً. وتُغطِّي العاصفةُ الثَّلجيَّةُ النَّباتاتِ والسَّيَّاراتِ والبناياتِ بالثَّلجِ. <span class="muted">(في الصُّورةِ: عاصفةٌ ثلجيَّةٌ أثَّرتْ في جبالِ اللَّوزِ بمنطقةِ تبوكَ.)</span></div><div class="box idea" style="font-size:25px;"><b>الإعصارُ القمعيُّ</b> عاصفةٌ قويَّةٌ معَ رياحٍ دوَّارةٍ تتشكَّلُ على الأرضِ. ويبدو كقمعٍ كبيرٍ وطويلٍ. ويعملُ الإعصارُ القمعيُّ على تدميرِ معظمِ الأشياءِ التي تواجهُهُ في طريقِهِ.</div><div class="box note" style="font-size:24px;">الإعصارُ القمعيُّ رياحٌ تتحرَّكُ بشكلٍ دائريٍّ، وتتحرَّكُ بسرعةِ ١٦٠ كيلومترًا في السَّاعةِ وأكثرَ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الصورة</span><h2>الإعصارُ القمعيُّ</h2><span class="src">ص ٢٦</span></div>
+<div class="body"><div class="box ask" style="font-size:30px;">لماذا يُعدُّ الإعصارُ القمعيُّ منَ العواصفِ القويَّةِ؟ <span class="muted">إرشادٌ: أنظرُ إلى شكلِ الإعصارِ، وأتوقَّعُ حركتَهُ وسرعتَهُ.</span></div><div class="qa"><p class="q">إجابة سؤال «أقرأ الصورة»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنَّ رياحَهُ <b>دوَّارةٌ</b> على شكلِ قمعٍ، وتتحرَّكُ بسرعةٍ كبيرةٍ (١٦٠ كم في السَّاعةِ وأكثرَ)، فتدمِّرُ معظمَ ما في طريقِها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٢٦</h2><span class="src">ص ٢٦</span></div>
+<div class="body"><div class="qa"><p class="q">أقارنُ: فيمَ يتشابهُ الإعصارُ القمعيُّ والإعصارُ الحلزونيُّ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>كلاهما <b>عاصفةٌ قويَّةٌ</b> رياحُها <b>تتحرَّكُ بشكلٍ دائريٍّ</b> وبسرعةٍ كبيرةٍ، ويُسبِّبانِ دمارًا كبيرًا. <span class="muted">(ويختلفانِ في أنَّ الحلزونيَّ يتكوَّنُ فوقَ المحيطاتِ، والقمعيَّ يتشكَّلُ على الأرضِ.)</span></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٢٦ — تابع</h2><span class="src">ص ٢٦</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: كيفَ تؤثِّرُ العاصفةُ الرَّمليَّةُ في المخلوقاتِ الحيَّةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تُسبِّبُ <b>مشكلاتٍ صحِّيَّةً</b> للأنفِ والعيونِ والجهازِ التَّنفُّسيِّ، و<b>تدفنُ النَّباتاتِ</b> والمزارعَ، وتحجبُ الرُّؤيةَ فتقعُ حوادثُ الطُّرقِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيفَ أبقى آمنًا في ظروفِ الطَّقسِ القاسيةِ؟</h2><span class="src">ص ٢٧</span></div>
+<div class="body"><p class="t">قد يتأذَّى كثيرٌ منَ النَّاسِ في ظروفِ الطَّقسِ القاسيةِ. ولكيْ أتجنَّبَ التَّعرُّضَ للأذى لا بدَّ لي منِ اتِّباعِ ما يأتي:</p><div class="box warn" style="font-size:25px;">– في أثناءِ العاصفةِ الرَّعديَّةِ لا أقفُ تحتَ شجرةٍ، ولا أستخدمُ الهواتفَ ولا الحواسيبَ أو أيَّ أدواتٍ كهربائيَّةٍ أخرى، وأبقى داخلَ البناياتِ القويَّةِ.<br>– في أثناءِ العاصفةِ الثَّلجيَّةِ أبقى داخلَ البيتِ؛ حيثُ الدِّفءُ. وإذا اضطُررتُ إلى الخروجِ أرتدي ملابسَ ثقيلةً.<br>– إذا سمعتُ عنْ قدومِ عاصفةٍ رمليَّةٍ أبقى في البيتِ وأُغلقُ الأبوابَ والنَّوافذَ، وأستخدمُ الكمَّاماتِ، وأُغطِّي أنفي بقماشٍ مبلَّلٍ بالماءِ.</div><div class="box note" style="font-size:23px;">أتَّبعُ قواعدَ السَّلامةِ عندَ ظروفِ الطَّقسِ القاسي كالعاصفةِ الرَّمليَّةِ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>صوتُ الرَّعدِ</h2><span class="src">ص ٢٧</span></div>
+<div class="body"><ul class="list num"><li>أنفخُ الكيسَ بالهواءِ، ثمَّ أُغلقُهُ بإحكامٍ.</li><li>أضربُ الكيسَ ضربةً قويَّةً وأستمعُ إلى الصَّوتِ.</li><li><b>أستنتجُ.</b> ما سببُ حدوثِ الصَّوتِ بعدَ ضربِ الكيسِ؟</li><li><b>أتواصلُ.</b> أشاركُ زملائي بما توصَّلتُ إليهِ منْ نتائجَ.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>صوتُ الرَّعدِ — تابع</h2><span class="src">ص ٢٧</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – أستنتجُ: ما سببُ حدوثِ الصَّوتِ بعدَ ضربِ الكيسِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> عندَ ضربِ الكيسِ يندفعُ الهواءُ المحبوسُ بقوَّةٍ وسرعةٍ، فيُحدثُ صوتًا عاليًا يشبهُ صوتَ الرَّعدِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٢٧</h2><span class="src">ص ٢٧</span></div>
+<div class="body"><div class="qa"><p class="q">أقارنُ: كيفَ يُمكنُ أنْ أبقى آمنًا خلالَ الإعصارِ القمعيِّ، والإعصارِ الحلزونيِّ، والعاصفةِ الرَّعديَّةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> في جميعِها <b>أبقى داخلَ بنايةٍ قويَّةٍ</b> بعيدًا عنِ النَّوافذِ، وأتابعُ التَّحذيراتِ، وفي العاصفةِ الرَّعديَّةِ لا أقفُ تحتَ شجرةٍ ولا أستخدمُ الأدواتِ الكهربائيَّةَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٢٧ — تابع</h2><span class="src">ص ٢٧</span></div>
+<div class="body"><div class="qa"><p class="q">التَّفكيرُ النَّاقدُ: ماذا يحدثُ إذا بقيتُ خارجَ المنزلِ خلالَ العاصفةِ الثَّلجيَّةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>قد <b>أشعرُ ببردٍ شديدٍ</b> وأمرضُ؛ لأنَّ درجةَ الحرارةِ منخفضةٌ والرِّياحُ قويَّةٌ، وقد أتعرَّضُ للأذى.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>العواصفُ</h3><p>للعواصفِ الرَّعديَّةِ أنواعٌ عديدةٌ، منها: الإعصارُ القمعيُّ، والإعصارُ الحلزونيُّ، والعاصفةُ الثَّلجيَّةُ.</p></div><div class="card"><h3>السَّلامةُ</h3><p>بعضُ أنواعِ الطَّقسِ تكونُ قاسيةً، ويُمكنُني أنْ أبقى في أثنائِها آمنًا.</p></div></div><div class="box note" style="font-size:23px;"><b>المطويَّاتُ — أنظِّمُ أفكاري:</b> أعملُ مطويَّةً ألخِّصُ فيها ما تعلَّمتُهُ عنْ تقلُّباتِ الطَّقسِ: ما أنواعُ الطَّقسِ القاسي؟ — ما أنواعُ العواصفِ الرَّعديَّةِ؟ — كيفَ أبقى آمنًا في ظروفِ الطَّقسِ القاسي؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفرداتُ: ماذا نُسمِّي العاصفةَ الكبيرةَ المصحوبةَ برياحٍ قويَّةٍ وأمطارٍ غزيرةٍ التي تتكوَّنُ فوقَ المحيطاتِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الإعصارُ الحلزونيُّ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أقارنُ: فيمَ تتشابهُ العاصفةُ الرَّمليَّةُ والعاصفةُ الثَّلجيَّةُ، وفيمَ تختلفانِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تتشابهانِ:</b> كلتاهما منْ أنواعِ الطَّقسِ القاسي، وفيهما رياحٌ قويَّةٌ، وتحجبانِ الرُّؤيةَ وتؤذيانِ النَّاسَ. <b>تختلفانِ:</b> الرَّمليَّةُ تحملُ الرَّملَ والغبارَ وتحدثُ في المناطقِ الجافَّةِ، والثَّلجيَّةُ مصحوبةٌ بالثَّلجِ ودرجةُ الحرارةِ فيها منخفضةٌ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التَّفكيرُ النَّاقدُ: كيفَ يُمكنُ لبطَّاريَّاتِ المذياعِ المشحونةِ أنْ تُساعدَنا على البقاءِ بأمانٍ في أثناءِ العاصفةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنَّ الكهرباءَ قد تنقطعُ في أثناءِ العاصفةِ، فيعملُ <b>المذياعُ بالبطَّاريَّاتِ</b> لنسمعَ أخبارَ الطَّقسِ والتَّحذيراتِ وإرشاداتِ السَّلامةِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥)</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختارُ الإجابةَ الصَّحيحةَ: أيُّ ظروفِ الطَّقسِ القاسيةِ لا تحدثُ في فصلِ الصَّيفِ؟<br>أ – العاصفةُ الرَّمليَّةُ.   ب – العاصفةُ الثَّلجيَّةُ.   جـ – الإعصارُ الحلزونيُّ.   د – الإعصارُ القمعيُّ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – العاصفةُ الثَّلجيَّةُ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥) — تابع</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – السُّؤالُ الأساسيُّ: كيفَ يتغيَّرُ الطَّقسُ إلى حالاتٍ مختلفةٍ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يبدأُ الطَّقسُ القاسي عادةً <b>برياحٍ أو أمطارٍ خفيفةٍ</b>، ثمَّ تتغيَّرُ حالتُهُ ليحلَّ محلَّها أحدُ أنواعِ الطَّقسِ القاسي، مثلَ العاصفةِ الرَّمليَّةِ أو الرَّعديَّةِ أو الثَّلجيَّةِ أو الإعصارِ الحلزونيِّ أو القمعيِّ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والصحة · العلوم والكتابة</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">المحافظةُ على السَّلامةِ: أختارُ أحدَ الظُّروفِ الجوِّيَّةِ القاسيةِ، ثمَّ أكتبُ إعلانًا أُخبرُ فيهِ النَّاسَ كيفَ يحافظونَ على سلامتِهمْ في الجوِّ القاسي. وأقرأُ الإعلانَ أمامَ زملائي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> «تحذيرٌ منْ عاصفةٍ رمليَّةٍ: ابقَوا في بيوتِكمْ، وأغلقوا الأبوابَ والنَّوافذَ، واستخدموا الكمَّاماتِ، وقودوا السَّيَّاراتِ ببطءٍ إنِ اضطُررتمْ إلى الخروجِ».</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والصحة · العلوم والكتابة — تابع</h2><span class="src">ص ٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">أكتبُ تقريرًا: أعملُ بحثًا أكتشفُ خلالَهُ المناطقَ التي تحدثُ فيها الأعاصيرُ، وأوضِّحُ في تقريري أسبابَ حدوثِها.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> تحدثُ الأعاصيرُ الحلزونيَّةُ في المناطقِ السَّاحليَّةِ قربَ المحيطاتِ الدَّافئةِ؛ لأنَّها تتكوَّنُ فوقَ المحيطاتِ (منَ الكتابِ ص ٢٥)، ثمَّ تتحرَّكُ نحوَ اليابسةِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مهن مرتبطة مع العلوم</span><h2>الرَّاصدُ الجوِّيُّ</h2><span class="src">ص ٢٩</span></div>
+<div class="body"><p class="t">يعملُ الرَّاصدُ الجوِّيُّ في محطَّةِ الأرصادِ الجوِّيَّةِ؛ حيثُ يتوقَّعُ حالةَ الطَّقسِ، وما يُمكنُ أنْ يكونَ عليهِ خلالَ أيَّامٍ عديدةٍ قادمةٍ، ويُخبرُ النَّاسَ بذلكَ منْ خلالِ التِّلفازِ وغيرِهِ.</p><p class="t">يقومُ الرَّاصدُ الجوِّيُّ بجمعِ البياناتِ والمعلوماتِ عنِ الطَّقسِ باستعمالِ أجهزةٍ تقنيَّةٍ في محطَّةِ الأرصادِ، مستعينًا في الوقتِ نفسِهِ بأجهزةِ الحاسوبِ، والتَّنسيقِ معَ محطَّاتِ أرصادٍ جوِّيَّةٍ أخرى في العالمِ.</p><p class="t">ولكيْ تكونَ راصدًا جوِّيًّا في المستقبلِ عليكَ أنْ تدرسَ علمَ الأرصادِ الجوِّيَّةِ في الجامعةِ، وأنْ تُتقنَ استخدامَ أدواتِ وأجهزةِ الرَّصدِ الجوِّيِّ، ومهاراتِ استخدامِ الحاسوبِ.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">مهن مرتبطة مع العلوم</span><h2>الرَّاصدُ الجوِّيُّ — تابع</h2><span class="src">ص ٢٩</span></div>
+<div class="body"><div class="box note" style="font-size:24px;"><b>مهنٌ أخرى مرتبطةٌ معَ علومِ الأرضِ:</b> الملاحظُ (المراقبُ) الجوِّيُّ — الفلكيُّ — رائدُ الفضاءِ.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>ملخَّصٌ مصوَّر والمفردات</h2><span class="src">ص ٣٠</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الدرس الأول</h3><p>الطَّقسُ حالةُ الجوِّ في وقتٍ ومكانٍ معيَّنٍ. ويوصفُ الطَّقسُ بناءً على درجةِ حرارةِ الهواءِ وهطولِ الأمطارِ والرِّياحِ والضَّغطِ الجوِّيِّ.</p></div><div class="card"><h3>الدرس الثاني</h3><p>تُشيرُ أنواعُ الأعاصيرِ والعواصفِ الرَّعديَّةِ المختلفةِ إلى اختلافِ حالةِ الطَّقسِ.</p></div></div><div class="box note" style="font-size:23px;">أكملُ كلًّا منَ الجملِ التَّاليةِ بالعبارةِ المناسبةِ: <b>الطَّقسُ — الغلافُ الجوِّيُّ — العاصفةُ الرَّمليَّةُ — درجةُ الحرارةِ — الإعصارُ الحلزونيُّ</b></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>ملخَّصٌ مصوَّر والمفردات — تابع</h2><span class="src">ص ٣٠</span></div>
+<div class="body"><div class="qa"><p class="q">١ – يُسمَّى الغطاءُ الغازيُّ المحيطُ بالأرضِ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الغلافَ الجوِّيَّ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المفردات (٢ – ٥)</h2><span class="src">ص ٣٠</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – التِّرمومترُ أداةٌ تُستخدَمُ لقياسِ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>درجةِ الحرارةِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المفردات (٢ – ٥) — تابع</h2><span class="src">ص ٣٠</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – ……… تحملُ كمِّيَّاتٍ منَ الرَّملِ والغبارِ في الهواءِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>العاصفةُ الرَّمليَّةُ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المفردات (٢ – ٥) — تابع</h2><span class="src">ص ٣٠</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – تُعرفُ حالةُ الجوِّ في وقتٍ ومكانٍ معيَّنٍ بـ ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الطَّقسِ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المفردات (٢ – ٥) — تابع</h2><span class="src">ص ٣٠</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – العاصفةُ المصحوبةُ بالرِّياحِ القويَّةِ والأمطارِ الشَّديدةِ وتتكوَّنُ فوقَ المحيطاتِ تُسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الإعصارَ الحلزونيَّ</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المهارات والأفكار العلمية (٦ – ٨)</h2><span class="src">ص ٣١</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أقارنُ: أصفُ الأنواعَ المختلفةَ منَ العواصفِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الرَّمليَّةُ:</b> رياحٌ تحملُ الرَّملَ والغبارَ. <b>الرَّعديَّةُ:</b> رعدٌ وبرقٌ وأمطارٌ شديدةٌ ورياحٌ قويَّةٌ. <b>الثَّلجيَّةُ:</b> ثلجٌ وحرارةٌ منخفضةٌ ورياحٌ قويَّةٌ. <b>الإعصارُ الحلزونيُّ:</b> عاصفةٌ كبيرةٌ فوقَ المحيطاتِ. <b>الإعصارُ القمعيُّ:</b> رياحٌ دوَّارةٌ على شكلِ قمعٍ على الأرضِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المهارات والأفكار العلمية (٦ – ٨) — تابع</h2><span class="src">ص ٣١</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أتوقَّعُ: عندما يكونُ الطَّقسُ حارًّا، في المناطقِ الجافَّةِ، وأرى رياحًا قويَّةً تهبُّ على هذهِ المنطقةِ، فما هوَ نوعُ العاصفةِ التي تتشكَّلُ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>عاصفةٌ رمليَّةٌ</b>؛ لأنَّ الرِّياحَ تحملُ الرِّمالَ منَ المناطقِ الجافَّةِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المهارات والأفكار العلمية (٦ – ٨) — تابع</h2><span class="src">ص ٣١</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – أعملُ نموذجًا: أصمِّمُ مقياسَ المطرِ، وعلى بطاقاتٍ أكتبُ توضيحًا حولَ كيفيَّةِ عملِهِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> أستخدمُ وعاءً شفَّافًا مستقيمَ الجوانبِ وأُلصقُ عليهِ مسطرةً، وأضعُهُ في مكانٍ مكشوفٍ؛ يتجمَّعُ فيهِ المطرُ فأقرأُ ارتفاعَ الماءِ لأعرفَ مقدارَ الهطولِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المهارات والأفكار العلمية (٩ – ١١)</h2><span class="src">ص ٣١</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – ما نوعُ العاصفةِ الذي تُشيرُ إليها الصُّورةُ (نخيلٌ تميلُ بشدَّةٍ)؟ وماذا ستكونُ حالةُ الطَّقسِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إعصارٌ حلزونيٌّ</b> (أو عاصفةٌ قويَّةٌ)؛ ستكونُ الرِّياحُ قويَّةً جدًّا والأمطارُ غزيرةً، وقد تتأثَّرُ الأشجارُ ويحدثُ الفيضانُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المهارات والأفكار العلمية (٩ – ١١) — تابع</h2><span class="src">ص ٣١</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – صوابٌ أمْ خطأٌ: يقيسُ البارومترُ درجةَ الحرارةِ. هلْ هذهِ العبارةُ صحيحةٌ أمْ خاطئةٌ؟ أفسِّرُ إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>خطأٌ</b>؛ البارومترُ يقيسُ <b>الضَّغطَ الجوِّيَّ</b>، أمَّا درجةُ الحرارةِ فتُقاسُ بالتِّرمومترِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>المهارات والأفكار العلمية (٩ – ١١) — تابع</h2><span class="src">ص ٣١</span></div>
+<div class="body"><div class="qa"><p class="q">١١ – كيفَ تُساعدُ هذهِ الأداةُ (دوَّارةُ الرِّياحِ) النَّاسَ على وصفِ حالةِ الطَّقسِ؟<br>أ – تقيسُ كمِّيَّةَ الهطولِ.   ب – تقيسُ اتِّجاهَ الرِّياحِ.   جـ – تقيسُ سرعةَ الرِّياحِ.   د – تقيسُ الضَّغطَ الجوِّيَّ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – تقيسُ اتِّجاهَ الرِّياحِ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>الفكرة العامة · التقويم الأدائي</h2><span class="src">ص ٣١</span></div>
+<div class="body"><div class="qa"><p class="q">١٢ – كيفَ يتغيَّرُ الطَّقسُ في المكانِ الذي أعيشُ فيهِ خلالَ السَّنةِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> تتغيَّرُ درجةُ الحرارةِ منْ شهرٍ إلى آخرَ (أحرُّ في يوليو وأبردُ في ديسمبر في الرِّياضِ مثلًا)، ويتغيَّرُ الهطولُ والرِّياحُ، وقد تحدثُ عواصفُ رمليَّةٌ أو رعديَّةٌ في أوقاتٍ منَ العامِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل السابع</span><h2>الفكرة العامة · التقويم الأدائي — تابع</h2><span class="src">ص ٣١</span></div>
+<div class="body"><p class="t"><b>التقويمُ الأدائيُّ — الطَّقسُ في حياتِنا:</b> أعملُ لوحةً عنْ حالةِ طقسٍ استرعتِ انتباهي، كأنْ تكونَ عاصفةً رمليَّةً، أو إعصارًا حلزونيًّا، أو عاصفةً رعديَّةً؛ بحيثُ تتضمَّنُ: وصفًا كتابيًّا لحالةِ الطَّقسِ — صورةً أو رسمًا يُبيِّنُ هذهِ الحالةَ — هلِ انقطعَ التَّيَّارُ الكهربائيُّ؟ — هلْ سبَّبتْ دمارًا أو خسائرَ مادِّيَّةً؟ — هلْ غيَّرتْ خططي في ذلكَ اليومِ؟</p></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (١ – ٣)</h2><span class="src">ص ٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">١ – أيُّ الأدواتِ تقيسُ الضَّغطَ الجوِّيَّ؟<br>أ – (صورةُ البارومترِ)   ب – (صورةُ مقياسِ المطرِ)   جـ – (صورةُ التِّرمومترِ)   د – (صورةُ الأنيمومترِ)</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – البارومترُ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أيُّ الأدواتِ تقيسُ سرعةَ الرِّياحِ؟<br>أ – دوَّارةُ الرِّياحِ.   ب – البارومترُ.   جـ – التِّرمومترُ.   د – الأنيمومترُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – الأنيمومترُ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – أيٌّ ممَّا يلي يُعبِّرُ عنْ حالةِ الهواءِ عندَ قياسِهِ في مكانٍ وزمانٍ محدَّدَينِ؟<br>أ – الضَّغطُ الجوِّيُّ.   ب – الغلافُ الجوِّيُّ.   جـ – الطَّقسُ.   د – درجةُ الحرارةِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ – الطَّقسُ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>السؤال (٤)</h2><span class="src">ص ٣٢</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:26%">المدينة</th><th>معدَّل درجة الحرارة لشهر يناير (سْ)</th><th>معدَّل هطول الأمطار بالمليمتر</th></tr><tr><td>الرياض</td><td>١٤٫١</td><td>٦١٠</td></tr><tr><td>جدة</td><td>٢٣٫٣</td><td>١٧</td></tr><tr><td>أبها</td><td>١٢٫٩</td><td>٢٢٠٠</td></tr><tr><td>المدينة المنورة</td><td>١٧٫٣</td><td>٣٩٠</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>السؤال (٤) — تابع</h2><span class="src">ص ٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أيُّ مدنِ المملكةِ لها أعلى درجاتِ الحرارةِ خلالَ شهرِ يناير؟<br>أ – الرِّياضُ.   ب – جدَّةُ.   جـ – أبها.   د – المدينةُ المنوَّرةُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – جدَّةُ (٢٣٫٣ سْ).</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٥ – ٧)</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – منْ أشكالِ الماءِ المتساقطِ منَ الغلافِ الجوِّيِّ على الأرضِ:<br>أ – البَرَدُ، الثَّلجُ، المطرُ.   ب – الثَّلجُ، المطرُ، الطَّقسُ.   جـ – الطَّقسُ، المطرُ، البَرَدُ.   د – البَرَدُ، الثَّلجُ، الطَّقسُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – البَرَدُ، الثَّلجُ، المطرُ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٥ – ٧) — تابع</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – بمَ تبدأُ أنواعُ الطَّقسِ القاسيةُ عادةً؟<br>أ – بالرِّياحِ أو أمطارٍ خفيفةٍ.   ب – بتغيُّرِ درجاتِ الحرارةِ خلالَ اليومِ.   جـ – بارتفاعِ درجاتِ حرارةِ الجوِّ.   د – بثباتِ درجاتِ حرارةِ الجوِّ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – بالرِّياحِ أو أمطارٍ خفيفةٍ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٥ – ٧) — تابع</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أيُّ العباراتِ الآتيةِ تصفُ العاصفةَ الرَّمليَّةَ؟<br>أ – عاصفةٌ كبيرةٌ مصحوبةٌ بالرِّياحِ وأمطارٍ غزيرةٍ تتكوَّنُ فوقَ المحيطاتِ.   ب – عاصفةٌ تحملُ فيها الرِّياحُ كمِّيَّاتٍ منَ الرَّملِ والغبارِ في الهواءِ.   جـ – عاصفةٌ قويَّةٌ منَ الرِّياحِ الدَّوَّارةِ التي تتشكَّلُ على الأرضِ.   د – عاصفةٌ مصحوبةٌ بالثَّلجِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – عاصفةٌ تحملُ فيها الرِّياحُ كمِّيَّاتٍ منَ الرَّملِ والغبارِ في الهواءِ.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٨ – ١٠)</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – ما الأدواتُ التي سيستخدمُها الرَّاصدُ الجوِّيُّ لقياسِ حالةِ الطَّقسِ الظَّاهرةِ في الشَّكلِ (ولدٌ تحتَ المطرِ)؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>مقياسُ المطرِ</b> لقياسِ كمِّيَّةِ الهطولِ، و<b>التِّرمومترُ</b> لقياسِ درجةِ الحرارةِ، ويُمكنُ استخدامُ الأنيمومترِ ودوَّارةِ الرِّياحِ لقياسِ الرِّياحِ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٨ – ١٠) — تابع</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – أينَ تتكوَّنُ الأعاصيرُ الحلزونيَّةُ؟ أصفُ تأثيرَها على معالمِ سطحِ الأرضِ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تتكوَّنُ <b>فوقَ المحيطاتِ</b>. وعندما تتحرَّكُ فوقَ الأرضِ فإنَّ الرِّياحَ والأمطارَ <b>تدمِّرُ معالمَ الأرضِ</b>؛ فتتأثَّرُ الأشجارُ، وقد يحدثُ الفيضانُ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٨ – ١٠) — تابع</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – أذكرُ ثلاثَ طرقٍ تجعلُني آمنًا في أثناءِ الطَّقسِ القاسي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>(١) في العاصفةِ الرَّعديَّةِ لا أقفُ تحتَ شجرةٍ وأبقى في بنايةٍ قويَّةٍ. (٢) في العاصفةِ الثَّلجيَّةِ أبقى داخلَ البيتِ وأرتدي ملابسَ ثقيلةً إذا خرجتُ. (٣) في العاصفةِ الرَّمليَّةِ أُغلقُ الأبوابَ والنَّوافذَ وأستخدمُ الكمَّامةَ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٨ – ١٠) — تابع</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">السؤال</th><th>المرجع (ص)</th></tr><tr><td>١</td><td>١٧</td></tr><tr><td>٢</td><td>١٦</td></tr><tr><td>٣</td><td>١٤</td></tr><tr><td>٤</td><td>١٤</td></tr><tr><td>٥</td><td>١٦</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>الأسئلة (٨ – ١٠) — تابع</h2><span class="src">ص ٣٣</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">السؤال</th><th>المرجع (ص)</th></tr><tr><td>٦</td><td>٢٤</td></tr><tr><td>٧</td><td>٢٤</td></tr><tr><td>٨</td><td>١٦</td></tr><tr><td>٩</td><td>٢٥</td></tr><tr><td>١٠</td><td>٢٧</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">عاصفةٌ تتكوَّنُ فوقَ المحيطاتِ:</p><div class="opts"><button class="opt" type="button">الرَّمليَّة</button><button class="opt" type="button">الإعصار الحلزوني</button><button class="opt" type="button">الثَّلجيَّة</button><button class="opt" type="button">الإعصار القمعي</button></div><div class="fb"></div></div><div class="quiz" data-right="0"><p class="q">رياحٌ دوَّارةٌ على هيئةِ قمعٍ:</p><div class="opts"><button class="opt" type="button">الإعصار القمعي</button><button class="opt" type="button">العاصفة الرَّعديَّة</button><button class="opt" type="button">العاصفة الرَّمليَّة</button><button class="opt" type="button">المطر</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">في العاصفةِ الرَّعديَّةِ:</p><div class="opts"><button class="opt" type="button">أقفُ تحتَ شجرةٍ</button><button class="opt" type="button">أبقى في بنايةٍ قويَّةٍ</button><button class="opt" type="button">أستخدمُ الهاتفَ</button><button class="opt" type="button">أسبحُ</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">مصحوبةٌ بالرَّعدِ والبرقِ:</p><div class="opts"><button class="opt" type="button">العاصفة الرَّعديَّة</button><button class="opt" type="button">العاصفة الثَّلجيَّة</button><button class="opt" type="button">العاصفة الرَّمليَّة</button><button class="opt" type="button">الضَّباب</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">عندَ العاصفةِ الرَّمليَّةِ أستخدمُ:</p><div class="opts"><button class="opt" type="button">المظلَّة</button><button class="opt" type="button">الكمَّامة</button><button class="opt" type="button">المروحة</button><button class="opt" type="button">النَّظَّارة الشَّمسيَّة فقط</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">يعملُ في محطَّةِ الأرصادِ الجوِّيَّةِ:</p><div class="opts"><button class="opt" type="button">الطَّيَّار</button><button class="opt" type="button">الرَّاصد الجوِّي</button><button class="opt" type="button">المزارع</button><button class="opt" type="button">الطَّبيب</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أذكرُ ثلاثةَ أنواعٍ منَ الطَّقسِ القاسي.</li><li>ما الفرقُ بينَ الإعصارِ الحلزونيِّ والإعصارِ القمعيِّ؟</li><li>كيفَ أحمي نفسي منَ العاصفةِ الرَّمليَّةِ؟</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مستكشفُ أنواعِ الطَّقسِ القاسي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" data-s="0">العاصفة الرَّمليَّة</button><button class="fBtn" data-s="1">العاصفة الرَّعديَّة</button><button class="fBtn" data-s="2">الإعصار الحلزوني</button><button class="fBtn" data-s="3">العاصفة الثَّلجيَّة</button><button class="fBtn" data-s="4">الإعصار القمعي</button></div><svg viewBox="0 0 1000 260" style="width:100%;max-height:36vh"><rect id="t3w2aBg" width="1000" height="260" rx="22" fill="#ddd"/><g id="t3w2aG"></g></svg><div class="box idea" id="t3w2aD" style="font-size:25px">اخترْ نوعًا منْ أنواعِ الطَّقسِ القاسي.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: كيفَ أبقى آمنًا؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill" id="t3w2bS">النتيجة: ٠ / ٤</span><button class="fBtn ghost" id="t3w2bR">من جديد</button></div><div class="box ask" id="t3w2bQ" style="font-size:32px;text-align:center"></div><div style="display:flex;gap:20px;justify-content:center"><button class="fBtn" id="t3w2bA" style="font-size:26px;padding:14px 26px"></button><button class="fBtn" id="t3w2bB" style="font-size:26px;padding:14px 26px"></button></div><div class="fCap" id="t3w2bF" style="font-size:24px;min-height:40px">قواعد السَّلامة منْ الكتاب (ص ٢٧).</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>تبلغُ سرعةُ رياحِ <b>الإعصارِ الحلزونيِّ</b> ١١٨ كم في السَّاعةِ وقد تزيدُ. (من الكتاب ص ٢٥)</p></div><div class="fFact"><div class="n">٢</div><p>يتحرَّكُ <b>الإعصارُ القمعيُّ</b> بسرعةِ ١٦٠ كم في السَّاعةِ وأكثرَ. (من الكتاب ص ٢٦)</p></div><div class="fFact"><div class="n">٣</div><p>أثَّرتْ عاصفةٌ ثلجيَّةٌ في <b>جبالِ اللَّوزِ</b> بمنطقةِ تبوكَ. (من الكتاب ص ٢٦)</p></div></div><div class="fCap">جميع الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t3w2f"><div class="fCard"><div class="fIn"><div class="fF"><span>العاصفةُ الرَّمليَّةُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>رياحٌ تحملُ الرَّملَ والغبارَ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>العاصفةُ الرَّعديَّةُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>رعدٌ وبرقٌ وأمطارٌ شديدةٌ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الإعصارُ الحلزونيُّ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>يتكوَّنُ فوقَ المحيطاتِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>العاصفةُ الثَّلجيَّةُ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>ثلجٌ وحرارةٌ منخفضةٌ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الإعصارُ القمعيُّ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>رياحٌ دوَّارةٌ كالقمعِ.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الرَّاصدُ الجوِّيُّ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>يتوقَّعُ حالةَ الطَّقسِ.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t3w2fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: كيفَ يبدأُ الطَّقسُ القاسي؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t3w2gP"><button class="fChip" type="button" data-i="1">تتغيَّرُ حالةُ الطَّقسِ</button><button class="fChip" type="button" data-i="2">يحلُّ الطَّقسُ القاسي</button><button class="fChip" type="button" data-i="0">رياحٌ أو أمطارٌ خفيفةٌ</button></div><div class="fSlots" id="t3w2gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div></div><div class="fFb" id="t3w2gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t3w2gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّبْ كيفَ يبدأُ الطَّقسُ القاسي (ص ٢٤).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>حقيبةُ الطَّوارئِ</h4><p>جهِّزْ معَ أسرتِكَ مذياعًا ببطَّاريَّاتٍ وكمَّاماتٍ ومصباحًا يدويًّا.</p></div><div class="fBox warm"><h4>أتابعُ التَّحذيراتِ</h4><p>استمعْ معَ أسرتِكَ إلى تنبيهاتِ الأرصادِ الجوِّيَّةِ.</p></div><div class="fBox "><h4>صحَّتي</h4><p>غطِّ أنفَكَ وفمَكَ عندَ هبوبِ الغبارِ.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أتعرَّفُ أنواعَ الطَّقسِ القاسي.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصفُ العاصفةَ الرَّمليَّةَ والرَّعديَّةَ والثَّلجيَّةَ والإعصارَينِ الحلزونيَّ والقمعيَّ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أقارنُ بينَ أنواعِ العواصفِ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أتَّبعُ قواعدَ السَّلامةِ في ظروفِ الطَّقسِ القاسيةِ.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الثالث الابتدائي — الجزء الثاني من المقرر<br>الوحدة الرابعة: الطقس والمناخ · الفصل السابع: الطقس وتقلُّباته · الدرس الثاني: تقلُّبات الطقس<br>المصدر: كتاب الطالب، صفحات الكتاب: ٢٢ – ٣٣ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t3w2a',D=[["العاصفة الرَّمليَّة","#d4a55a","تحملُ فيها الرِّياحُ كمِّيَّاتٍ منَ الرَّملِ والغبارِ، فتحجبُ الرُّؤيةَ، وتسبِّبُ مشكلاتٍ للأنفِ والعيونِ والجهازِ التَّنفُّسيِّ."],["العاصفة الرَّعديَّة","#5c4b8a","مصحوبةٌ بالرَّعدِ والبرقِ والأمطارِ الشَّديدةِ والرِّياحِ القويَّةِ."],["الإعصار الحلزوني","#3b7bbf","عاصفةٌ كبيرةٌ تتكوَّنُ فوقَ المحيطاتِ، تتحرَّكُ بشكلٍ دائريٍّ، وتبلغُ سرعةُ رياحِها ١١٨ كم في السَّاعةِ وقد تزيدُ."],["العاصفة الثَّلجيَّة","#9fb7c9","مصحوبةٌ بالثَّلجِ، ودرجةُ الحرارةِ منخفضةٌ، والرِّياحُ قويَّةٌ؛ تغطِّي النَّباتاتِ والسَّيَّاراتِ والبناياتِ بالثَّلجِ."],["الإعصار القمعي","#6b6b6b","رياحٌ دوَّارةٌ على هيئةِ قمعٍ كبيرٍ وطويلٍ تتحرَّكُ بسرعةِ ١٦٠ كم في السَّاعةِ وأكثرَ، وتدمِّرُ معظمَ ما يواجهُها."]];function $(i){return document.getElementById(c+i);}if(!$('D'))return;var sl=$('D').closest('.slide'),k=-1,t=0;function sel(sl,a,k){var b=sl.querySelectorAll('[data-'+a+']');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',+b[j].getAttribute('data-'+a)==k);}
+function bind(sl,a,f){var b=sl.querySelectorAll('[data-'+a+']');for(var j=0;j<b.length;j++)b[j].onclick=function(){f(+this.getAttribute('data-'+a));};}
+bind(sl,'s',function(n){k=n;sel(sl,'s',n);$('Bg').setAttribute('fill',D[n][1]);$('D').innerHTML='<b>'+D[n][0]+':</b> '+D[n][2];});
+setInterval(function(){if(!sl.classList.contains('on')||k<0)return;t++;var g='';
+if(k==0)for(var i=0;i<60;i++)g+='<circle cx="'+((i*53+t*12)%1000)+'" cy="'+(20+(i*37)%220)+'" r="3" fill="#8a6a30"/>';
+if(k==1){g='<ellipse cx="500" cy="50" rx="300" ry="50" fill="#333"/>';if(t%12<2)g+='<path d="M500 90 L470 160 L510 160 L480 250" stroke="#fff59d" stroke-width="7" fill="none"/>';for(var i=0;i<30;i++)g+='<line x1="'+(230+i*18)+'" y1="'+(100+(t*9+i*23)%150)+'" x2="'+(226+i*18)+'" y2="'+(115+(t*9+i*23)%150)+'" stroke="#bbdefb" stroke-width="3"/>';}
+if(k==2)for(var r=20;r<120;r+=20)g+='<circle cx="500" cy="130" r="'+r+'" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="30 20" transform="rotate('+(t*8*(r/20))+' 500 130)"/>';
+if(k==3)for(var i=0;i<60;i++)g+='<circle cx="'+((i*61+t*3)%1000)+'" cy="'+((i*41+t*6)%260)+'" r="5" fill="#fff"/>';
+if(k==4){g='<ellipse cx="500" cy="30" rx="260" ry="30" fill="#444"/>';for(var y=40;y<250;y+=14){var w=120-(y-40)*0.5;g+='<ellipse cx="'+(500+Math.sin(t*0.3+y*0.05)*20)+'" cy="'+y+'" rx="'+w+'" ry="7" fill="#999" opacity=".8"/>';}}
+$('G').innerHTML=g;},70);})();
+(function(){var c='t3w2b',Q=[["عاصفةٌ رعديَّة وأنا في الحديقة",["أقفُ تحتَ شجرةٍ","أدخلُ بنايةً قويَّةً"],1],["عاصفةٌ رعديَّة: أريدُ اللَّعبَ بالحاسوب",["لا أستخدمُ الأدواتِ الكهربائيَّةَ","أشغِّلُ الحاسوبَ"],0],["عاصفةٌ ثلجيَّة",["أبقى داخلَ البيتِ، وإذا خرجتُ أرتدي ملابسَ ثقيلةً","أخرجُ بملابسَ خفيفةٍ"],0],["سمعتُ عنْ قدومِ عاصفةٍ رمليَّةٍ",["أفتحُ النَّوافذَ","أغلقُ الأبوابَ والنَّوافذَ وأستخدمُ الكمامةَ"],1]];function $(i){return document.getElementById(c+i);}if(!$('Q'))return;var k=0,sc=0,lock=false;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function show(){if(k>=Q.length){$('Q').innerHTML='أحسنتَ! أعرفُ كيفَ أبقى آمنًا.';$('A').style.display=$('B').style.display='none';return;}$('A').style.display=$('B').style.display='';$('Q').innerHTML=Q[k][0];$('A').textContent=Q[k][1][0];$('B').textContent=Q[k][1][1];}
+function ans(t){if(lock||k>=Q.length)return;var ok=t==Q[k][2];if(ok)sc++;$('S').textContent='النتيجة: '+ar(sc)+' / ٤';$('F').innerHTML=(ok?'✔ صحيح: ':'✘ الصَّواب: ')+Q[k][1][Q[k][2]];k++;lock=true;setTimeout(function(){lock=false;show();},900);}
+$('A').onclick=function(){ans(0);};$('B').onclick=function(){ans(1);};$('R').onclick=function(){k=0;sc=0;lock=false;$('S').textContent='النتيجة: ٠ / ٤';show();};show();})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t3w2f');
+EG.order({pool:'t3w2gP', slots:'t3w2gS', fb:'t3w2gFb', reset:'t3w2gR', n:3});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

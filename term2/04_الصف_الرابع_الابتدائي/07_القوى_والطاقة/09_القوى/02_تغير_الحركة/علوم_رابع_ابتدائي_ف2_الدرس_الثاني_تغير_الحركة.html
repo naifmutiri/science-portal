@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – رابع ابتدائي – ف2 – الدرس الثاني: تغيُّر الحركة</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#5E9E1E;--g-dark:#3B650F;--g-light:#EFF7E5}
+.card{border-color:#CFE5B4}
+.cover{background:linear-gradient(140deg,#3B650F 0%,#5E9E1E 55%,#8FC456 100%)}
+.endS{background:linear-gradient(140deg,#3B650F,#5E9E1E)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>تغيُّر الحركة</h1><div class="rule"></div>
+<div class="meta">الصف الرابع الابتدائي<br>الوحدة السابعة: القوى والطاقة<br>الفصل التاسع: القوى — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أفرِّق بين القوى المتزنة والقوى غير المتزنة.</li><li>أعرِّف النيوتن، وأربط بين الوزن والقوة.</li><li>أوضِّح أثر القوة والكتلة في التسارع والقصور الذاتي.</li><li>أصف أثر الاحتكاك في الحركة وأقيسه.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ١٢٢</span></div>
+<div class="body"><div class="box ask" style="font-size:36px;">يضرب لاعب كرة المضرب الكرة في اتجاه خصمه، ويستعدُّ اللاعب الخصم لصدِّها. ما الذي يسبِّب تغيُّر حركة الكرة؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ١٢٤</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>قوى متزنة</h3><p>مجموعة قوى تؤثِّر في جسمٍ واحدٍ ويلغي بعضها بعضًا.</p></div><div class="card"><h3>قوى غير متزنة</h3><p>قوى غير متساويةٍ تسبِّب تغيُّر حركة الجسم.</p></div><div class="card"><h3>نيوتن</h3><p>وحدة قياس القوة.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>التوقُّع</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>كيف تغيِّر القوى الحركة؟</h2><span class="src">ص ١٢٣</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>أتوقَّع:</b> إذا دحرجتُ كرةً حديديةً في اتجاه أسفل مستوًى مائلٍ فستتحرَّك في خطٍّ مستقيم. كيف يمكن لمغناطيسٍ أن يغيِّر اتجاه حركة الكرة؟ أكتب توقُّعي. <span class="muted">(نشاطٌ استقصائي)</span></div><h4 class="hl" style="font-size:30px;margin-bottom:8px">أحتاج إلى</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>كيف تغيِّر القوى الحركة؟ — تابع</h2><span class="src">ص ١٢٣</span></div>
+<div class="body"><ul class="list"><li>أربعة كتب</li><li>لوحٍ كرتوني</li><li>كرةٍ حديدية</li><li>قلم تخطيط</li><li>مغناطيس</li></ul><h4 class="hl" style="font-size:30px;margin-bottom:8px">أختبر توقُّعاتي</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>كيف تغيِّر القوى الحركة؟ — تابع</h2><span class="src">ص ١٢٣</span></div>
+<div class="body"><ul class="list num"><li>أضع ثلاثة كتبٍ بعضها فوق بعض، ثم أثبِّت طرف لوحٍ كرتونيٍّ عند حافَّتها العلوية ليكون مستوًى مائلًا. أضع كتابًا رابعًا عند النهاية السفلية للمستوى المائل لإيقاف الكرة.</li><li><b>ألاحظ.</b> أفلت الكرة من نقطةٍ عند أعلى المستوى المائل لتتحرَّك إلى أسفل، ثم أرسم مسار حركة الكرة في أثناء دحرجتها.</li><li><b>ألاحظ.</b> أضع المغناطيس بالقرب من أحد جانبَي المستوى المائل. وبينما أحمل المغناطيس أدحرج الكرة من أعلى السطح. ثم أرسم المسار الجديد للكرة.</li><li><b>أستخدم المتغيِّرات.</b> أقرِّب المغناطيس أكثر من المستوى وأكرِّر الخطوة ٣.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج</h2><span class="src">ص ١٢٣</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أفسِّر البيانات: ماذا حدث لمسار الكرة في الخطوة ٣؟ كيف أثَّر المغناطيس في سرعتها المتجهة؟ هل تسارعت الكرة؟ ما نوع التسارع؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>انحرف</b> مسار الكرة نحو المغناطيس؛ فتغيَّر <b>اتجاه</b> حركتها، أي تغيَّرت سرعتها المتجهة. <b>نعم تسارعت</b>، والتسارع هنا <b>تغيُّرٌ في الاتجاه</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٢٣</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أستنتج: أنظر إلى مسار الكرة. أين كانت قوة جذب المغناطيس للكرة أكبر؟ وأين كانت أضعف؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>كانت قوة الجذب <b>أكبر</b> عندما كان المغناطيس <b>أقرب</b> إلى الكرة (انحرف المسار أكثر)، و<b>أضعف</b> عندما كان أبعد.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٢٣</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشف أكثر: ماذا أتوقَّع لو استخدمتُ مغناطيسًا أقوى أو أضعف من المغناطيس الأول؟ ماذا لو وضعتُ المغناطيس أسفل لوح الكرتون؟ أختبر توقُّعاتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> المغناطيس الأقوى يحرف الكرة أكثر، والأضعف أقلّ. وإذا وُضع أسفل اللوح فقد يبطئ الكرة أو يوقفها فوقه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تؤثِّر القوى في الحركة؟ — القوى المتزنة</h2><span class="src">ص ١٢٤</span></div>
+<div class="body"><p class="t">عندما أضرب الكرة فإنني أؤثِّر فيها بقوة، وهي تؤثِّر فيَّ بقوةٍ معاكسة وهناك قوى أخرى يمكن أن تؤثِّر في كلٍّ منَّا. كيف تؤثِّر القوى في حركة الأجسام؟</p><p class="t"><b>القوى المتزنة:</b> عندما أضع حقيبتي على الطاولة فإنها لا تتحرَّك. ما سبب ذلك؟ إن قوة الجاذبية الأرضية تسحب الحقيبة إلى أسفل، وكذلك فإن سطح الطاولة يدفع الحقيبة إلى أعلى بقوةٍ مساويةٍ تمامًا لقوة الجاذبية، أي أن هاتين القوتين متساويتان تمامًا في المقدار، لكنهما تؤثِّران في الحقيبة في اتجاهين متعاكسين.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تؤثِّر القوى في الحركة؟ — القوى المتزنة — تابع</h2><span class="src">ص ١٢٤</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;">تسمَّى هاتان القوتان القوى المتَّزنة. و<b>القوى المتزنة</b> مجموعة قوى تؤثِّر في جسمٍ واحد، ويلغي بعضها بعضًا، وتكون كلُّ قوةٍ فيها مساويةً في المقدار للقوة الأخرى، ومعاكسةً لها في الاتجاه. والقوى المتزنة لا تغيِّر اتجاه حركة الجسم، وعندما يكون الجسم ساكنًا فإن جميع القوى المؤثِّرة تكون متوازنة.</div><div class="box note" style="font-size:23px;">إذا سحب كلٌّ من الولدين الآخر بقوةٍ متساوية لا يتحرَّك الحبل، وتكون القوى متزنة. وإذا سحب أحد الولدين بقوةٍ أكبر من الآخر فإن الحبل سيتحرَّك نحو القوة الكبرى.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>القوى غير المتزنة · الوزن والقوة</h2><span class="src">ص ١٢٥</span></div>
+<div class="body"><p class="t"><b>القوى غير المتزنة:</b> عندما أدفع حقيبتي أفقيًّا على سطح الطاولة تتولَّد قوة احتكاكٍ بين الحقيبة وسطح الطاولة، ويعمل الاحتكاك على تقليل قوة الدفع، فإذا تحرَّكت الحقيبة فإن ذلك يعني أن قوة الدفع أكبر من قوة الاحتكاك.</p><p class="t">القوى غير المتساوية تسمَّى <b>القوى غير المتزنة</b>، وهي تسبِّب تغيُّر حركة الجسم. ويكون اتجاه الحركة في اتجاه القوة الكبرى. تمكَّن العالم نيوتن قبل أكثر من ٣٠٠ عامٍ من تفسير العلاقة بين القوة والحركة. وتكريمًا له تقاس القوة بوحدةٍ تسمَّى <b>نيوتن</b>.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>القوى غير المتزنة · الوزن والقوة — تابع</h2><span class="src">ص ١٢٥</span></div>
+<div class="body"><p class="t"><b>الوزن والقوة:</b> من المعلوم أن الوزن يقاس بوحدة نيوتن. فما العلاقة بين الوزن والقوة؟ جميع الأجسام لها وزن؛ لأن قوة الجاذبية الأرضية تسحب الأجسام نحوها؛ لذا فإننا نقول إن الوزن قوة، شأنها شأن بقية القوى تقاس بوحدة النيوتن.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>أثر الجاذبية: ماذا أضع في حقيبتي؟</h2><span class="src">ص ١٢٥</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:50%">الجسم</th><th>الوزن</th></tr><tr><td>الحقيبة الفارغة</td><td>٥ نيوتن</td></tr><tr><td>قارورة الماء</td><td>٥ نيوتن</td></tr><tr><td>الكتاب</td><td>٤ نيوتن</td></tr><tr><td>المقلمة</td><td>٣ نيوتن</td></tr><tr><td>التفاحة</td><td>٢ نيوتن</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>أثر الجاذبية: ماذا أضع في حقيبتي؟ — تابع</h2><span class="src">ص ١٢٥</span></div>
+<div class="body"><div class="box ask" style="font-size:24px;">أختار الأشياء التي أرغب أن أضعها في حقيبتي. ما مقدار القوة اللازمة لرفع الحقيبة؟ <span class="muted">إرشاد: أجمع أوزان الأجسام التي اخترتها وأضيفها إلى وزن الحقيبة الفارغة بوحدة النيوتن.</span></div><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> إذا اخترتُ الكتاب والمقلمة والتفاحة: ٥ + ٤ + ٣ + ٢ = <b>١٤ نيوتن</b>. وإذا اخترتُ كلَّ الأشياء: ٥ + ٥ + ٤ + ٣ + ٢ = <b>١٩ نيوتن</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٢٥</h2><span class="src">ص ١٢٥</span></div>
+<div class="body"><div class="qa"><p class="q">أتوقَّع: في لعبة شدِّ الحبل، إذا كانت قوة سحب أحد الطفلين ضعف قوة الآخر، فماذا يحدث؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يتحرَّك الحبل <b>نحو الطفل الأقوى</b>؛ لأن القوى <b>غير متزنة</b>، والحركة تكون في اتجاه القوة الكبرى.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٢٥ — تابع</h2><span class="src">ص ١٢٥</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: هل تتحرَّك كرةٌ من مادة الكروم إذا وضعت في منتصف المسافة بين مغناطيسين متساويين في قوة الجذب؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>لا</b>؛ لأن قوتَي الجذب متساويتان ومتعاكستان فتكون القوى <b>متزنة</b> ويلغي بعضها بعضًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تؤثِّر القوى في التسارع؟</h2><span class="src">ص ١٢٦</span></div>
+<div class="body"><p class="t">يعرف السبَّاح أنه من الضروري أن يدفع الماء بقوةٍ أكبر لكي يزيد من سرعته. وكذلك يحتاج العدَّاء أن يدفع الأرض بقوةٍ أكبر ليزيد من سرعته. إن التغيُّر في سرعة أيِّ جسم — بالزيادة أو النقصان — يعني حدوث تسارعٍ له؛ أي أنه كلَّما زاد مقدار القوة ازداد التسارع.</p><p class="t">ولكتلة الجسم تأثيرٌ أيضًا على التسارع. فإذا أثَّرت بالقوة نفسها على جسمين مختلفين في كتلتهما تسارع الجسم ذو الكتلة الكبيرة أقلُّ من تسارع الجسم ذي الكتلة الصغيرة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تؤثِّر القوى في التسارع؟ — تابع</h2><span class="src">ص ١٢٦</span></div>
+<div class="body"><ul class="list"><li><b>الحالة الأولى:</b> يقوم شخصٌ واحدٌ بسحب عربةٍ تحمل صندوقًا واحدًا، فتتسارع العربة.</li><li><b>الحالة الثانية:</b> لو قام شخصٌ آخر بمساعدة الأول لسحب العربة نفسها فإن القوة المؤثِّرة في العربة تتضاعف، ويتضاعف تسارع العربة.</li><li><b>الحالة الثالثة:</b> يقوم الشخص نفسه بسحب العربة، وقد تضاعف حملها من الصناديق، فإذا أثَّر الشخص بالقوة نفسها التي أثَّر بها في العربة في الحالة الأولى فإن تسارع العربة في هذه الحالة سوف يتناقص إلى نصف تسارع العربة الأولى.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>القوة والتسارع</h2><span class="src">ص ١٢٦</span></div>
+<div class="body"><div class="box ask" style="font-size:28px;">أيُّ الأشكال يكون التسارع فيها أكبر ما يكون؟ وفي أيِّها يكون أقلَّ ما يكون؟ <span class="muted">إرشاد: أقارن بين الأسهم. علامَ تدلّ؟</span></div><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أكبر تسارع:</b> الشكل الثاني (شخصان يسحبان صندوقًا واحدًا؛ القوة مضاعفة). <b>أقلُّ تسارع:</b> الشكل الثالث (شخصٌ واحدٌ يسحب صندوقين؛ الكتلة مضاعفة). فطول سهم التسارع يدلُّ على مقداره.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تؤثِّر الكتلة في القصور الذاتي للجسم؟</h2><span class="src">ص ١٢٧</span></div>
+<div class="body"><p class="t">يُعرف القصور الذاتي للجسم بأنه ميل الجسم المتحرِّك إلى بقائه متحرِّكًا بنفس السرعة والاتجاه. وكذلك بقاء الجسم الساكن ساكنًا.</p><p class="t">وقصور الجسم يعتمد على كتلته. أفترض أنني أثَّرتُ بالقوة نفسها في جسمين مختلفين في الكتلة، فإن الجسم الأقلَّ كتلةً سيتسارع أكثر، لأن قصوره الذاتي يكون أقلّ. ولو افترضنا أن كتلة الجسم الثاني ضعف كتلة الجسم الأول فسيكون تسارعه نصف تسارع الجسم الأول، لأن قصوره الذاتي يكون أكبر. فكلَّما ازدادت كتلة الجسم ازداد قصوره الذاتي.</p><p class="t">أنظر إلى الكرسي المتحرِّك في الصورة. فإذا افترضنا أن المتسابقين يبذلان القوة نفسها فإن المتسابق الأقلَّ كتلةً سوف يفوز؛ لأن تسارع الجسم الأخفِّ يكون أكبر في هذه الحالة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف تؤثِّر الكتلة في القصور الذاتي للجسم؟ — تابع</h2><span class="src">ص ١٢٧</span></div>
+<div class="body"><div class="box note" style="font-size:24px;"><b>حقيقة:</b> لا تلزم قوةٌ إضافيةٌ لإبقاء الجسم المتحرِّك متحرِّكًا بالسرعة نفسها والاتجاه نفسه.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٢٧</h2><span class="src">ص ١٢٧</span></div>
+<div class="body"><div class="qa"><p class="q">أتوقَّع: إذا ركلتُ كرة قدمٍ بقوة ٥ نيوتن، ثم ركلتها مرَّةً ثانيةً بقوة ١٠ نيوتن، فهل يكون تسارعها في الحالة الثانية أكبر؟ لماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نعم</b>؛ لأنه كلَّما <b>زاد مقدار القوة</b> المؤثِّرة في الجسم نفسه <b>ازداد تسارعه</b> (القوة تضاعفت فيتضاعف التسارع).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٢٧ — تابع</h2><span class="src">ص ١٢٧</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: كرة البولينج وكرة القدم متماثلتان في الحجم تقريبًا. لماذا يكون رمي كرة البولينج أصعب؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأن <b>كتلة</b> كرة البولينج أكبر، فيكون <b>قصورها الذاتي</b> أكبر، وتحتاج إلى قوةٍ أكبر لتحريكها وتسريعها.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف يؤثِّر الاحتكاك في حركة الجسم؟</h2><span class="src">ص ١٢٨</span></div>
+<div class="body"><p class="t">أفكِّر في حركة متزلِّجٍ على الجليد… عندما يدفع متزلِّجٌ زلاجته فإنها تتحرَّك (تنزلق). والآن أفكِّر في شخصٍ ينتعل حذاءً رياضيًّا، ويقف على جانب الطريق. هل ينزلق إذا دفع الرصيف؟ لا. ما الفرق بين الحالتين؟ الاحتكاك.</p><p class="t">عرفتُ أن الاحتكاك قوةٌ تعمل في عكس اتجاه الحركة. يعتمد مقدار الاحتكاك على طبيعة السطوح المتلامسة. فالاحتكاك قليلٌ بين الأجسام الصلبة الملساء كما في قاعدة حذاء التزلُّج والجليد، لكنه كبيرٌ بين طبقة المطاط التي تغلِّف أسفل الحذاء الرياضي والرصيف.</p><p class="t">لماذا يوضع زيتٌ بين الأجزاء المتحرِّكة المتلامسة من الدراجة؟ الزيت يقلِّل من الاحتكاك. إنه يساعد الأجزاء المتلامسة على الحركة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف يؤثِّر الاحتكاك في حركة الجسم؟ — تابع</h2><span class="src">ص ١٢٨</span></div>
+<div class="body"><div class="box note" style="font-size:24px;">قاعدة الحذاء الحديدية تقلِّل الاحتكاك مع سطح الجليد.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>الاحتكاك والحركة</h2><span class="src">ص ١٢٨</span></div>
+<div class="body"><ul class="list num"><li>أربط خيطًا حول الكتاب، أضع الكتاب على سطحٍ أملس، أثبِّت قطعة الخيط في ميزانٍ نابضي، وأضع كتابًا ثانيًا فوق الكتاب الأول.</li><li><b>أقيس.</b> أسحب الميزان بلطف، وأقيس قوة سحبي للكتابين عندما يكونان على وشك الحركة، وأسجِّل بياناتي.</li><li>أستخدم الميزان النابضي لسحب الكتب بسرعةٍ على السطح. أنظر قراءة الميزان وأسجِّل مقدار القوة.</li><li><b>أستنتج.</b> هل كان الاحتكاك قبل بدء الكتب في الحركة أكبر منه في أثناء حركتها؟ أعتمد في إجابتي على الخطوة ٣.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>الاحتكاك والحركة — تابع</h2><span class="src">ص ١٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أستنتج.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> نعم، تكون قراءة الميزان عادةً <b>أكبر قبل بدء الحركة</b> مقارنةً بقراءته في أثناء الحركة؛ أي أن الاحتكاك قبل الحركة أكبر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٢٨</h2><span class="src">ص ١٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">أتوقَّع: أيُّهما أكثر احتمالًا: الانزلاق فوق العشب، أم فوق الثلج؟ لماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>فوق الثلج</b>؛ لأن سطحه أملس فيكون <b>الاحتكاك قليلًا</b>، أمَّا العشب فسطحه خشنٌ والاحتكاك فيه أكبر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١٢٨ — تابع</h2><span class="src">ص ١٢٨</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: يكثر التحذير من الانزلاقات في فصل الشتاء. لماذا يجعل الماء السطح زلقًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأن الماء يكوِّن طبقةً بين القدم والسطح <b>تقلِّل الاحتكاك</b> (كما يفعل الزيت)، فيسهل الانزلاق.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>القوى المتزنة</h3><p>القوى المتزنة هي مجموعة القوى التي يلغي بعضها تأثير بعضٍ عندما تؤثِّر في جسم.</p></div><div class="card"><h3>القوى غير المتزنة</h3><p>إذا أثَّرت قوى غير متزنةٍ في جسمٍ فإنه يتحرَّك في اتجاه القوة الكبرى.</p></div><div class="card"><h3>الاحتكاك</h3><p>الاحتكاك قوةٌ تعمل في اتجاهٍ معاكسٍ لاتجاه الحركة.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات — أنظِّم أفكاري:</b> أعمل مطويةً ثلاثيةً ألخِّص فيها ما تعلَّمته عن تغيُّر الحركة: القوى المتزنة — القوى غير المتزنة — الاحتكاك.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفردات: الوحدة المستخدمة لقياس القوة تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>النيوتن</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أتوقَّع: إذا وضعتُ مغناطيسين لهما القوة نفسها على سطحٍ مستوٍ بينهما مسافة، وأسقطتُ كرةً حديديةً من منتصف المسافة بين المغناطيسين، فماذا أتوقَّع أن يحدث؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>توقُّعي:</b> لا تتحرَّك الكرة نحو أيٍّ منهما. <b>ما حدث:</b> تبقى الكرة في المنتصف؛ لأن قوتَي الجذب متساويتان ومتعاكستان (قوى متزنة).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التفكير الناقد: عندما أهبط أنا وزميلي منحدرًا، وفي أثناء حركتنا إلى أسفل المنحدر، يسحب أحدنا الآخر إلى أعلى المنحدر، ما الذي يمنع انزلاقنا على المنحدر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الاحتكاك</b> بين أحذيتنا وسطح المنحدر، إضافةً إلى قوة السحب المعاكسة التي يؤثِّر بها كلٌّ منَّا في الآخر نحو الأعلى.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥)</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختار الإجابة الصحيحة: ما القوة المسؤولة عن توقُّف جسمٍ متحرِّكٍ عن الحركة؟<br>أ – الاحتكاك.   ب – الجاذبية.   جـ – الدفع.   د – القوى المتزنة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – الاحتكاك.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥) — تابع</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – السؤال الأساسي: كيف يمكن أن يؤثِّر الدفع والسحب في حركة الأجسام؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>إذا كانت القوى (الدفع والسحب) <b>متزنة</b> فلا تتغيَّر حركة الجسم. وإذا كانت <b>غير متزنة</b> تغيَّرت حركته في اتجاه القوة الكبرى: يبدأ الحركة أو يسرع أو يبطئ أو يغيِّر اتجاهه. وكلَّما زادت القوة زاد التسارع، وكلَّما زادت الكتلة قلَّ.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والكتابة</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="qa"><p class="q">تأثير القوى: باخرةٌ في البحر يجرُّها مركب سحبٍ بقوة ٧٠٠٠ نيوتن. وفي الوقت نفسه يدفعها من الخلف مركبٌ آخر بقوة ٧٠٠٠ نيوتن. ما مجموع القوى المؤثِّرة في الباخرة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>القوتان في الاتجاه نفسه (إلى الأمام): ٧٠٠٠ + ٧٠٠٠ = <b>١٤٠٠٠ نيوتن</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والكتابة — تابع</h2><span class="src">ص ١٢٩</span></div>
+<div class="body"><div class="qa"><p class="q">يومٌ من دون احتكاك: ماذا يحدث لو استيقظتُ يومًا وكان الكون من دون احتكاك؟ ماذا أعمل؟ وكيف أتحرَّك؟ أكتب قصَّةً أتخيَّل فيها كيف تكون حياتي في ذلك اليوم.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> لن أستطيع المشي (تنزلق قدماي)، ولن أمسك القلم، ولن تتوقَّف السيارات، وتنزلق الأشياء عن الطاولات… وأختم بتقدير فائدة الاحتكاك.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">العلوم والرياضيات</span><h2>قوة الاحتكاك</h2><span class="src">ص ١٣٠ – ١٣١</span></div>
+<div class="body"><p class="t">استخدم الناس عربات التزلُّج منذ حوالي عام ١٨٨٠م. كان المتسابقون في أوَّل تزلُّجٍ يغطُّون السطح السفلي لعربة التزلُّج الخشبية بالشمع، ثم استخدموا عرباتٍ فولاذية؛ حيث يقلِّل الفولاذ الاحتكاك أكثر من السطوح الخشبية المغلَّفة بالشمع. ويعتمد مقدار قوة الاحتكاك على وزن الأجسام المتلامسة، وعلى نوع المادة التي صُنعت منها تلك الأجسام، وعلى نعومة السطوح. هؤلاء المتسابقون يسبِّبون قوة احتكاكٍ مقدارها ١١٥ نيوتن، وبتقريب الرقم إلى العشرات يصبح ١٢٠ نيوتن.</p><div class="box idea" style="font-size:23px;"><b>تقريب الأعداد:</b> أضع خطًّا تحت الرقم في المنزلة التي سيتمُّ التقريب إليها. أنظر إلى الرقم الذي عن يمين المنزلة. إذا كان أقلَّ من ٥ فلا أغيِّر شيئًا، أمَّا إذا كان أكبر من أو يساوي ٥ فإني أضيف ١ إلى الرقم الذي تحته خط. أضع صفرًا مكان كلِّ رقمٍ عن يمين الرقم الذي تحته خط.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">العلوم والرياضيات</span><h2>أحلّ: قوة الاحتكاك على عربات التزلُّج</h2><span class="src">ص ١٣١</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:28%">نوع مادة العربات</th><th>أربعة لاعبين (نيوتن)</th><th>لاعبان (نيوتن)</th><th>لاعب (نيوتن)</th></tr><tr><td>فولاذ</td><td>١٨٥</td><td>١١٥</td><td>٥٨</td></tr><tr><td>خشبٌ مغطًّى بالشمع</td><td>٦١٧</td><td>٣٨٢</td><td>١٩٢</td></tr><tr><td>مطاط</td><td>٢٤٧٠</td><td>١٥٢٩</td><td>٧٦٥</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">العلوم والرياضيات</span><h2>أحلّ: قوة الاحتكاك على عربات التزلُّج — تابع</h2><span class="src">ص ١٣١</span></div>
+<div class="body"><div class="qa"><p class="q">أحلّ: أعمل جدولًا أقرِّب القيم الواردة أعلاه إلى أقرب عشرة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>فولاذ:</b> ١٩٠، ١٢٠، ٦٠. <b>خشبٌ مغطًّى بالشمع:</b> ٦٢٠، ٣٨٠، ١٩٠. <b>مطاط:</b> ٢٤٧٠، ١٥٣٠، ٧٧٠ (نيوتن).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣)</h2><span class="src">ص ١٣٢</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الدرس الأول</h3><p>تحدث الحركة عندما يغيِّر الجسم موقعه. وهناك العديد من القوى التي تؤثِّر في حركة الأجسام.</p></div><div class="card"><h3>الدرس الثاني</h3><p>القوى غير المتوازنة تغيِّر من حركة الجسم ومن اتجاه الحركة.</p></div></div><div class="box note" style="font-size:23px;">أكمل كلًّا من الجمل التالية بالعبارة المناسبة: <b>القوى المتزنة — نيوتن — القوى غير المتزنة — الجاذبية — السرعة — قوة الاحتكاك</b></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ١٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">١ – ……… قوى متساويةٌ في المقدار ومتعاكسةٌ في الاتجاه.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>القوى المتزنة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ١٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – ……… هي المسافة التي يتحرَّكها جسمٌ في وحدة الزمن.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>السرعة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>ملخَّصٌ مصوَّر والمفردات (١ – ٣) — تابع</h2><span class="src">ص ١٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – القوى غير المتساوية في المقدار تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>القوى غير المتزنة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (٤ – ٦)</h2><span class="src">ص ١٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – الوحدة المستخدمة لقياس وزن الجسم تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نيوتن</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (٤ – ٦) — تابع</h2><span class="src">ص ١٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – القوة التي تعمل على سحب الأجسام بعضها نحو بعضٍ تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الجاذبية</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المفردات (٤ – ٦) — تابع</h2><span class="src">ص ١٣٢</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – ……… قوةٌ تنشأ بين سطحين متلامسين، وتعيق حركتهما على السطح الفاصل بينهما.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>قوة الاحتكاك</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (٧ – ٩)</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أستنتج: ما القوى التي تؤثِّر في جسمٍ متسارعٍ باستمرار؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>قوى غير متزنة</b>؛ لأن القوى غير المتزنة هي التي تغيِّر سرعة الجسم أو اتجاهه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (٧ – ٩) — تابع</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – أستخدم الأرقام: سافر ماجدٌ بقطارٍ يسير بسرعة ٥٠ كم في الساعة، وسافر خالدٌ في قطارٍ آخر يقطع مسافة ٤٠ كم في ٣٠ دقيقة. ما الفرق بين المسافتين اللتين يقطعهما القطاران بعد مرور ساعةٍ من انطلاقهما معًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>قطار ماجد: ٥٠ كم في الساعة. قطار خالد: ٤٠ كم في نصف ساعة ← <b>٨٠ كم</b> في الساعة. الفرق = ٨٠ − ٥٠ = <b>٣٠ كم</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (٧ – ٩) — تابع</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – التفكير الناقد: فريقان متساويان في القوة، ويلعبان لعبة شدِّ الحبل. هل يمكن اعتبار قوَّتيهما متوازنتين؟ أفسِّر إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نعم</b>؛ لأن القوتين متساويتان في المقدار ومتعاكستان في الاتجاه فيلغي بعضهما بعضًا، ولا يتحرَّك الحبل.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (١٠ – ١١)</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – كتابةٌ استكشافية: أكتب فقرةً أبيِّن من خلالها كيف يختبر روَّاد الفضاء الجاذبية في الفضاء الخارجي، وعلى القمر.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> على القمر تكون الجاذبية أقلَّ من الأرض (قوة الجذب نحو سدسها)، فيقفز الروَّاد عاليًا ويتحرَّكون بخفَّة. وفي الفضاء البعيد عن الكواكب يشعرون بانعدام الوزن تقريبًا فيطفون داخل المركبة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (١٠ – ١١) — تابع</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">١١ – أختار الإجابة الصحيحة: إذا أثَّرت قوةٌ في جسمٍ متحرِّكٍ فزادت سرعته، فأيُّ العبارات الآتية تصف حالة الجسم؟<br>أ – يتسارع بتأثير قوى متزنة.   ب – يتسارع بتأثير قوى غير متزنة.   جـ – يتسارع بتأثير قوة الاحتكاك.   د – لا يتسارع.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – يتسارع بتأثير قوى غير متزنة.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (١٢ – ١٤)</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٢ – صوابٌ أم خطأ: عندما تتناقص سرعة السيارة تدريجيًّا فإن السيارة تتسارع. هل هذه العبارة صحيحةٌ أم خاطئة؟ أفسِّر إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>صواب</b>؛ لأن التسارع هو أيُّ تغيُّرٍ في السرعة، بالزيادة <b>أو النقصان</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (١٢ – ١٤) — تابع</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٣ – صوابٌ أم خطأ: إذا أثَّرت قوى متزنةٌ في جسمٍ ساكنٍ فإن الجسم يتحرَّك. هل هذه العبارة صحيحةٌ أم خاطئة؟ أفسِّر إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>خطأ</b>؛ القوى المتزنة يلغي بعضها بعضًا، فيبقى الجسم الساكن ساكنًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل التاسع</span><h2>المهارات والمفاهيم العلمية (١٢ – ١٤) — تابع</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">١٤ – الفكرة العامة: لماذا تتحرَّك الأشياء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تتحرَّك الأشياء أو تتغيَّر حركتها عندما تؤثِّر فيها <b>قوى غير متزنة</b> (دفع، سحب، جاذبية، قوة مغناطيسية)، ويقلِّل الاحتكاك سرعتها ويوقفها، ويعتمد التسارع على مقدار القوة وكتلة الجسم.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التقويم الأدائي</span><h2>قوة الاحتكاك</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><ul class="list num"><li>أثبِّت مسمارًا في حافة قطعةٍ خشبيةٍ من منتصفها، وأثبِّت خطاف الميزان النابض في المسمار.</li><li>أضع قطعة الخشب على سطح طاولةٍ مستوٍ وأملس، وأسحب طرف الميزان النابض بحيث يكون موازيًا لسطح الطاولة. وأراقب مؤشِّر الميزان مع استمرار السحب إلى اللحظة التي تبدأ عندها قطعة الخشب في الحركة، وأسجِّل قراءة الميزان.</li><li>أثبِّت قطعة قماشٍ قطنيٍّ فوق سطح الطاولة، وأضع قطعة الخشب فوقها وأسحبها كما فعلت في الخطوة السابقة، وأسجِّل قراءة الميزان.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">التقويم الأدائي</span><h2>قوة الاحتكاك — تابع</h2><span class="src">ص ١٣٣</span></div>
+<div class="body"><div class="qa"><p class="q">أحلِّل النتائج: كم كانت قراءة الميزان عندما تحرَّكت قطعة الخشب في الحالتين؟ وما الذي سبَّب اختلاف القراءة؟ وما الذي تمثِّله قيمة الفرق بين القراءتين؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> تكون القراءة <b>أكبر على القماش</b> من سطح الطاولة الأملس؛ لأن القماش أخشن فيزيد <b>الاحتكاك</b>. والفرق بين القراءتين يمثِّل <b>الزيادة في قوة الاحتكاك</b> بسبب خشونة السطح.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣)</h2><span class="src">ص ١٣٤</span></div>
+<div class="body"><div class="qa"><p class="q">١ – في الميزان ذي الكفتين يكون مؤشِّر الكفة التي تحمل التفاحة عند المستوى نفسه للكفة التي تحمل كتل القياس المعيارية. القوة المؤثِّرة في كلٍّ من كفتَي الميزان:<br>أ – متزنة.   ب – غير متزنة.   جـ – قصورٌ واحتكاك.   د – احتكاكٌ ووزن.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – متزنة.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ١٣٤</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – قذف سلطان كرة قدمٍ عاليًا نحو المرمى. أيُّ القوى التالية يُتوقَّع أن تؤثِّر في الكرة بعد قذفها؟<br>أ – قوةٌ متزنةٌ وقوةٌ غير متزنة.   ب – قوةٌ مغناطيسيةٌ وقوة الجاذبية.   جـ – قوة الجاذبية وقوة الاحتكاك.   د – قوة الاحتكاك وقوةٌ مغناطيسية.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ – قوة الجاذبية وقوة الاحتكاك.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (١ – ٣) — تابع</h2><span class="src">ص ١٣٤</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – تغيُّر سرعة الكرة عند ركلها يسمَّى:<br>أ – جاذبية.   ب – احتكاكًا.   جـ – قصورًا ذاتيًّا.   د – تسارعًا.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – تسارعًا.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٤ – ٦)</h2><span class="src">ص ١٣٤ – ١٣٥</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أيُّ العبارات التالية صحيحة؟<br>أ – الأجسام الأسرع تقطع مسافةً أكبر من غيرها في وحدة الزمن.   ب – السرعة هي التغيُّر في موضع الجسم.   جـ – الحركة هي المسافة التي يقطعها الجسم في زمنٍ محدَّد.   د – السرعة والسرعة المتجهة لهما المعنى نفسه.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – الأجسام الأسرع تقطع مسافةً أكبر من غيرها في وحدة الزمن.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٤ – ٦) — تابع</h2><span class="src">ص ١٣٤ – ١٣٥</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – الوحدة المستخدمة لقياس القوة هي:<br>أ – المتر.   ب – الكيلوجرام.   جـ – الجرام.   د – النيوتن.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د – النيوتن.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٤ – ٦) — تابع</h2><span class="src">ص ١٣٤ – ١٣٥</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – إن استعمال سطحٍ أقلَّ خشونةً في صالات التزلُّج يقلِّل:<br>أ – الاحتكاك.   ب – السرعة.   جـ – الحركة.   د – الوزن.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – الاحتكاك.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٧ – ٨)</h2><span class="src">ص ١٣٥</span></div>
+<div class="body"><div class="box note" style="font-size:23px;">الشكل: مقادير السرعة (كم/ساعة) تقريبًا: قطار ≈ ٧٥، سيارة ≈ ٥٠، طائرة ≈ ١٤٥، قارب ≈ ٦٠.</div><div class="qa"><p class="q">٧ – يبيِّن الشكل مقادير السرعة لعددٍ من وسائط النقل، فأيُّ منها يحتاج إلى أطول زمنٍ لقطع مسافة (١٠) كيلومترات؟<br>أ – القطار.   ب – السيارة.   جـ – الطائرة.   د – القارب.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب – السيارة؛ لأنها الأبطأ في الشكل.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٧ – ٨) — تابع</h2><span class="src">ص ١٣٥</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – كيف يمكننا معرفة ما إذا كان جسمٌ ما قد تحرَّك من مكانه؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>بمقارنة <b>موقعه</b> بنقطة مرجعٍ ثابتة؛ فإذا تغيَّر موقعه بالنسبة إليها يكون قد تحرَّك.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٧ – ٨) — تابع</h2><span class="src">ص ١٣٥</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">السؤال</th><th>المرجع (ص)</th></tr><tr><td>١</td><td>١٢٤ – ١٢٥</td></tr><tr><td>٢</td><td>١٢٤ – ١٢٧</td></tr><tr><td>٣</td><td>١١٦</td></tr><tr><td>٤</td><td>١١٥</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار (١)</span><h2>الأسئلة (٧ – ٨) — تابع</h2><span class="src">ص ١٣٥</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:40%">السؤال</th><th>المرجع (ص)</th></tr><tr><td>٥</td><td>١٢٥</td></tr><tr><td>٦</td><td>١٢٨</td></tr><tr><td>٧</td><td>١١٥</td></tr><tr><td>٨</td><td>١٢٤</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">حقيبةٌ ساكنةٌ على طاولة، القوى المؤثِّرة فيها:</p><div class="opts"><button class="opt" type="button">متزنة</button><button class="opt" type="button">غير متزنة</button><button class="opt" type="button">احتكاكٌ فقط</button><button class="opt" type="button">لا توجد قوى</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">إذا تضاعفت القوة المؤثِّرة في العربة نفسها فإن تسارعها:</p><div class="opts"><button class="opt" type="button">يقلُّ للنصف</button><button class="opt" type="button">يتضاعف</button><button class="opt" type="button">لا يتغيَّر</button><button class="opt" type="button">ينعدم</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">يقلِّل الزيت بين أجزاء الدراجة:</p><div class="opts"><button class="opt" type="button">الوزن</button><button class="opt" type="button">الاحتكاك</button><button class="opt" type="button">الكتلة</button><button class="opt" type="button">الجاذبية</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">كلَّما زادت كتلة الجسم فإن قصوره الذاتي:</p><div class="opts"><button class="opt" type="button">يزداد</button><button class="opt" type="button">يقل</button><button class="opt" type="button">لا يتغيَّر</button><button class="opt" type="button">ينعدم</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">فريقٌ يسحب بـ ٢٠٠ نيوتن وآخر بـ ١٥٠ نيوتن، يتحرَّك الحبل نحو:</p><div class="opts"><button class="opt" type="button">الفريق الأضعف</button><button class="opt" type="button">الفريق الأقوى</button><button class="opt" type="button">لا يتحرَّك</button><button class="opt" type="button">إلى أعلى</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">الاحتكاك أكبر بين:</p><div class="opts"><button class="opt" type="button">حذاء التزلُّج والجليد</button><button class="opt" type="button">الحذاء المطاطي والرصيف</button><button class="opt" type="button">الزلاجة والثلج</button><button class="opt" type="button">الزيت والمعدن</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>متى تكون القوى المؤثِّرة في جسمٍ متزنة؟</li><li>كيف تؤثِّر الكتلة في التسارع؟</li><li>اذكر طريقتين لتقليل الاحتكاك.</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة شدِّ الحبل: قوى متزنة أم غير متزنة؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">الفريق الأيمن (نيوتن)</span><input id="t2f2aR" type="range" min="100" max="900" step="50" value="500" style="width:240px;accent-color:#c0392b"><span class="fPill">الفريق الأيسر (نيوتن)</span><input id="t2f2aL" type="range" min="100" max="900" step="50" value="500" style="width:240px;accent-color:#1f6fb2"></div><svg viewBox="0 0 1000 300" style="width:100%;max-height:42vh"><rect width="1000" height="300" rx="22" fill="#f4f7fb"/><line x1="500" y1="40" x2="500" y2="270" stroke="#888" stroke-dasharray="8 6"/><g id="t2f2aG"><line x1="150" y1="170" x2="850" y2="170" stroke="#8a5a2b" stroke-width="10"/><rect x="488" y="150" width="24" height="40" fill="#c0392b"/><g fill="#1f6fb2"><circle cx="180" cy="130" r="18"/><rect x="170" y="148" width="20" height="50" rx="8"/><circle cx="240" cy="130" r="18"/><rect x="230" y="148" width="20" height="50" rx="8"/><circle cx="300" cy="130" r="18"/><rect x="290" y="148" width="20" height="50" rx="8"/></g><g fill="#c0392b"><circle cx="700" cy="130" r="18"/><rect x="690" y="148" width="20" height="50" rx="8"/><circle cx="760" cy="130" r="18"/><rect x="750" y="148" width="20" height="50" rx="8"/><circle cx="820" cy="130" r="18"/><rect x="810" y="148" width="20" height="50" rx="8"/></g></g><path id="t2f2aAR" fill="#c0392b"/><path id="t2f2aAL" fill="#1f6fb2"/><text id="t2f2aT" x="500" y="285" font-size="26" text-anchor="middle" fill="#1b2a4a"></text></svg><div class="box idea" id="t2f2aD" style="font-size:25px">—</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: القوة والكتلة والتسارع</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">القوة غير المتزنة (نيوتن)</span><input id="t2f2bF" type="range" min="10" max="100" step="10" value="40" style="width:240px;accent-color:#c0392b"><span class="fPill">عدد الصناديق (الكتلة)</span><input id="t2f2bM" type="range" min="1" max="4" value="1" style="width:200px;accent-color:var(--g)"><button class="fBtn" id="t2f2bB">ادفع</button></div><svg viewBox="0 0 1000 280" style="width:100%;max-height:40vh"><rect width="1000" height="280" rx="22" fill="#f7f9fc"/><line x1="30" y1="232" x2="970" y2="232" stroke="#999" stroke-width="4"/><g id="t2f2bC"><rect x="0" y="170" width="190" height="34" rx="6" fill="#c0392b"/><circle cx="35" cy="214" r="18" fill="#222"/><circle cx="155" cy="214" r="18" fill="#222"/><g id="t2f2bBx"></g></g><text id="t2f2bT" x="500" y="40" font-size="28" text-anchor="middle" fill="#1b2a4a"></text></svg><div class="fCap">إذا أثَّرت القوة غير المتزنة نفسها في العربتين فإن العربة التي كتلتها أكبر تتحرَّك بتسارعٍ أقل.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: الاحتكاك وخشونة السطح</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">خشونة السطح</span><input id="t2f2cS" type="range" min="1" max="10" value="3" style="width:260px;accent-color:var(--g)"><span class="fPill">وزن المكعب</span><input id="t2f2cW" type="range" min="1" max="10" value="4" style="width:260px;accent-color:var(--g)"><button class="fBtn" id="t2f2cB">ادفع المكعب</button></div><svg viewBox="0 0 1000 300" style="width:100%;max-height:42vh"><rect width="1000" height="300" rx="22" fill="#f7f7f2"/><rect id="t2f2cG" x="40" y="220" width="920" height="40"/><rect id="t2f2cBx" x="820" y="150" width="70" height="70" fill="#d8b07a" stroke="#7a5a2b" stroke-width="3"/><path id="t2f2cF" fill="#c0392b" opacity=".85"/><text id="t2f2cT" x="500" y="290" font-size="24" text-anchor="middle" fill="#1b2a4a"></text></svg><div class="fCap">قوة الاحتكاك تعاكس اتجاه الحركة؛ فتزداد بزيادة خشونة السطح وبزيادة وزن الجسم المتحرِّك.</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>سُمِّيت وحدة القوة <b>نيوتن</b> تكريمًا للعالم نيوتن الذي فسَّر العلاقة بين القوة والحركة قبل أكثر من ٣٠٠ عام. (من الكتاب ص ١٢٥)</p></div><div class="fFact"><div class="n">٢</div><p>استخدم الناس عربات التزلُّج منذ حوالي عام <b>١٨٨٠م</b>. (من الكتاب ص ١٣٠)</p></div><div class="fFact"><div class="n">٣</div><p>عربة التزلُّج <b>الفولاذية</b> أقلُّ احتكاكًا من الخشبية المغطَّاة بالشمع. (من الكتاب ص ١٣٠ – ١٣١)</p></div></div><div class="fCap">جميع الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2f2f"><div class="fCard"><div class="fIn"><div class="fF"><span>القوى المتزنة</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>متساويةٌ ومتعاكسة، يلغي بعضها بعضًا.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>القوى غير المتزنة</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>غير متساوية، تغيِّر حركة الجسم.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>النيوتن</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>وحدة قياس القوة والوزن.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>التسارع</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>يزداد بزيادة القوة ويقلُّ بزيادة الكتلة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>القصور الذاتي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>يزداد بزيادة الكتلة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الاحتكاك</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>يعمل عكس اتجاه الحركة.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2f2fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: ترتيب الاحتكاك</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2f2gP"><button class="fChip" type="button" data-i="1">الخشب المغطَّى بالشمع</button><button class="fChip" type="button" data-i="2">الفولاذ</button><button class="fChip" type="button" data-i="0">المطاط</button></div><div class="fSlots" id="t2f2gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div></div><div class="fFb" id="t2f2gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2f2gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّب موادَّ عربات التزلُّج من الأكثر احتكاكًا إلى الأقل (جدول ص ١٣١).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>ميزان حقيبتي</h4><p>احسب وزن حقيبتك المدرسية بجمع أوزان ما فيها، وخفِّفها لتحمي ظهرك.</p></div><div class="fBox warm"><h4>انتبه للأرض المبلَّلة</h4><p>امشِ ببطءٍ على الأرض المبلَّلة؛ فالماء يقلِّل الاحتكاك.</p></div><div class="fBox "><h4>شدُّ الحبل</h4><p>العب مع أصدقائك شدَّ الحبل، ولاحظ متى يتحرَّك الحبل ومتى يبقى ثابتًا.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أفرِّق بين القوى المتزنة والقوى غير المتزنة.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أعرِّف النيوتن، وأربط بين الوزن والقوة.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أوضِّح أثر القوة والكتلة في التسارع والقصور الذاتي.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصف أثر الاحتكاك في الحركة وأقيسه.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الرابع الابتدائي — الجزء الثاني من المقرر<br>الوحدة السابعة: القوى والطاقة · الفصل التاسع: القوى · الدرس الثاني: تغيُّر الحركة<br>المصدر: كتاب الطالب، صفحات الكتاب: ١٢٢ – ١٣٥ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t2f2a';function $(i){return document.getElementById(c+i);}if(!$('R'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+var x=0;function arrows(){var r=+$('R').value,l=+$('L').value;var lr=r/10,ll=l/10;
+$('AR').setAttribute('d','M520 70 L'+(520+lr)+' 70 L'+(520+lr)+' 58 L'+(545+lr)+' 80 L'+(520+lr)+' 102 L'+(520+lr)+' 90 L520 90Z');
+$('AL').setAttribute('d','M480 70 L'+(480-ll)+' 70 L'+(480-ll)+' 58 L'+(455-ll)+' 80 L'+(480-ll)+' 102 L'+(480-ll)+' 90 L480 90Z');
+var n=r-l;$('T').textContent='القوة المحصِّلة = '+ar(Math.abs(n))+' نيوتن'+(n>0?' نحو اليمين':n<0?' نحو اليسار':'');
+$('D').innerHTML=n==0?'<b>قوى متزنة:</b> القوتان متساويتان في المقدار ومتعاكستان في الاتجاه، فلا تتغيَّر حركة الحبل.':'<b>قوى غير متزنة:</b> الفريق الذي يسحب بقوةٍ أكبر يفوز؛ فالقوة غير المتزنة تُكسب الحبل تسارعًا في اتجاهها.';return n;}
+$('R').addEventListener('input',arrows);$('L').addEventListener('input',arrows);arrows();
+setInterval(function(){if(!$('R').closest('.slide').classList.contains('on'))return;var n=arrows();x+=n/400;x=Math.max(-250,Math.min(250,x));if(n==0)x*=0.98;$('G').setAttribute('transform','translate('+x.toFixed(1)+' 0)');},40);})();
+(function(){var c='t2f2b';function $(i){return document.getElementById(c+i);}if(!$('B'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+var NS='http://www.w3.org/2000/svg',T=null,x=760;function draw(){var m=+$('M').value,f=+$('F').value,g=$('Bx');g.innerHTML='';for(var i=0;i<m;i++){var r=document.createElementNS(NS,'rect');r.setAttribute('x',10+(i%2)*90);r.setAttribute('y',120-Math.floor(i/2)*52);r.setAttribute('width',80);r.setAttribute('height',50);r.setAttribute('fill','#b89468');r.setAttribute('stroke','#6b4f2b');g.appendChild(r);}
+var a=f/(m*10);$('T').textContent='الكتلة = '+ar(m*10)+' كجم ، القوة = '+ar(f)+' نيوتن ← التسارع = '+ar(a.toFixed(1))+' م/ث²';$('C').setAttribute('transform','translate('+x+' 0)');return a;}
+$('F').addEventListener('input',draw);$('M').addEventListener('input',draw);draw();
+$('B').onclick=function(){clearInterval(T);x=760;var v=0,a=draw();T=setInterval(function(){v+=a*0.06;x-=v;if(x<20){x=20;clearInterval(T);}$('C').setAttribute('transform','translate('+x+' 0)');},30);};})();
+(function(){var c='t2f2c';function $(i){return document.getElementById(c+i);}if(!$('B'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+var T=null;function look(){var s=+$('S').value,w=+$('W').value;var g=Math.round(235-s*12);$('G').setAttribute('fill','rgb('+g+','+(g-30)+','+(g-70)+')');
+var sz=50+w*6;$('Bx').setAttribute('width',sz);$('Bx').setAttribute('height',sz);$('Bx').setAttribute('y',220-sz);
+var f=s*w;$('T').textContent='قوة الاحتكاك (نسبية) ≈ '+ar(f);var x=+$('Bx').getAttribute('x')+sz;$('F').setAttribute('d','M'+x+' '+(200-sz/2)+' l'+(f*1.5)+' 0 l0 -10 l22 20 l-22 20 l0 -10 l'+(-f*1.5)+' 0Z');return f;}
+$('S').addEventListener('input',look);$('W').addEventListener('input',look);look();
+$('B').onclick=function(){clearInterval(T);var x=820,v=18;$('Bx').setAttribute('x',x);var f=look();T=setInterval(function(){v-=f*0.012+0.05;if(v<=0){v=0;clearInterval(T);}x-=v;$('Bx').setAttribute('x',x);look();},30);};})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2f2f');
+EG.order({pool:'t2f2gP', slots:'t2f2gS', fb:'t2f2gFb', reset:'t2f2gR', n:3});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

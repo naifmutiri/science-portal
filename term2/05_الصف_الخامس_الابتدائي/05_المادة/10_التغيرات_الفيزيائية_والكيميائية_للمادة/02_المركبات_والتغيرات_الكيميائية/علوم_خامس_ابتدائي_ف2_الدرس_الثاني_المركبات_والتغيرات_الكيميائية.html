@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – خامس ابتدائي – ف2 – الدرس الثاني: المركَّبات والتغيُّرات الكيميائية</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#3E9A8A;--g-dark:#245F55;--g-light:#E9F5F2}
+.card{border-color:#B9DED6}
+.cover{background:linear-gradient(140deg,#245F55 0%,#3E9A8A 55%,#7CC2B6 100%)}
+.endS{background:linear-gradient(140deg,#245F55,#3E9A8A)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>المركَّبات والتغيُّرات الكيميائية</h1><div class="rule"></div>
+<div class="meta">الصف الخامس الابتدائي<br>الوحدة الخامسة: المادة<br>الفصل العاشر: التغيُّرات الفيزيائية والكيميائية للمادة — الدرس الثاني</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">موقع الدرس</span><h2>أين نحن الآن؟</h2><span class="src">ص ٩٦</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الوحدة</h3><p>الوحدة الخامسة: المادة</p></div><div class="card"><h3>الفصل</h3><p>الفصل العاشر: التغيُّرات الفيزيائية والكيميائية للمادة</p></div><div class="card"><h3>الدرس</h3><p>الدرس الثاني: المركَّبات والتغيُّرات الكيميائية</p></div></div><div class="box idea"><b>السؤال الأساسي:</b> كيف ترتبط الذرَّات لتكوِّن الجزيئات والمركَّبات؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أعرِّف المركَّب وأعطي أمثلةً عليه.</li><li>أقرأ أسماء المركَّبات ورموزها الكيميائية.</li><li>أميِّز التغيُّر الكيميائي من التغيُّر الفيزيائي.</li><li>أكتب معادلةً كيميائيةً لفظيةً وأتحقَّق من قانون حفظ الكتلة.</li><li>أتعرَّف مؤشِّرات حدوث التفاعل الكيميائي وفوائده.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ١٠٨</span></div>
+<div class="body"><div class="box ask" style="font-size:34px;">يدمِّر الصدأ هذه السيارة؛ فالماء والأكسجين في الهواء يؤدِّيان إلى تكوُّن صدأ الحديد. ماذا يحدث للمادة عندما تتغيَّر مكوِّناتها؟</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ١١٠</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المركَّب</h3><p>مادةٌ نقيةٌ تتألَّف من اتحاد عنصرين أو أكثر، ولها صفاتٌ تختلف عن صفات العناصر المكوِّنة لها.</p></div><div class="card"><h3>الصدأ</h3><p>مركَّبٌ يتكوَّن نتيجة اتحاد الحديد مع الأكسجين الموجود في الهواء الجوي.</p></div><div class="card"><h3>التغيُّر الكيميائي</h3><p>يحدث عندما ترتبط الذرَّات معًا لإنتاج موادَّ جديدةٍ تختلف في صفاتها عن صفات الموادِّ الأصلية.</p></div></div><div class="cards"><div class="card"><h3>الموادُّ المتفاعلة</h3><p>الموادُّ الأصلية التي توجد قبل بدء التفاعل الكيميائي.</p></div><div class="card"><h3>الموادُّ الناتجة</h3><p>الموادُّ التي تكوَّنت نتيجة التغيُّر الكيميائي للموادِّ المتفاعلة.</p></div><div class="card"><h3>الرواسب</h3><p>مادةٌ صلبةٌ تتكوَّن نتيجة التفاعل الكيميائي بين مكوِّنات محلولين مختلفين.</p></div></div><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>الاستنتاج</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>هل تتغيَّر كتلة المادة في التغيُّرات الكيميائية؟</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><div class="box idea" style="font-size:24px;"><b>أكوِّن فرضية:</b> هل تتغيَّر الكتلة الكلية للمادة عندما تتحوَّل إلى مادةٍ أخرى؟ أفكِّر في التغيُّرات الكيميائية التي ألاحظها، ومنها قلي البيض أو حرق الخشب في المدفأة. أكتب إجابتي على شكل فرضيةٍ بصيغة «عندما يحدث التفاعل الكيميائي فإن كتلة المادة …».</div><h4 class="hl" style="font-size:30px;margin-bottom:8px">أحتاج إلى</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>هل تتغيَّر كتلة المادة في التغيُّرات الكيميائية؟ — تابع</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><ul class="list"><li>نظاراتٍ واقية</li><li>مسحوق غسلٍ (بيكربونات الصوديوم)</li><li>كيسٍ قابلٍ للغلق</li><li>محلول الملح الفوَّار (كبريتات الماغنسيوم المائية)</li><li>كأسٍ ورقيةٍ صغيرة</li><li>ميزانٍ ذي كفَّتين</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>هل تتغيَّر كتلة المادة في التغيُّرات الكيميائية؟ — تابع</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><h4 class="hl" style="font-size:30px;margin-bottom:8px">أختبر فرضيتي</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>هل تتغيَّر كتلة المادة في التغيُّرات الكيميائية؟ — تابع</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><ul class="list num"><li><b>أحذر.</b> أرتدي النظارة الواقية. أسكب ٤٠ مل من محلول مسحوق الغسل في الكيس القابل للغلق. ثم أسكب ٤٠ مل أخرى من محلول الملح الفوَّار في الكأس الورقية. أضع الكأس داخل الكيس القابل للغلق بشكلٍ عمودي، بحيث تكون فوهة الكأس إلى أعلى، ثم أغلق الكيس.</li><li><b>أقيس.</b> أضع الكيس بما فيه في الميزان دون خلط المحاليل. أسجِّل الكتلة؛ فهي المتغيِّر التابع في هذه التجربة.</li><li><b>ألاحظ.</b> دون فتح الكيس، أفرغ المحلول في الكأس الورقية في الكيس لعمل تفاعلٍ كيميائيٍّ بين المحاليل.</li><li>أسجِّل كتلة الكيس ومحتوياته.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – ما المتغيِّر المستقلُّ في هذه التجربة؟ هل كان هناك متغيِّراتٌ ضابطةٌ أخرى؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المتغيِّر المستقل:</b> حدوث التفاعل الكيميائي (خلط المحلولين). <b>المتغيِّرات الضابطة:</b> كمية المحلولين (٤٠ مل لكلٍّ منهما)، والكيس المغلق، والميزان نفسه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أفسِّر البيانات: كيف تغيَّرت الكتلة خلال التفاعل الكيميائي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>لم تتغيَّر</b> الكتلة؛ فكتلة الكيس ومحتوياته بعد التفاعل تساوي كتلته قبله.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – هل تدعم البيانات فرضيتي؟ إذا لم تدعمها فكيف أغيِّر فرضيتي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> إذا كانت فرضيتي «لا تتغيَّر الكتلة» فالبيانات تدعمها؛ وإلا أعدِّلها إلى: «عندما يحدث التفاعل الكيميائي فإن كتلة المادة تبقى ثابتة».</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ١٠٩</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشف أكثر: هل أتوقَّع أن الحجم ثابتٌ في أثناء التفاعل الكيميائي؟ أخطِّط لتجربةٍ تزوِّدني بمعلوماتٍ تدعم توقُّعي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> الحجم قد يتغيَّر (مثلًا ينتفخ الكيس إذا تكوَّن غاز). أقيس حجم الموادِّ قبل التفاعل وبعده بمخبارٍ مدرَّج أو ألاحظ انتفاخ الكيس.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المركَّبات؟</h2><span class="src">ص ١١٠</span></div>
+<div class="body"><p class="t">من الطريف أن نعرف أن الملح الذي نضعه في الطعام يتكوَّن من ارتباط مادتين تتَّصفان بالخطورة، هما الصوديوم والكلور؛ فالصوديوم مادةٌ يمكن أن تُحدث انفجارًا عند وضعها في الماء. والكلور غازٌ سام. ولكن عندما يتَّحدان معًا تنتج مادةٌ جديدةٌ تختلف في صفاتها عن صفات العنصرين. فسبحان الخالق المدبِّر! ويعدُّ ملح الطعام (كلوريد الصوديوم) المكوَّن من ذرَّة صوديومٍ وذرَّة كلورٍ مثالًا على المركَّبات.</p><div class="box idea">ويُعرَّف <b>المركَّب</b> بأنه مادةٌ نقيةٌ تتألَّف من اتحاد عنصرين أو أكثر. والمركَّبات لها صفاتٌ تختلف عن صفات العناصر المكوِّنة لها.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما المركَّبات؟ — تابع</h2><span class="src">ص ١١٠</span></div>
+<div class="body"><div class="muted" style="font-size:23px">تكوين المركَّب: الكلور غازٌ سامٌّ لونه أصفر مخضر يتفاعل مع الصوديوم بشدة — الصوديوم فلزٌّ ليِّنٌ ونشطٌ كيميائيًّا ويتفاعل مع الماء بشدة — ينتج عن التفاعل ملح الطعام (كلوريد الصوديوم).</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الأسماء والرموز الكيميائية</h2><span class="src">ص ١١١</span></div>
+<div class="body"><p class="t">أنظر إلى الصورة. لقد تُركت هذه الدراجة فترةً من الوقت في حديقة المنزل حتى صَدِئت، وأصبحت كما في الصورة. ما الصدأ؟ وكيف يتكوَّن؟ <b>الصدأ</b> مركَّبٌ يتكوَّن نتيجة اتحاد الحديد المكوِّن للدراجة مع الأكسجين الموجود في الهواء الجوي.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الأسماء والرموز الكيميائية — تابع</h2><span class="src">ص ١١١</span></div>
+<div class="body"><p class="t">للمركَّبات أسماءٌ كيميائية، ولمعظمها أسماءٌ شائعةٌ كذلك. يشير الاسم الكيميائيُّ إلى العناصر التي ارتبطت معًا لتكوين المركَّب. فالاسم الكيميائيُّ للصدأ هو أكسيد الحديد الذي يتكوَّن في هذه الحالة من ارتباط ذرَّتَي حديدٍ مع ثلاث ذرَّاتٍ من الأكسجين. عند تسمية الموادِّ الكيميائية يستخدم العلماء أسماء العناصر التي تدخل في تركيبها. ويحدث تغيُّرٌ في أسماء بعض العناصر أو كلِّها عند تسمية المركَّب. ومن ذلك التغيُّر في اسمَي الأكسجين والكلور في المركَّبين (أكسيد) الحديد، و(كلوريد) الصوديوم.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الأسماء والرموز الكيميائية — تابع</h2><span class="src">ص ١١١</span></div>
+<div class="body"><div class="box idea">تستعمل أحيانًا كلماتٌ خاصةٌ لتدلَّ على عدد الذرَّات في المركَّب. فعلى سبيل المثال تدلُّ كلمة «ثاني» في غاز ثاني أكسيد الكربون على أن هذا المركَّب يتكوَّن من ذرَّتَي أكسجين ترتبطان مع ذرَّة كربون. للمركَّبات الكيميائية صيغٌ ورموزٌ كيميائيةٌ كما للعناصر، ولكنَّ المركَّبات الكيميائية تختلف في أنها تحتوي على عنصرين أو أكثر تتَّحد معًا. فمركَّب أكسيد الحديد المسمَّى الصدأ يتكوَّن من اتحاد عنصرين هما الحديد والأكسجين.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١١</h2><span class="src">ص ١١١</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: ما أقلُّ عددٍ من الذرَّات يمكن أن يشكِّل مركَّبًا؟ أفسِّر ذلك.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ذرَّتان</b> من عنصرين مختلفين (مثل ذرَّة صوديومٍ وذرَّة كلورٍ في ملح الطعام)؛ لأن المركَّب يتكوَّن من اتحاد عنصرين أو أكثر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١١ — تابع</h2><span class="src">ص ١١١</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: ما العلاقة بين مكوِّنات المركَّبات وأسمائها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>اسم المركَّب يدلُّ على <b>العناصر</b> المكوِّنة له (مثل أكسيد الحديد = حديد + أكسجين)، وقد يدلُّ على <b>عدد الذرَّات</b> (مثل «ثاني» في ثاني أكسيد الكربون).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما التغيُّرات الكيميائية؟</h2><span class="src">ص ١١٢</span></div>
+<div class="body"><p class="t">لو سُكب الخلُّ، فكيف يمكن التخلُّص منه ومن رائحته؟ لو مُزج في الماء فلن يتمَّ التخلُّص من رائحته القوية، ولو تمَّ تبريده إلى درجة التجمُّد، فإنه يتحوَّل إلى الحالة الصلبة. ممَّا يعني تغيُّر حالته الفيزيائية، ولكنه يبقى خلًّا كما هو، وتبقى رائحته. وللتخلُّص من الخلِّ يجب أن يتغيَّر كيميائيًّا.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما التغيُّرات الكيميائية؟ — تابع</h2><span class="src">ص ١١٢</span></div>
+<div class="body"><div class="box idea">يحدث <b>التغيُّر الكيميائي</b> عندما ترتبط الذرَّات معًا لإنتاج موادَّ جديدةٍ تختلف في صفاتها عن صفات الموادِّ الأصلية المكوِّنة لها. فعند إضافة محلول الخلِّ إلى مسحوق الخبز — وهو مركَّبٌ كيميائيٌّ يسمَّى صودا الخبز — تتصاعد فقاقيع غاز ثاني أكسيد الكربون، ويتكوَّن راسبٌ أبيض اللون لا يتفاعل مع الخل. فالذي حدث هنا هو أن الذرَّات في المسحوق ومحلول الخلِّ ارتبطت معًا بطريقةٍ جديدة، وتكوَّنت موادُّ جديدةٌ هي خلات الصوديوم، والماء، وثاني أكسيد الكربون. وهذه الموادُّ تختلف في صفاتها عن صفات كلٍّ من محلول الخلِّ ومسحوق الخبز.</div><div class="box warn" style="font-size:22px;">احرص على لبس قفاز اليدين عند إجراء التجارب والعمليات الكيميائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>النحاس اللامع</h2><span class="src">ص ١١٢</span></div>
+<div class="body"><ul class="list num"><li>يتغيَّر لون النحاس بسهولةٍ مع مرور الزمن. أبحث عن قطعةٍ نحاسيةٍ قديمةٍ علاها الصدأ.</li><li><b>ألاحظ.</b> أضع القطعة النحاسية القديمة في كأسٍ تحتوي على محلول الملح والخل، وأسجِّل ملاحظاتي.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>النحاس اللامع — تابع</h2><span class="src">ص ١١٢</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – هل هناك أيُّ مؤشِّراتٍ تدلُّ على حدوث تفاعلٍ كيميائي؟ أُخرج القطعة النحاسية وأجفِّفها في الهواء. هل حدثت تفاعلاتٌ كيميائيةٌ أخرى؟ كيف أعرف؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>نعم</b>؛ عادت القطعة <b>لامعة</b> وتغيَّر لون المحلول قليلًا، فهذا تغيُّرٌ في اللون يدلُّ على تفاعلٍ كيميائي. وبعد تجفيفها في الهواء قد يتغيَّر لونها تدريجيًّا مرةً أخرى (تتفاعل مع الهواء) فأعرف ذلك من تغيُّر اللون.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المعادلات الكيميائية</h2><span class="src">ص ١١٣</span></div>
+<div class="body"><p class="t">يتمُّ في أثناء دراسة الرياضيات التعامل مع معادلاتٍ في الصورة: ٢ + ٦ = ٨، أو ٣ + ٧ = ٦ + ٤. وهكذا في الكيمياء أيضًا، يتمُّ التعبير عن التغيُّرات الكيميائية بمعادلاتٍ تمثِّل التفاعلات الكيميائية، فالمعادلة الكيميائية تمثِّل التعبير الرمزيَّ <b>للموادِّ المتفاعلة</b> وهي الموادُّ الأصلية التي توجد قبل بدء التفاعل الكيميائي، وتظهر عند أحد طرفَي المعادلة، و<b>الموادِّ الناتجة</b> وهي الموادُّ التي تكوَّنت نتيجة التغيُّر الكيميائي للموادِّ المتفاعلة وتظهر عند الطرف الآخر للمعادلة.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المعادلات الكيميائية — تابع</h2><span class="src">ص ١١٣</span></div>
+<div class="body"><div class="box idea">ويمكن أن يتمَّ التعبير عن المعادلة بصورةٍ لفظية، حيث تُقرأ المعادلة اللفظية لتكوُّن الماء على النحو التالي: <b>يتفاعل جزيئان من الهيدروجين مع جزيءٍ واحدٍ من الأكسجين لتكوين جزيئين من الماء.</b> ألاحظ أن عدد ذرَّات العنصر الواحد تكون متساويةً في طرفَي المعادلة، أي أن مجموع كتل الموادِّ المتفاعلة يساوي دائمًا مجموع كتل الموادِّ الناتجة، وهذا ما يسمَّى <b>قانون حفظ الكتلة</b>.</div><div class="box ask" style="font-size:24px;"><b>أقرأ الشكل — معادلة تكوُّن الماء:</b> هل يحقِّق تفاعل الماء في هذه المعادلة قانون حفظ الكتلة؟ <span class="muted">إرشاد: أعدُّ ذرَّات كلِّ نوعٍ من العناصر على جانبَي المعادلة.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>المعادلات الكيميائية — تابع</h2><span class="src">ص ١١٣</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نعم</b>؛ في الموادِّ المتفاعلة ٤ ذرَّات هيدروجين وذرَّتا أكسجين، وفي جزيئَي الماء الناتجين ٤ ذرَّات هيدروجين وذرَّتا أكسجين أيضًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١٣</h2><span class="src">ص ١١٣</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: ما الموادُّ المتفاعلة والناتجة عن تفاعل محلول الخلِّ مع مسحوق الخبز؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المتفاعلة:</b> محلول الخل، ومسحوق الخبز (صودا الخبز). <b>الناتجة:</b> خلات الصوديوم، والماء، وثاني أكسيد الكربون.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١٣ — تابع</h2><span class="src">ص ١١٣</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: إذا تفاعلت ٣٢ ذرَّة هيدروجين مع ١٦ ذرَّة أكسجين تفاعلًا تامًّا، فكم جزيء ماءٍ ينتج؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>١٦ جزيء ماء</b>؛ لأن كلَّ جزيء ماءٍ يحتاج ذرَّتَي هيدروجين وذرَّة أكسجين واحدة، و١٦ ذرَّة أكسجين تكفي لـ ١٦ جزيئًا تحتاج ٣٢ ذرَّة هيدروجين.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف أكتشف حدوث التفاعل الكيميائي؟</h2><span class="src">ص ١١٤</span></div>
+<div class="body"><p class="t">تُنتج التغيُّرات الكيميائية موادَّ جديدةً تختلف في صفاتها وخصائصها عن الموادِّ الأصلية قبل التفاعل؛ لذا يمكن ملاحظة بعض العلامات التي تدلُّ على حدوث التفاعل الكيميائي. التغيُّر في اللون دلالةٌ واضحةٌ على التغيُّر الكيميائيِّ عند تبييض أو إزالة لون قطعةٍ من الملابس، وهو يحدث نتيجة التغيُّر الكيميائيِّ للصبغات في القطعة، أو تغيُّر التركيب الكيميائيِّ للقطعة نفسها.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف أكتشف حدوث التفاعل الكيميائي؟ — تابع</h2><span class="src">ص ١١٤</span></div>
+<div class="body"><p class="t">تكوِّن التغيُّرات الكيميائية طبقاتٍ على المعادن ليصبح لونها باهتًا. فالصدأ — على سبيل المثال — محمرُّ اللون، بينما الحديد لامع. وتصدأ المعادن نتيجة التغيُّرات الكيميائية، فيتغيَّر لونها، وهذا ما يسمَّى التشويه (إزالة البريق). وعند وضع قطعةٍ من الأقراص المضادَّة للحموضة في الماء يحدث التفاعل الكيميائي، ويبدأ تكوُّن فقاعاتٍ من ثاني أكسيد الكربون. فظهور الفقاعات دليلٌ على حدوث التغيُّر الكيميائي. ماذا يحدث عند خلط مسحوق الخبز مع الخل؟ تتكوَّن فقاعاتٌ من ثاني أكسيد الكربون تدلُّ على حدوث تغيُّرٍ كيميائي!</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الرواسب وتحرير الطاقة</h2><span class="src">ص ١١٥</span></div>
+<div class="body"><p class="t">قد يُنتج التغيُّر الكيميائيُّ أشياء أكثر من الغازات؛ <b>فالرواسب</b> مثلًا تعدُّ واحدةً من علامات التغيُّر الكيميائي، وهي مادةٌ صلبةٌ تتكوَّن نتيجة التفاعل الكيميائيِّ بين مكوِّنات محلولين مختلفين. فمثلًا تستطيع رؤية ترسُّبات الصابون — وهي تنتج عن محلول الصابون مع الماء — على المغسلة.</p><p class="t">بعض التغيُّرات الكيميائية تنتج الضوء والحرارة؛ فاحتراق الشمعة ينتج شعلةً ساخنة.</p><div class="cards"><div class="card"><h3>تكوين الرواسب</h3><p>عندما يُنتج محلولان راسبًا، فهذا يدلُّ على حدوث التغيُّر الكيميائي.</p></div><div class="card"><h3>تحرير الطاقة</h3><p>تحرير الطاقة على شكل ضوءٍ أو حرارةٍ قد يدلُّ على حدوث التغيُّر الكيميائي.</p></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الرواسب وتحرير الطاقة — تابع</h2><span class="src">ص ١١٥</span></div>
+<div class="body"><div class="box ask" style="font-size:23px;"><b>أقرأ الصورة:</b> أيُّ علامات التفاعلات الكيميائية في الصورة تنتج عن التغيُّرات في حالة المادة؟ <span class="muted">إرشاد: أنظر إلى الصورة التي توضِّح تكوين مادةٍ صلبةٍ أو سائلةٍ أو غازيةٍ جديدة.</span></div><div class="qa"><p class="q">إجابة سؤال «أقرأ الصورة»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تكوين الرواسب</b>؛ فقد تكوَّنت مادةٌ صلبةٌ جديدةٌ من محلولين سائلين.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١٥</h2><span class="src">ص ١١٥</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: هل تعدُّ عملية قلي البيض تغيُّرًا كيميائيًّا؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نعم</b>؛ لأن البيض يتغيَّر لونه وقوامه وطعمه وتتكوَّن مادةٌ جديدةٌ لا يمكن إرجاعها إلى بيضٍ نيِّء.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١٥ — تابع</h2><span class="src">ص ١١٥</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: ما العلامات أو الإشارات التي تدلُّ على أن احتراق جذوع الأشجار بالنار تغيُّرٌ كيميائي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>انطلاق الضوء والحرارة</b>، و<b>تصاعد الغازات والدخان</b>، و<b>تغيُّر اللون</b> وتحوُّل الخشب إلى رمادٍ وفحم (موادُّ جديدة).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف نستفيد من التفاعل الكيميائي؟</h2><span class="src">ص ١١٦</span></div>
+<div class="body"><p class="t">تَستعمل النباتات والحيوانات تفاعلين كيميائيين مهمين لإنتاج الغذاء والطاقة، وذلك في عملية البناء الضوئي، وعملية التنفُّس. فعملية البناء الضوئيِّ تحتاج إلى الطاقة الشمسية لإنتاج السكر عند النباتات. وعملية التنفُّس عمليةٌ معاكسةٌ لعملية البناء الضوئي، وتستعمل لإنتاج الطاقة؛ حيث تستعمل خلايا الجسم الطاقة الناتجة عن التنفُّس للقيام بأنشطتها الحيوية.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف نستفيد من التفاعل الكيميائي؟ — تابع</h2><span class="src">ص ١١٦</span></div>
+<div class="body"><p class="t">وهكذا الحال في الآلات، فهي أيضًا تستعمل التفاعلات الكيميائية. فالمركبة الفضائية تستعمل الطاقة الناتجة عن تفاعلٍ كيميائيٍّ بين الأكسجين والهيدروجين في صورة غازٍ ساخنٍ يستعمل لدفع المركبة إلى أعلى. والتفاعلات الكيميائية هي الطريقة الوحيدة لتكوين المركَّبات، وبعض هذه المركَّبات — ومنها الوقود الأحفوري — تتكوَّن في الطبيعة، وبعضها الآخر يصنَّع — ومنها البلاستيك —.</p><div class="muted" style="font-size:23px">تستعمل مركبة الفضاء تفاعلًا كيميائيًّا بين الأكسجين والهيدروجين لتنطلق في الفضاء.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١٦</h2><span class="src">ص ١١٦</span></div>
+<div class="body"><div class="qa"><p class="q">أستنتج: ما العلاقة بين التفاعلات الكيميائية والمركَّبات؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>التفاعلات الكيميائية هي <b>الطريقة الوحيدة لتكوين المركَّبات</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ١١٦ — تابع</h2><span class="src">ص ١١٦</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: أين تخزَّن الطاقة خلال عملية البناء الضوئي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تخزَّن في <b>السكر</b> (الغذاء) الذي ينتجه النبات، أي في الروابط الكيميائية للمادة الناتجة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المركَّبات</h3><p>للمركَّبات صفاتٌ تختلف عن صفات العناصر المكوِّنة لها.</p></div><div class="card"><h3>التغيُّرات الكيميائية</h3><p>تحدث التغيُّرات الكيميائية عندما ترتبط الذرَّات معًا بطرائق جديدة.</p></div><div class="card"><h3>أدلة التغيُّر الكيميائي</h3><p>من الأدلة على حدوث التغيُّر الكيميائي تكوُّن الرواسب أو الفقاقيع أو الحرارة.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات — أنظِّم أفكاري:</b> أعمل مطويةً ألخِّص فيها ما تعلَّمته عن المركَّبات والتغيُّرات الكيميائية.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفردات: الموادُّ الأصلية التي توجد قبل بدء التفاعل الكيميائيِّ تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الموادَّ المتفاعلة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أستنتج: ماذا يحدث إذا حُذفت إحدى الموادِّ المتفاعلة خلال التفاعل؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>لا يحدث التفاعل</b> (أو يتوقَّف)، فلا تتكوَّن الموادُّ الناتجة؛ لأن التفاعل يحتاج جميع الموادِّ المتفاعلة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التفكير الناقد: ماذا يحدث لشمعةٍ مشتعلةٍ بمرور الزمن؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>يقلُّ حجمها</b> تدريجيًّا لأن الشمع يحترق ويتفاعل مع الأكسجين فيتحوَّل إلى غازاتٍ (ثاني أكسيد الكربون وبخار الماء) ويُطلق ضوءًا وحرارة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦)</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختار الإجابة الصحيحة: أيُّ التغيُّرات التالية تغيُّرٌ كيميائي؟<br>أ. انصهار الجليد   ب. ذوبان الملح   جـ. حرق الخشب   د. هطول المطر</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ. حرق الخشب.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦) — تابع</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أختار الإجابة الصحيحة: ما المركَّب الذي يشوِّه الفلز؟<br>أ. ثاني أكسيد الكربون   ب. السكر   جـ. الحمض   د. أكسيد الفلز</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>د. أكسيد الفلز.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٦) — تابع</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – السؤال الأساسي: كيف ترتبط الذرَّات لتكوِّن الجزيئات والمركَّبات؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>ترتبط ذرَّاتٌ من عنصرٍ واحدٍ لتكوين <b>الجزيئات</b> (مثل O₂)، وترتبط ذرَّاتُ عنصرين أو أكثر بنسبٍ محدَّدةٍ لتكوين <b>المركَّبات</b> (مثل كلوريد الصوديوم والماء) عبر <b>تفاعلاتٍ كيميائية</b> تُعيد ترتيب الذرَّات دون أن تفنى أو تُستحدث.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والفن</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">كم ينتج؟ عند حرق ٤ جرامٍ من الهيدروجين ينتج ٣٦ جرامًا من الماء. كم جرامًا من الماء ينتج إذا حُرق ١٠٠ جرامٍ من الهيدروجين؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>كلُّ ٤ جم ← ٣٦ جم، أي كلُّ ١ جم ← ٩ جم، إذن ١٠٠ × ٩ = <b>٩٠٠ جرام</b> من الماء.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والفن — تابع</h2><span class="src">ص ١١٧</span></div>
+<div class="body"><div class="qa"><p class="q">التغيُّرات الكيميائية واللوحات: قد تغطَّى اللوحات الفنية بطبقةٍ شفافةٍ عازلة (الورنيش)، وعندما تتآكل هذه الطبقة يبدأ حدوث التفاعلات الكيميائية بين الهواء ومكوِّنات اللوحة. ما التأثيرات التي تسبِّبها التفاعلات الكيميائية للوحات؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> تغيُّر ألوان اللوحة وبهتانها، واصفرارها، وتشقُّق الطلاء، وتآكل الإطارات الفلزية.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">كتابةٌ علمية</span><h2>المركَّبات المجهولة</h2><span class="src">ص ١١٨</span></div>
+<div class="body"><p class="t">يستطيع العلماء اكتشاف مركَّبٍ مجهولٍ باستخدام التفاعلات الكيميائية؛ إذ يستخدمون مجموعةً من الموادِّ الكيميائية المعلومة الخصائص. يقومون أولًا بإجراء تفاعلٍ كيميائيٍّ للمركَّب المجهول مع كلِّ مادةٍ من الموادِّ المعلومة على حدة، ثم يلاحظون نتائج التفاعلات بينها. سيتفاعل المركَّب المجهول مع بعض الموادِّ المعلومة، ولن يتفاعل مع بعضها الآخر. يقوم العلماء بتسجيل ملاحظاتهم، ثم يقارنون الخصائص الكيميائية للمركَّب المجهول، مع الخصائص الكيميائية للمركَّبات المعلومة؛ فإذا وجد مركَّبان لهما الخصائص الكيميائية نفسها، فمن الطبيعيِّ أن يكونا المركَّب نفسه. وبذلك يتمُّ تعرُّف المركَّب المجهول. هذه الطريقة للاكتشاف، التي استخدمت لتحديد هوية المركَّب، تسمَّى <b>التحليل النوعي</b>.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">كتابةٌ علمية</span><h2>المركَّبات المجهولة — تابع</h2><span class="src">ص ١١٨</span></div>
+<div class="body"><div class="box note" style="font-size:22px;"><b>الكتابة التوضيحية — حتى يكون عرضي جيدًا:</b> أطوِّر الفكرة الرئيسة من خلال دعمها بالحقائق والتفاصيل، وألخِّص المعلومات التي حصلتُ عليها من مصادر متنوِّعة، وأستخدم مفرداتٍ معيَّنةً لجعل الأفكار مترابطة، وأتوصَّل إلى النتائج اعتمادًا على الحقائق والمعلومات التي جمعتُها.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">كتابةٌ علمية</span><h2>المركَّبات المجهولة — تابع</h2><span class="src">ص ١١٨</span></div>
+<div class="body"><div class="qa"><p class="q">أكتب عن: أعمل بحثًا، وأكتب تقريرًا عن كيفية قيام العلماء بفحص الماء لاكتشاف التلوُّث، أو البحث عن المركَّبات الكيميائية الخطرة. أيُّ التفاعلات الكيميائية يستخدمها العلماء في فحوصهم؟ أرتِّب خطوات العمل التي يقومون بها.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> ١) جمع عيِّنة الماء. ٢) إضافة موادَّ معلومةٍ (كواشف) إليها واحدةً واحدة. ٣) ملاحظة تغيُّر اللون أو تكوُّن الرواسب أو الفقاقيع. ٤) مقارنة النتائج بخصائص المركَّبات الخطرة المعروفة (التحليل النوعي). ٥) كتابة التقرير.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ١١٩</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الدرس الأول</h3><p>تتغيَّر حالة المادة عندما تكتسب الحرارة أو تفقدها.</p></div><div class="card"><h3>الدرس الثاني</h3><p>تتكوَّن المركَّبات عند ارتباط الذرَّات معًا بطريقةٍ جديدةٍ خلال التفاعل الكيميائي.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات:</b> أُلصق المطويات التي عملتُها في كلِّ درسٍ على ورقةٍ كبيرةٍ مقوَّاة. أستعين بهذه المطويات على مراجعة ما تعلَّمته في هذا الفصل.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (١ – ٦)</h2><span class="src">ص ١١٩</span></div>
+<div class="body"><p class="t">أكمل كلًّا من الجمل التالية بالعبارة المناسبة: <b>تمدُّدٌ حراري، مادةٌ ناتجة، مادةٌ متفاعلة، تغيُّرًا كيميائيًّا، التسامي، تغيُّرًا فيزيائيًّا</b></p><div class="qa"><p class="q">١ – تغيُّر حالة المادة من الحالة الصلبة إلى الحالة الغازية مباشرةً يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>التسامي</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (١ – ٦) — تابع</h2><span class="src">ص ١١٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – المادة الكيميائية التي تتفاعل مع مادةٍ أخرى لإنتاج مادةٍ جديدةٍ تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>مادةً متفاعلة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (١ – ٦) — تابع</h2><span class="src">ص ١١٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التغيُّر الذي يسبِّب تحوُّل الجليد إلى ماءٍ سائلٍ يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تغيُّرًا فيزيائيًّا</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (١ – ٦) — تابع</h2><span class="src">ص ١١٩</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – عندما تزداد حركة دقائق جسمٍ ما بفعل الحرارة وتبدأ دقائقه في التباعد يحدث له ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تمدُّدٌ حراري</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (١ – ٦) — تابع</h2><span class="src">ص ١١٩</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – التغيُّر الذي ينتج مادة صدأ الحديد يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تغيُّرًا كيميائيًّا</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المفردات (١ – ٦) — تابع</h2><span class="src">ص ١١٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – المادة الكيميائية التي تنتج عن تفاعلٍ كيميائيٍّ تسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>مادةً ناتجة</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (٧ – ٩)</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أقارن: كيف يختلف الجليد الجافُّ بعد أن يتسامى؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يتحوَّل من مادةٍ <b>صلبة</b> إلى <b>غاز</b> (ثاني أكسيد الكربون) مباشرةً دون أن يمرَّ بالحالة السائلة، فيختفي دون أن يترك بقعة سائل؛ لكنه يبقى المادة نفسها (تغيُّرٌ فيزيائي).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (٧ – ٩) — تابع</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – أستعمل المتغيِّرات: إذا أجريتُ تجربةً لاختبار تفاعل الأكسجين مع الفلزات، فما العامل الذي يمكنني تغييره في التجربة؟ وما العوامل التي سأقوم بضبطها أو تثبيتها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المتغيِّر المستقل:</b> نوع الفلز. <b>العوامل الثابتة:</b> حجم قطع الفلز، والمدة، ودرجة الحرارة، والرطوبة، وتعرُّضها للهواء نفسه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (٧ – ٩) — تابع</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">٩ – أستنتج: ما الدليل على حدوث تغيُّرٍ كيميائيٍّ في الصورة (سكب الخلِّ على مسحوق الخبز)؟ وما الأدلة الأخرى على حدوث التغيُّرات الكيميائية؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>تصاعد الفقاعات (الغاز)</b>. ومن الأدلة الأخرى: تغيُّر اللون، وإزالة البريق، وتكوُّن الرواسب، وانطلاق الضوء أو الحرارة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (١٠ – ١٢)</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">١٠ – التفكير الناقد: تُطلى الجدران الداخلية للعلب الفلزية التي تُعبَّأ فيها الأطعمة المحفوظة بمادةٍ عازلةٍ تمنع تفاعل الطعام مع الفلزات. لماذا يُنصح بعدم شراء علب الطعام المنبعجة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأن الانبعاج قد <b>يكسر الطبقة العازلة</b> فيتفاعل الطعام مع فلز العلبة كيميائيًّا فيفسد أو يصبح ضارًّا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (١٠ – ١٢) — تابع</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">١١ – الكتابة التوضيحية: أوضِّح كيف تعبِّر المعادلات الكيميائية عن قانون حفظ الكتلة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>في المعادلة يكون <b>عدد ذرَّات كلِّ عنصرٍ متساويًا</b> في طرفيها (المتفاعلة والناتجة)، فمجموع كتل الموادِّ المتفاعلة يساوي مجموع كتل الموادِّ الناتجة؛ لأن الذرَّات تُعاد ترتيبها فقط.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (١٠ – ١٢) — تابع</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">١٢ – صوابٌ أم خطأ: فساد الأطعمة تغيُّرٌ كيميائي. هل هذه العبارة صحيحةٌ أم خاطئة؟ أفسِّر إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>صحيحة</b>؛ لأن الطعام الفاسد تتكوَّن فيه موادُّ جديدةٌ تتغيَّر معها الرائحة واللون والطعم، ولا يمكن إرجاعه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (١٣ – ١٤)</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">١٣ – أختار الإجابة الصحيحة: يبيِّن التفاعل الكيميائيُّ في الشكل (هيدروجين + أكسجين ← ماء) تكوُّن:<br>أ. مخلوط   ب. مركَّب   جـ. عنصر   د. فلز</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب. مركَّب.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الفصل العاشر</span><h2>المهارات والأفكار العلمية (١٣ – ١٤) — تابع</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">١٤ – الفكرة العامة: ما الذي يسبِّب تغيُّر المادة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>اكتساب الحرارة أو فقدانها</b> يسبِّب التغيُّرات الفيزيائية (تغيُّر الحالة والتمدُّد والانكماش)، و<b>التفاعلات الكيميائية</b> — أي ارتباط الذرَّات بطرقٍ جديدة — تسبِّب التغيُّرات الكيميائية وتكوِّن موادَّ جديدة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التقويم الأدائي</span><h2>التغيُّر الكيميائي</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><p class="t"><b>الهدف:</b> يستدلُّ على حدوث تغيُّرٍ كيميائي.</p><ul class="list num"><li>أحكُّ قطعة حديدٍ بالمبرد للحصول على برادة الحديد.</li><li>أحفظ جزءًا من برادة الحديد جافًّا في وعاءٍ مغلق والجزء الآخر مكشوفًا في مكانٍ رطبٍ مدة ٣ أيام.</li><li>ألاحظ التغيُّرات التي طرأت على الجزأين، ثم أقرِّب مغناطيسًا إلى كلِّ جزء، وأسجِّل ملاحظاتي.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">التقويم الأدائي</span><h2>التغيُّر الكيميائي — تابع</h2><span class="src">ص ١٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">أحلِّل نتائجي: أيُّ الأجزاء حدث فيها تغيُّرٌ كيميائي؟ ما الدليل على حدوث تغيُّرٍ كيميائي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>الجزء المكشوف في المكان الرطب</b>؛ والدليل: تغيُّر لونه إلى البنيِّ المحمرِّ (صدأ)، وضعف انجذابه للمغناطيس مقارنةً بالجزء الجاف.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (١ – ٢)</h2><span class="src">ص ١٢١</span></div>
+<div class="body"><div class="qa"><p class="q">١ – تمتصُّ المادة الحرارة عند تغيُّر حالتها:<br>أ. من السائل إلى الصلب   ب. من الغاز إلى السائل   جـ. من الصلب إلى السائل   د. من الغاز إلى الصلب</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ. من الصلب إلى السائل.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (١ – ٢) — تابع</h2><span class="src">ص ١٢١</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أدرس الشكل التالي، وألاحظ قطرات الماء الظاهرة على السطح الخارجيِّ للكأس (كأس ماءٍ بثلج). كيف تكوَّنت هذه القطرات؟<br>أ. بخار الماء اكتسب حرارةً وتجمَّد على سطح الكأس   ب. بخار الماء اكتسب حرارةً وتكاثف على سطح الكأس   جـ. بخار الماء فقد حرارةً وتكاثف على سطح الكأس   د. تجمَّد الماء في الكأس</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ. بخار الماء فقد حرارةً وتكاثف على سطح الكأس.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٣ – ٤)</h2><span class="src">ص ١٢١</span></div>
+<div class="body"><p class="t">الجدول: تغيُّرات الحالة لبعض الموادِّ الشائعة (النحاس ١٠٨٣ و٢٥٦٧، النيتروجين ٢١٠ و١٩٦ تحت الصفر، الماء ٠ و١٠٠، ملح الطعام ٨٠١ و١٤٦٥، الحديد ١٥٣٨ و٢٨٦١ °س).</p></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٣ – ٤) — تابع</h2><span class="src">ص ١٢١</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – ماذا يمكن أن تستنتج من البيانات الموجودة في الجدول؟<br>أ. لا يمكن للنيتروجين التغيُّر إلى الحالة السائلة.   ب. معظم الموادِّ الصلبة تتغيَّر إلى الحالة السائلة عند درجات الحرارة نفسها.   جـ. يلزم درجات حرارةٍ عاليةٍ جدًّا لتغيير حالة الفلزات من الصلبة إلى الغازية.   د. لا يمكن تغيير حالة الملح.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>جـ. يلزم درجات حرارةٍ عاليةٍ جدًّا لتغيير حالة الفلزات من الصلبة إلى الغازية.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٣ – ٤) — تابع</h2><span class="src">ص ١٢١</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – ما الذي يحدث في أثناء التفاعل الكيميائي؟<br>أ. يُعاد ترتيب ذرَّات الموادِّ لإنتاج موادَّ جديدة.   ب. تنصهر ذرَّات بعض الموادِّ ويتبخَّر بعضها الآخر.   جـ. تُفقد بعض الموادِّ.   د. تتكوَّن ذرَّاتٌ جديدة.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ. يُعاد ترتيب ذرَّات الموادِّ لإنتاج موادَّ جديدة.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٥ – ٦)</h2><span class="src">ص ١٢٢</span></div>
+<div class="body"><p class="t">يبيِّن الشكل معادلةً لتفاعلٍ كيميائيٍّ بين نوعين من العناصر (جزيئان ثنائيا الذرَّة + جزيءٌ ثنائي الذرَّة ← جزيئان كلٌّ منهما من ثلاث ذرَّات).</p><div class="qa"><p class="q">٥ – ما الذي يمكن أن ينتج عن هذا التفاعل؟<br>أ. مخلوط   ب. مركَّب   جـ. تغيُّرٌ فيزيائيٌّ للعناصر   د. تغيُّر حالة المادة للعناصر</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب. مركَّب.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أختار الإجابة الصحيحة (٥ – ٦) — تابع</h2><span class="src">ص ١٢٢</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – وفقًا لقانون حفظ الكتلة فإن الذرَّات على جانبَي المعادلة تكون:<br>أ. مرتَّبةً بالطريقة نفسها   ب. متساويةً في أعدادها للعنصر الواحد   جـ. حالة المادة لا تتغيَّر   د. عدد الموادِّ الناتجة يساوي عدد الموادِّ المتفاعلة</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ب. متساويةً في أعدادها للعنصر الواحد.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أجيب عن الأسئلة (٧ – ٨)</h2><span class="src">ص ١٢٢</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – أنظر إلى الشكل (ذرَّتا حديدٍ مرتبطتان بثلاث ذرَّات أكسجين). ما العناصر التي تكوِّن هذا المركَّب، وما عدد ذرَّات كلِّ عنصر؟ هل يتغيَّر المركَّب إذا تغيَّر عدد ذرَّات أحد العناصر أو جميعها؟ أفسِّر إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يتكوَّن من <b>الحديد (ذرَّتان)</b> و<b>الأكسجين (٣ ذرَّات)</b> — أكسيد الحديد (الصدأ). <b>نعم</b>، يتغيَّر المركَّب إذا تغيَّر عدد الذرَّات، لأن الذرَّات ترتبط بنسبٍ محدَّدة، وتغيير النسبة يُنتج مركَّبًا مختلفًا في خصائصه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أجيب عن الأسئلة (٧ – ٨) — تابع</h2><span class="src">ص ١٢٢</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – يصدأ الحديد إذا تُرك مكشوفًا في الهواء الطلق. كيف يصدأ الحديد؟ وهل يُصنَّف ذلك التغيُّر فيزيائيًّا أو كيميائيًّا؟ وما الأدلة على حدوث هذا النوع من التغيُّر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>يتَّحد الحديد مع <b>الأكسجين</b> في الهواء (بوجود الرطوبة) مكوِّنًا أكسيد الحديد. وهو <b>تغيُّرٌ كيميائي</b>، والأدلة: تغيُّر اللون إلى البنيِّ المحمر، وفقدان البريق، وتحوُّله إلى مادةٍ هشَّةٍ جديدة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نموذج اختبار</span><h2>أجيب عن الأسئلة (٧ – ٨) — تابع</h2><span class="src">ص ١٢٢</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:25%">السؤال</th><th>المرجع</th><th>السؤال</th><th>المرجع</th></tr><tr><td>١</td><td>١٠١</td><td>٢</td><td>١٠١</td></tr><tr><td>٣</td><td>١٠٣</td><td>٤</td><td>١١٢</td></tr><tr><td>٥</td><td>١١٣</td><td>٦</td><td>١١٣</td></tr><tr><td>٧</td><td>١١١</td><td>٨</td><td>١١٤</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">ملح الطعام مركَّبٌ من:</p><div class="opts"><button class="opt" type="button">الصوديوم والكلور</button><button class="opt" type="button">الحديد والأكسجين</button><button class="opt" type="button">الهيدروجين والأكسجين</button><button class="opt" type="button">الكربون والأكسجين</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">تدلُّ كلمة «ثاني» في ثاني أكسيد الكربون على:</p><div class="opts"><button class="opt" type="button">ذرَّتي كربون</button><button class="opt" type="button">ذرَّتي أكسجين</button><button class="opt" type="button">جزيئين</button><button class="opt" type="button">عنصرين</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">من علامات التغيُّر الكيميائي:</p><div class="opts"><button class="opt" type="button">انصهار الجليد</button><button class="opt" type="button">تكوُّن راسب</button><button class="opt" type="button">تمزيق الورق</button><button class="opt" type="button">ذوبان السكر</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">طريقة تحديد هوية مركَّبٍ مجهول تسمَّى:</p><div class="opts"><button class="opt" type="button">التسامي</button><button class="opt" type="button">التحليل النوعي</button><button class="opt" type="button">التقطير</button><button class="opt" type="button">التمدُّد</button></div><div class="fb"></div></div><div class="quiz" data-right="1"><p class="q">٤ جم هيدروجين ← ٣٦ جم ماء، إذن ٨ جم ←</p><div class="opts"><button class="opt" type="button">٣٦ جم</button><button class="opt" type="button">٧٢ جم</button><button class="opt" type="button">٤٠ جم</button><button class="opt" type="button">٩ جم</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">الطاقة اللازمة للبناء الضوئي مصدرها:</p><div class="opts"><button class="opt" type="button">الشمس</button><button class="opt" type="button">الأرض</button><button class="opt" type="button">الماء</button><button class="opt" type="button">القمر</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>ما الفرق بين المخلوط والمركَّب؟ (أو بين التغيُّر الفيزيائي والكيميائي)</li><li>أكتب المعادلة اللفظية لتكوُّن الماء.</li><li>أذكر ثلاث علاماتٍ لحدوث تغيُّرٍ كيميائي.</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: كيف يتكوَّن ملح الطعام؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" id="t2f8aG">اجمع الصوديوم والكلور</button><button class="fBtn ghost" id="t2f8aR">إعادة</button></div><svg viewBox="0 0 1000 300" style="width:100%;max-height:42vh"><rect width="1000" height="300" rx="22" fill="#1d2230"/><g id="t2f8aNa"><rect x="790" y="120" width="90" height="70" rx="10" fill="#e9e9ee"/><text x="835" y="225" fill="#fff" font-size="22" text-anchor="middle">صوديوم: فلزٌّ ليِّنٌ نشط</text></g><g id="t2f8aCl"><circle cx="560" cy="150" r="70" fill="#c5e17a" opacity=".55"/><text x="560" y="250" fill="#fff" font-size="22" text-anchor="middle">كلور: غازٌ سامٌّ أصفر مخضر</text></g><g id="t2f8aS" opacity="0"><rect x="150" y="155" width="14" height="14" fill="#fff"/><rect x="165" y="150" width="14" height="14" fill="#fff"/><rect x="180" y="145" width="14" height="14" fill="#fff"/><rect x="195" y="140" width="14" height="14" fill="#fff"/><rect x="210" y="145" width="14" height="14" fill="#fff"/><rect x="225" y="150" width="14" height="14" fill="#fff"/><rect x="240" y="155" width="14" height="14" fill="#fff"/><rect x="150" y="140" width="14" height="14" fill="#fff"/><rect x="165" y="135" width="14" height="14" fill="#fff"/><rect x="180" y="130" width="14" height="14" fill="#fff"/><rect x="195" y="125" width="14" height="14" fill="#fff"/><rect x="210" y="130" width="14" height="14" fill="#fff"/><rect x="225" y="135" width="14" height="14" fill="#fff"/><rect x="240" y="140" width="14" height="14" fill="#fff"/><rect x="150" y="125" width="14" height="14" fill="#fff"/><rect x="165" y="120" width="14" height="14" fill="#fff"/><rect x="180" y="115" width="14" height="14" fill="#fff"/><rect x="195" y="110" width="14" height="14" fill="#fff"/><rect x="210" y="115" width="14" height="14" fill="#fff"/><rect x="225" y="120" width="14" height="14" fill="#fff"/><rect x="240" y="125" width="14" height="14" fill="#fff"/><rect x="150" y="110" width="14" height="14" fill="#fff"/><rect x="165" y="105" width="14" height="14" fill="#fff"/><rect x="180" y="100" width="14" height="14" fill="#fff"/><rect x="195" y="95" width="14" height="14" fill="#fff"/><rect x="210" y="100" width="14" height="14" fill="#fff"/><rect x="225" y="105" width="14" height="14" fill="#fff"/><rect x="240" y="110" width="14" height="14" fill="#fff"/><text x="200" y="250" fill="#fff" font-size="22" text-anchor="middle">ملح الطعام (كلوريد الصوديوم)</text></g><text x="690" y="160" fill="#fff" font-size="40">+</text><text x="400" y="160" fill="#fff" font-size="40">=</text></svg><div class="fCap">عند اتحاد مادتين خطرتين تنتج مادةٌ جديدةٌ تختلف في صفاتها عن صفات العنصرين — فسبحان الخالق المدبِّر! (الكتاب ص ١١٠)</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: معادلة تكوُّن الماء وحفظ الكتلة</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><button class="fBtn" id="t2f8bG">أجرِ التفاعل</button><button class="fBtn ghost" id="t2f8bR">إعادة</button></div><svg viewBox="0 0 1000 320" style="width:100%;max-height:42vh"><rect width="1000" height="320" rx="22" fill="#f4f8fc"/><text x="800" y="40" font-size="26" text-anchor="middle">موادُّ متفاعلة</text><text x="200" y="40" font-size="26" text-anchor="middle">موادُّ ناتجة</text><path d="M560 160 L440 160" stroke="#1f6fd1" stroke-width="10"/><path d="M440 160 l25 -18 l0 36z" fill="#1f6fd1"/><g id="t2f8bA"></g><g font-size="24"><text x="800" y="290" text-anchor="middle" id="t2f8bL"></text><text x="200" y="290" text-anchor="middle" id="t2f8bRr"></text></g></svg><div class="fCap">عدد ذرَّات العنصر الواحد يكون متساويًا في طرفي المعادلة؛ أي أن مجموع كتل الموادِّ المتفاعلة يساوي مجموع كتل الموادِّ الناتجة — قانون حفظ الكتلة (الكتاب ص ١١٣).</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>مختبر افتراضي: علامات التفاعل الكيميائي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar" style="flex-wrap:wrap"><button class="fBtn" data-s="0">تغيُّر اللون</button><button class="fBtn" data-s="1">التشويه (إزالة البريق)</button><button class="fBtn" data-s="2">تصاعد الغازات</button><button class="fBtn" data-s="3">تكوين الرواسب</button><button class="fBtn" data-s="4">تحرير الطاقة</button></div><svg viewBox="0 0 1000 300" style="width:100%;max-height:40vh"><rect width="1000" height="300" rx="22" fill="#f7f9fc"/><path d="M400 60 L420 270 L580 270 L600 60" fill="none" stroke="#557" stroke-width="5"/><rect id="t2f8cL" x="408" y="140" width="184" height="126" fill="#cfe8fb"/><g id="t2f8cE"></g></svg><div class="box idea" id="t2f8cD" style="font-size:25px">اختر مؤشِّرًا.</div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>ملح الطعام الآمن يتكوَّن من <b>صوديومٍ</b> يتفاعل مع الماء بشدة و<b>كلورٍ</b> سام! (من الكتاب ص ١١٠)</p></div><div class="fFact"><div class="n">٢</div><p>مركبة الفضاء تنطلق بطاقة تفاعل <b>الهيدروجين مع الأكسجين</b>. (من الكتاب ص ١١٦)</p></div><div class="fFact"><div class="n">٣</div><p>يكتشف العلماء المركَّبات المجهولة بطريقة <b>التحليل النوعي</b>. (من الكتاب ص ١١٨)</p></div></div><div class="fCap">جميع الحقائق من كتاب الطالب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2f8f"><div class="fCard"><div class="fIn"><div class="fF"><span>المركَّب</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>اتحاد عنصرين أو أكثر بخصائص جديدة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الصدأ</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>أكسيد الحديد: حديد + أكسجين.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>التغيُّر الكيميائي</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>ينتج موادَّ جديدة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الموادُّ المتفاعلة</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>موجودةٌ قبل التفاعل.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الموادُّ الناتجة</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>تتكوَّن بعد التفاعل.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>الرواسب</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مادةٌ صلبةٌ من تفاعل محلولين.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2f8fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: خطوات التفاعل</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2f8gP"><button class="fChip" type="button" data-i="1">تتصادم الذرَّات</button><button class="fChip" type="button" data-i="4">تبقى الكتلة الكلية ثابتة</button><button class="fChip" type="button" data-i="3">تتكوَّن موادُّ ناتجة</button><button class="fChip" type="button" data-i="2">تُعاد ترتيب الذرَّات</button><button class="fChip" type="button" data-i="0">أجمع المادتين المتفاعلتين</button></div><div class="fSlots" id="t2f8gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div><div class="fSlot">٥</div></div><div class="fFb" id="t2f8gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2f8gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّب ما يحدث في التفاعل الكيميائي.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>في المطبخ</h4><p>خبز الكعك وقلي البيض تغيُّراتٌ كيميائية؛ وتقطيع الخضار وذوبان السكر تغيُّراتٌ فيزيائية.</p></div><div class="fBox warm"><h4>سلامتي</h4><p>لا تشترِ علب الطعام المنبعجة، ولا تخلط المنظِّفات، والبس القفازات في التجارب.</p></div><div class="fBox "><h4>تجربة البركان</h4><p>اخلط الخل مع صودا الخبز بإشراف الكبار ولاحظ الفقاعات: أيُّ علامةٍ للتفاعل هذه؟</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أعرِّف المركَّب وأعطي أمثلةً عليه.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أقرأ أسماء المركَّبات ورموزها الكيميائية.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أميِّز التغيُّر الكيميائي من التغيُّر الفيزيائي.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أكتب معادلةً كيميائيةً لفظيةً وأتحقَّق من قانون حفظ الكتلة.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أتعرَّف مؤشِّرات حدوث التفاعل الكيميائي وفوائده.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الخامس الابتدائي — الجزء الثاني من المقرر<br>الوحدة الخامسة: المادة · الفصل العاشر: التغيُّرات الفيزيائية والكيميائية للمادة · الدرس الثاني: المركَّبات والتغيُّرات الكيميائية<br>المصدر: كتاب الطالب، صفحات الكتاب: ١٠٨ – ١٢٢ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+(function(){var c='t2f8a';function $(i){return document.getElementById(c+i);}if(!$('G'))return;var T=null;
+function set(k){$('Na').setAttribute('transform','translate('+(-420*k)+' 0)');$('Na').setAttribute('opacity',1-k);$('Cl').setAttribute('transform','translate('+(-260*k)+' 0)');$('Cl').setAttribute('opacity',1-k);$('S').setAttribute('opacity',k);}
+$('G').onclick=function(){clearInterval(T);var k=0;T=setInterval(function(){k+=0.02;if(k>=1){k=1;clearInterval(T);}set(k);},30);};$('R').onclick=function(){clearInterval(T);set(0);};set(0);})();
+(function(){var c='t2f8b';function $(i){return document.getElementById(c+i);}if(!$('G'))return;var T=null;
+var A0=[[860,110,'#4a90d9'],[895,110,'#4a90d9'],[860,200,'#4a90d9'],[895,200,'#4a90d9'],[700,140,'#d63031'],[745,140,'#d63031']];
+var A1=[[150,100,'#4a90d9'],[205,100,'#4a90d9'],[178,75,'#d63031'],[150,200,'#4a90d9'],[205,200,'#4a90d9'],[178,175,'#d63031']];
+var ORD=[0,1,4,2,3,5];
+function draw(k){var g='';for(var i=0;i<6;i++){var a=A0[i],b=A1[ORD.indexOf(i)];var x=a[0]+(b[0]-a[0])*k,y=a[1]+(b[1]-a[1])*k;g+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(a[2]=='#d63031'?28:20)+'" fill="'+a[2]+'" stroke="#fff" stroke-width="2"/>';}
+$('A').innerHTML=g;$('L').textContent='هيدروجين: ٤ ذرَّات — أكسجين: ٢';$('Rr').textContent=k>=1?'ماء: ٤ ذرَّات هيدروجين + ٢ أكسجين':'';}
+$('G').onclick=function(){clearInterval(T);var k=0;T=setInterval(function(){k+=0.02;if(k>=1){k=1;clearInterval(T);}draw(k);},30);};$('R').onclick=function(){clearInterval(T);draw(0);};draw(0);})();
+(function(){var c='t2f8c',S=[["تغيُّر اللون","المبيِّضات أو قاصرات الألوان تزيل اللون من الملابس بالتغيير الكيميائي لتركيبها.","#c2185b"],["التشويه (إزالة البريق)","يتفاعل الحديد في بعض الأدوات مع الأكسجين فتفقد بريقها.","#8d6e63"],["تصاعد الغازات","تتفاعل الأقراص المضادة للحموضة مع الماء فتتكوَّن فقاعاتٌ من غاز ثاني أكسيد الكربون.","#4a90d9"],["تكوين الرواسب","عندما يُنتج محلولان راسبًا، فهذا يدلُّ على حدوث التغيُّر الكيميائي.","#ef6c00"],["تحرير الطاقة","تحرير الطاقة على شكل ضوءٍ أو حرارةٍ قد يدلُّ على حدوث التغيُّر الكيميائي (احتراق الشمعة).","#fbc02d"]];function $(i){return document.getElementById(c+i);}if(!$('D'))return;var sl=$('D').closest('.slide'),k=-1,t=0;
+function go(n){k=n;t=0;$('D').innerHTML='<b>'+S[n][0]+':</b> '+S[n][1];var b=sl.querySelectorAll('[data-s]');for(var j=0;j<b.length;j++)b[j].classList.toggle('on',+b[j].getAttribute('data-s')==n);}
+var b=sl.querySelectorAll('[data-s]');for(var j=0;j<b.length;j++)b[j].onclick=function(){go(+this.getAttribute('data-s'));};
+setInterval(function(){if(!sl.classList.contains('on')||k<0)return;t++;var e='';var f=Math.min(1,t/60);
+if(k==0){$('L').setAttribute('fill','rgb('+Math.round(194+(207-194)*f)+','+Math.round(24+(232-24)*f)+','+Math.round(91+(251-91)*f)+')');}
+else if(k==1){$('L').setAttribute('fill','#cfe8fb');e='<rect x="470" y="100" width="60" height="150" rx="25" fill="rgb('+Math.round(190-80*f)+','+Math.round(195-120*f)+','+Math.round(205-150*f)+')"/>';}
+else if(k==2){$('L').setAttribute('fill','#cfe8fb');for(var i=0;i<14;i++){var y=260-((t*3+i*37)%130);e+='<circle cx="'+(430+(i*29)%140)+'" cy="'+y+'" r="6" fill="none" stroke="#1f6fd1" stroke-width="2"/>';}}
+else if(k==3){$('L').setAttribute('fill','#dbeef8');for(var i=0;i<Math.min(40,t);i++){e+='<circle cx="'+(430+(i*17)%140)+'" cy="'+(262-Math.floor(i/8)*8)+'" r="5" fill="#ef6c00"/>';}}
+else if(k==4){$('L').setAttribute('fill','#f7f9fc');e='<rect x="470" y="140" width="60" height="130" fill="#fff3c4" stroke="#caa"/><path d="M500 140 q-18 -40 0 -80 q18 40 0 80z" fill="#ffb300" opacity="'+(0.7+0.3*Math.sin(t/3))+'"/>';}
+$('E').innerHTML=e;},40);go(0);})();
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2f8f');
+EG.order({pool:'t2f8gP', slots:'t2f8gS', fb:'t2f8gFb', reset:'t2f8gR', n:5});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>

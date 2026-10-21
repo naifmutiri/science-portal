@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – رابع ابتدائي – ف2 – الدرس الأول: الأرض والشمس والقمر</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#5E9E1E;--g-dark:#3B650F;--g-light:#EFF7E5}
+.card{border-color:#CFE5B4}
+.cover{background:linear-gradient(140deg,#3B650F 0%,#5E9E1E 55%,#8FC456 100%)}
+.endS{background:linear-gradient(140deg,#3B650F,#5E9E1E)}
+</style>
+<style id="stageFix">#stage{flex:0 0 auto}</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<style id="addonsCSS">
+.saBox{width:100%}
+.saRow{display:flex;align-items:center;gap:14px;background:#F7F8FA;border-radius:14px;padding:10px 18px;margin:8px 0}
+.saRow .saT{flex:1 1 auto;font-size:30px;color:var(--ink);line-height:1.5}
+.saRow button{font-family:inherit;font-size:24px;border:2px solid #cfd6df;background:#fff;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+.saRow button.on[data-l="0"]{background:#1F8A5F;color:#fff;border-color:#1F8A5F}
+.saRow button.on[data-l="1"]{background:#B7791F;color:#fff;border-color:#B7791F}
+.saRow button.on[data-l="2"]{background:#C0392B;color:#fff;border-color:#C0392B}
+.saSum{font-size:25px;margin-top:10px;color:var(--g-dark);font-weight:700;min-height:38px}
+#bar .tBtn{background:#fff;color:var(--g-dark);border:2px solid var(--g)}
+#tPanel{position:absolute;top:18px;left:18px;z-index:60;background:#fff;border:4px solid var(--g);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 20px;display:none;text-align:center;min-width:300px}
+#tPanel.show{display:block}
+#tPanel .big{font-size:72px;font-weight:700;color:var(--g-dark);line-height:1.2;font-variant-numeric:tabular-nums}
+#tPanel .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#tPanel button{font-family:inherit;font-size:21px;border:2px solid var(--g);background:var(--g-light);color:var(--g-dark);border-radius:16px;padding:5px 12px;cursor:pointer}
+#tPanel .ttl{font-size:22px;color:var(--ink2)}
+#tPanel.done .big{color:#C0392B}
+</style>
+<link rel="stylesheet" href="../../../../../assets/present/present.css?v=2">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الثاني من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>الأرض والشمس والقمر</h1><div class="rule"></div>
+<div class="meta">الصف الرابع الابتدائي<br>الوحدة الخامسة: الفضاء<br>الفصل السابع: النظام الشمسي والفضاء — الدرس الأول</div>
+<div class="by">إعداد: نايف المطيري</div></div></section>
+<section class="slide"><div class="head"><span class="tag">افتتاحية الوحدة</span><h2>الوحدة الخامسة: الفضاء</h2><span class="src">ص ٣٥</span></div>
+<div class="body"><div class="box note" style="font-size:36px;">تقدِّم لنا مركبات الفضاء صورًا عن الكون وأجرامه.</div><p class="t"><span class="muted">في الصورة: صورةٌ لكوكب الأرض من الفضاء الخارجي.</span></p></div></section>
+<section class="slide"><div class="head"><span class="tag">افتتاحية الفصل</span><h2>الفصل السابع: النظام الشمسي والفضاء</h2><span class="src">ص ٣٦</span></div>
+<div class="body"><div class="box note" style="font-size:30px;">قال تعالى: ﴿وَسَخَّرَ لَكُمُ اللَّيْلَ وَالنَّهَارَ وَالشَّمْسَ وَالْقَمَرَ وَالنُّجُومُ مُسَخَّرَاتٌ بِأَمْرِهِ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَعْقِلُونَ﴾ [النحل: ١٢]</div><div class="box idea"><b>الفكرة العامة:</b> ما الأجرام السماوية التي توجد في النظام الشمسي؟</div><table class="cmp"><tr><th style="width:28%">الدرس</th><th>السؤال الأساسي</th></tr><tr><td>الدرس الأول</td><td>كيف تتحرَّك كلٌّ من الأرض والقمر في الفضاء؟ وماذا ينتج عن حركتهما؟</td></tr><tr><td>الدرس الثاني</td><td>كيف نقارن بين الأرض وغيرها من الأجرام السماوية في النظام الشمسي؟</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">مفردات الفكرة العامة</span><h2>مفردات الفصل السابع</h2><span class="src">ص ٣٧</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:26%">المصطلح</th><th>معناه</th></tr><tr><td>المدار</td><td>المسار الدائري أو شبه الدائري الذي يسلكه الجسم المتحرِّك حول جسمٍ آخر ليكمل دورةً كاملة.</td></tr><tr><td>دورة الأرض اليومية</td><td>حركة الأرض حول محورها، وتستغرق يومًا واحدًا.</td></tr><tr><td>أطوار القمر</td><td>التغيُّر الظاهري في شكل القمر.</td></tr><tr><td>النظام الشمسي</td><td>الشمس وجميع الأجرام التي تدور حولها.</td></tr><tr><td>الكوكب</td><td>جرمٌ كرويٌّ كبيرٌ يدور حول الشمس.</td></tr><tr><td>المذنَّب</td><td>كتلةٌ من الجليد والصخور والغبار تدور حول الشمس.</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أهداف التعلم</span><h2>ماذا سأتعلم في هذا الدرس؟</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>أفسِّر حدوث الليل والنهار بدوران الأرض حول محورها.</li><li>أصف الحركة الظاهرية للشمس وتغيُّر طول الظل.</li><li>أفسِّر حدوث الفصول الأربعة بميل محور الأرض ودورانها حول الشمس.</li><li>أصف القمر وأقارنه بالأرض، وأذكر أطواره.</li><li>أفرِّق بين خسوف القمر وكسوف الشمس، وأتبع قواعد السلامة.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أنظر وأتساءل</span><h2>تمهيد</h2><span class="src">ص ٣٨</span></div>
+<div class="body"><div class="box ask" style="font-size:34px;">تطلع الشمس كلَّ يومٍ من ناحية الشرق في الصباح، وتغيب ناحية الغرب عند المساء. هل تتحرَّك الشمس فعلًا في السماء كما نراها؟ هل تتحرَّك الأرض؟</div><div class="box note" style="font-size:24px;"><b>أسرتي العزيزة:</b> نشاطٌ منزلي — البحث مع الأسرة عن آخر خسوفٍ للقمر أو كسوفٍ للشمس حدث في العالم، وهل تمَّت مشاهدته في المملكة.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس</h2><span class="src">ص ٤٠</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المحور</h3><p>خطٌّ حقيقيٌّ أو وهميٌّ يدور حوله الجسم.</p></div><div class="card"><h3>دورة الأرض اليومية</h3><p>دوران الأرض حول محورها مرَّةً كلَّ ٢٤ ساعة.</p></div><div class="card"><h3>المدار</h3><p>المسار الذي يسلكه جسمٌ حول جسمٍ آخر.</p></div><div class="card"><h3>دورة الأرض السنوية</h3><p>دوران الأرض حول الشمس في ٣٦٥٫٢٥ يومًا.</p></div><div class="card"><h3>أطوار القمر</h3><p>الأشكال الظاهرية للقمر خلال الشهر.</p></div><div class="card"><h3>خسوف القمر</h3><p>حين تقع الأرض بين الشمس والقمر.</p></div><div class="card"><h3>كسوف الشمس</h3><p>حين يقع القمر بين الشمس والأرض.</p></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">المفردات</span><h2>مفردات الدرس — تابع</h2><span class="src">ص ٤٠</span></div>
+<div class="body"><div class="muted" style="font-size:26px">مهارة القراءة في هذا الدرس: <b>السبب والنتيجة</b>.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما سبب تعاقب الليل والنهار؟</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><div class="box idea" style="font-size:28px;"><b>الهدف:</b> أستكشف لماذا يتكوَّن اليوم من ليلٍ ونهار؟ <span class="muted">(نشاطٌ استقصائي)</span></div><h4 class="hl" style="font-size:30px;margin-bottom:8px">أحتاج إلى</h4><ul class="list"><li>ورقٍ لاصق</li><li>نموذج كرةٍ أرضية</li><li>مصباحٍ يدوي</li></ul><h4 class="hl" style="font-size:30px;margin-bottom:8px">الخطوات</h4></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>ما سبب تعاقب الليل والنهار؟ — تابع</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><ul class="list num"><li>أكتب على ورقةٍ لاصقةٍ صغيرةٍ كلمة «وطني»، وأضعها فوق موقع بلدي على الكرة الأرضية.</li><li><b>أعمل نموذجًا.</b> أجعل الغرفة مظلمة، ثم أضيء المصباح اليدوي الذي يمثِّل الشمس.</li><li><b>ألاحظ.</b> أيُّ أجزاء العالم مضاء، وأيُّها مظلم؟ أسجِّل ملاحظاتي.</li><li><b>أكوِّن فرضية.</b> ما سبب حدوث الليل والنهار؟ أكتب فرضيةً أستطيع اختبارها.</li><li>أعمل خطَّتين لاختبار الفرضية وأنفِّذهما. يمكن أن أدير المصدر الضوئي أو الكرة الأرضية، أو كليهما معًا.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – ألاحظ: أيُّ أجزاء العالم مضاء، وأيُّها مظلم؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>الجزء <b>المواجه للمصباح</b> (الشمس) مضاء، والجزء <b>البعيد عنه</b> مظلم.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أكوِّن فرضية: ما سبب حدوث الليل والنهار؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> إذا دارت الأرض حول محورها أمام الشمس، فإن كلَّ مكانٍ يمرُّ بالضوء (النهار) ثم بالظلام (الليل).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج — تابع</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><div class="qa"><p class="q">٦ – أتواصل: أصف كيف عملتُ نموذجين للَّيل والنهار؟ وكيف اختلفت نتائج اختباراتي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> في النموذج الأول أدرتُ المصباح حول الكرة الثابتة، وفي الثاني أدرتُ الكرة حول محورها والمصباح ثابت. في الحالتين تعاقب الضوء والظلام على كلمة «وطني».</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج (تابع)</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><div class="qa"><p class="q">٧ – ترى، أيُّ النموذجين صحيح؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>النموذج الذي <b>تدور فيه الأرض حول محورها</b> والشمس ثابتة؛ لأن الأرض هي التي تدور، أمَّا حركة الشمس فظاهريةٌ فقط.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج (تابع) — تابع</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><div class="qa"><p class="q">٨ – ما مقدار الجزء المضاء من الأرض في أثناء النهار؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>نصف الأرض تقريبًا</b> (الجهة المواجهة للشمس).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أستكشف</span><h2>أستخلص النتائج (تابع) — تابع</h2><span class="src">ص ٣٩</span></div>
+<div class="body"><div class="qa"><p class="q">أستكشف أكثر: رأيتُ اليوم شروق الشمس في وقتٍ محدَّد، ورأيتُ الغروب في وقتٍ محدَّد. هل تشرق الشمس أو تغرب في كلِّ مكانٍ على الكرة الأرضية في الوقت نفسه؟ أستخدم نموذجي في دعم إجابتي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>لا</b>؛ لأن الأرض تدور فتواجه الأماكنُ الشمسَ واحدًا بعد الآخر؛ فالشمس تشرق على البلاد الواقعة شرقًا قبل البلاد الواقعة غربًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما سبب حدوث الليل والنهار؟</h2><span class="src">ص ٤٠</span></div>
+<div class="body"><p class="t">كيف يمكن أن يكون الوقت عصرًا في المملكة العربية السعودية، وليلًا في أستراليا؟ الجواب أن الأرض تتحرَّك. وقد اعتقد الناس قديمًا أن الأرض ثابتة، وأن الشمس تدور حولها. نحن نعلم الآن أن الأرض تتحرَّك حول الشمس.</p><div class="box idea"><b>الأرض تدور:</b> تدور الأرض باستمرارٍ حول الشمس، وتدور أيضًا حول محورها. <b>المحور</b> خطٌّ حقيقيٌّ أو وهميٌّ يدور حوله الجسم، ومحور الأرض خطٌّ وهميٌّ يصل بين القطبين الشمالي والجنوبي للأرض.</div><p class="t">تُتمُّ الأرض دورةً كاملةً حول محورها كلَّ يوم، وتسمَّى هذه الدورة <b>دورة الأرض اليومية</b>، وتتمُّ في ٢٤ ساعة. وتقسَّم الساعة إلى ٦٠ دقيقة، والدقيقة إلى ٦٠ ثانية.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>دوران الأرض حول محورها</h2><span class="src">ص ٤٠</span></div>
+<div class="body"><div class="box note" style="font-size:26px;">في الشكل: أشعة الشمس، المحور، القطب الشمالي، القطب الجنوبي، خطُّ الاستواء، وسهمٌ أحمر يبيِّن اتجاه دوران الأرض.</div><div class="box ask">ما المناطق التي ستشهد الليل لاحقًا؟ <span class="muted">إرشاد: يبيِّن السهم الأحمر اتِّجاه دوران الأرض حول محورها.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أقرأ الشكل</span><h2>دوران الأرض حول محورها — تابع</h2><span class="src">ص ٤٠</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>المناطق <b>المضاءة الآن التي يتَّجه بها الدوران نحو الجهة المظلمة</b>؛ فمع دوران الأرض تبتعد عن مواجهة الشمس فيحلُّ عليها الليل.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الحركة الظاهرية</h2><span class="src">ص ٤١</span></div>
+<div class="body"><p class="t">تدور الأرض باستمرارٍ حول محورها، ممَّا يجعلنا — نحن سكَّان الأرض — نرى باستمرارٍ أجزاءً مختلفةً من السماء. وتبدو لنا الأجرام السماوية وكأنها هي التي تتحرَّك حول الأرض.</p><p class="t">وهذا ما يحدث أيضًا للشمس؛ فهي تبدو لنا بين الشروق والغروب في أثناء اليوم وكأنها هي التي تتحرَّك. هذه الحركة التي تبدو لنا تسمَّى <b>الحركة الظاهرية</b> للشمس، حيث إن هذه الحركة ليست حقيقية.</p><div class="box idea" style="font-size:25px;">في أثناء دوران الأرض حول محورها تكون جهة الأرض المقابلة للشمس مضيئة، فيكون النهار، بينما تكون الجهة الأخرى البعيدة عن الشمس مظلمةً فيكون الليل. ومع استمرار دوران الأرض حول محورها يتعاقب الليل والنهار اللذان يتكوَّن منهما اليوم. قال تعالى: ﴿يُقَلِّبُ اللَّهُ اللَّيْلَ وَالنَّهَارَ إِنَّ فِي ذَٰلِكَ لَعِبْرَةً لِّأُولِي الْأَبْصَارِ﴾ [النور: ٤٤]</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الظل</h2><span class="src">ص ٤١</span></div>
+<div class="body"><p class="t">يتكوَّن الظلُّ عندما يعترض جسمٌ ما مسار الأشعة، فلا تستطيع المرور عبر ذلك الجسم؛ ويتكوَّن نتيجةً لذلك منطقةٌ معتمةٌ خلف الجسم تسمَّى الظل. يتغيَّر طول واتجاه الظلِّ مع تغيُّر موقع الشمس في السماء، فيكون الظلُّ طويلًا في الصباح الباكر، ثم يأخذ في القصر، ويتغيَّر اتجاهه تدريجيًّا كلَّما ارتفعت الشمس في السماء، ويصبح أقصر ما يكون عند الظهيرة، ثم يزداد الطول تدريجيًّا في الاتجاه المعاكس، ويستمرُّ على هذا النحو حتى الغروب.</p><div class="box note" style="font-size:26px;">قال تعالى: ﴿أَلَمْ تَرَ إِلَىٰ رَبِّكَ كَيْفَ مَدَّ الظِّلَّ وَلَوْ شَاءَ لَجَعَلَهُ سَاكِنًا ثُمَّ جَعَلْنَا الشَّمْسَ عَلَيْهِ دَلِيلًا﴾ [الفرقان: ٤٥]</div><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box note" style="font-size:24px;">عندما تكون الشمس منخفضةً في السماء يكون الظلُّ <b>طويلًا</b>.</div></div><div style="flex:1 1 0"><div class="box note" style="font-size:24px;">عندما ترتفع الشمس عاليًا في السماء يكون الظلُّ <b>قصيرًا</b>.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤١</h2><span class="src">ص ٤١</span></div>
+<div class="body"><div class="qa"><p class="q">السبب والنتيجة: ما سبب تعاقب الليل والنهار؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>السبب:</b> دوران الأرض حول محورها (دورة الأرض اليومية). <b>النتيجة:</b> تواجه الجهة المقابلة للشمس الضوء فيكون النهار، والجهة البعيدة مظلمةٌ فيكون الليل، ويتعاقبان باستمرار.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤١ — تابع</h2><span class="src">ص ٤١</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: كيف نستفيد من الشمس في تقدير الوقت خلال النهار؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>من <b>موقع الشمس في السماء</b> و<b>طول الظل واتجاهه</b>: الظلُّ طويلٌ في الصباح الباكر، وأقصر ما يكون عند الظهيرة، ثم يطول في الاتجاه المعاكس حتى الغروب.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما سبب حدوث الفصول الأربعة؟</h2><span class="src">ص ٤٢</span></div>
+<div class="body"><p class="t">لا تدور الأرض حول محورها فقط، وإنما تدور أيضًا حول الشمس في مدارٍ إهليلجي. <b>المدار</b> هو المسار الدائري أو شبه الدائري الذي يسلكه الجسم المتحرِّك حول جسمٍ آخر. والشكل الإهليلجي شكلٌ يشبه البيضة؛ أي أنه ليس دائريًّا تمامًا.</p><p class="t">يستغرق دوران الأرض حول الشمس ٣٦٥٫٢٥ يومًا، أي سنةً ميلاديةً واحدة. وتسمَّى هذه الدورة <b>دورة الأرض السنوية</b>.</p><div class="box idea" style="font-size:25px;"><b>محور الأرض مائل:</b> محور الأرض ليس رأسيًّا، إنه يميل عن الرأسي بزاويةٍ مقدارها ٢٣٫٥°. ويبقى هذا الميل في الاتجاه نفسه خلال دوران الأرض حول الشمس، ممَّا يسبِّب سقوط أشعة الشمس على سطح الأرض بزوايا مختلفة. لذا فإن نصفَي الكرة الأرضية الشمالي والجنوبي يستقبل كلٌّ منهما ضوء الشمس بكمِّياتٍ مختلفةٍ على الدوام. تحدث الفصول الأربعة إذًا بسبب ميلان محور الأرض، وبسبب دورانها حول الشمس.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الفصول الأربعة</h2><span class="src">ص ٤٢ – ٤٣</span></div>
+<div class="body"><p class="t">كيف يسبِّب ميل محور الأرض الفصول الأربعة؟ عندما يكون ميل نصف الكرة الشمالي نحو الشمس تزداد شدَّة الضوء والحرارة الساقطة عليه، فيحلُّ فصل الصيف، بينما يحلُّ فصل الشتاء في نصف الكرة الجنوبي. وبعد ستة أشهرٍ تقريبًا يحدث العكس، فيكون ميل نصف الكرة الجنوبي نحو الشمس، ويحلُّ فصل الصيف هناك، بينما يحلُّ فصل الشتاء في نصف الكرة الشمالي.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>الفصول الأربعة — تابع</h2><span class="src">ص ٤٢ – ٤٣</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:45%">الفصل (نصف الكرة الشمالي)</th><th>الفترة</th></tr><tr><td>الصيف</td><td>٢١ يونيو – ٢٢ سبتمبر</td></tr><tr><td>الخريف</td><td>٢٢ سبتمبر – ٢١ ديسمبر</td></tr><tr><td>الشتاء</td><td>٢١ ديسمبر – ٢٠ مارس</td></tr><tr><td>الربيع</td><td>٢٠ مارس – ٢١ يونيو</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>الشمس والفصول الأربعة</h2><span class="src">ص ٤٣</span></div>
+<div class="body"><ul class="list num"><li>أضع مصباحًا يدويًّا بشكلٍ عموديٍّ على بُعد ٥ سم من ورقة رسمٍ بياني (مربَّعات)، ثم أرسم دائرة الضوء، وأكتب حرف (أ) عليها.</li><li>أضع المصباح بشكلٍ مائلٍ على البُعد نفسه من ورقة الرسم، ثم أرسم دائرة الضوء، وأكتب حرف (ب).</li><li><b>أستخدم الأرقام.</b> أعدُّ المربَّعات في كلِّ دائرة.</li></ul></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>الشمس والفصول الأربعة — تابع</h2><span class="src">ص ٤٣</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – هل غيَّر ميلان المصباح الكهربائي عدد المربَّعات؟ وكيف؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>نعم</b>؛ عند الميلان <b>زاد عدد المربَّعات</b> لأن الضوء انتشر على مساحةٍ أكبر (فصارت شدَّته على كلِّ مربَّعٍ أقلّ).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">نشاط الكتاب</span><h2>الشمس والفصول الأربعة — تابع</h2><span class="src">ص ٤٣</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – أستنتج: كيف يمكن أن تساعد نتائجي على تفسير حدوث الفصول الأربعة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span>الأشعة <b>العمودية</b> تتركَّز على مساحةٍ صغيرةٍ فتسخن أكثر (الصيف)، والأشعة <b>المائلة</b> تنتشر على مساحةٍ أكبر فتسخن أقلَّ (الشتاء)؛ وميل محور الأرض يجعل زاوية سقوط الأشعة تتغيَّر خلال السنة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٣</h2><span class="src">ص ٤٣</span></div>
+<div class="body"><div class="qa"><p class="q">السبب والنتيجة: ما الذي يسبِّب حدوث الفصول الأربعة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>ميلان محور الأرض</b> (٢٣٫٥°) و<b>دوران الأرض حول الشمس</b>؛ فيستقبل كلُّ نصفٍ من الكرة الأرضية كمِّياتٍ مختلفةً من ضوء الشمس وحرارتها خلال السنة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٣ — تابع</h2><span class="src">ص ٤٣</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: ماذا يحدث للفصول الأربعة لو لم يكن محور الأرض مائلًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> لن تتغيَّر زاوية سقوط أشعة الشمس خلال السنة، فلا تتعاقب الفصول الأربعة، ويبقى الجوُّ في كلِّ مكانٍ متشابهًا طوال العام تقريبًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف يبدو القمر؟</h2><span class="src">ص ٤٤</span></div>
+<div class="body"><p class="t">في كثيرٍ من الليالي يبدو لنا القمر أكبر وأكثر إنارةً من الأجرام السماوية الأخرى. إلا أن القمر لا يصدر ضوءًا خاصًّا به كالنجوم. أمَّا ما نراه من ضوء القمر فبسبب انعكاس ضوء الشمس الساقط عليه.</p><div class="box note" style="font-size:26px;">ولعلَّنا نلاحظ إشارةً واضحةً إلى اختلاف إضاءة الشمس عن القمر في قوله تعالى: ﴿وَجَعَلَ الْقَمَرَ فِيهِنَّ نُورًا وَجَعَلَ الشَّمْسَ سِرَاجًا﴾ [نوح: ١٦]</div><div class="box note" style="font-size:24px;"><b>حقيقة:</b> القمر لا يضيء بنفسه، ولكنه يعكس ضوء الشمس الساقط عليه.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>كيف يبدو القمر؟ — تابع</h2><span class="src">ص ٤٤</span></div>
+<div class="body"><p class="t"><span class="muted">في الشكل: يسقط ضوء الشمس على سطح الأرض وعلى سطح القمر، فيعكس القمر ضوء الشمس في اتجاه الأرض فيبدو لنا منيرًا.</span></p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>القمر والأرض</h2><span class="src">ص ٤٤</span></div>
+<div class="body"><p class="t">القمر أقرب أجرام الفضاء إلى الأرض؛ وهو يبعد عنها مسافة ٣٨٤٠٠٠ كم. وهو يشبه الأرض في بعض الخصائص؛ فالصخور التي على سطحه تشبه الصخور التي على الأرض. ولكنَّ هناك فروقًا بين القمر والأرض في خصائص أخرى؛ فالقمر أصغر كثيرًا من الأرض، وليس له غلافٌ جوِّي، كما أن سطحه خالٍ من الماء، ودرجة الحرارة على سطحه عاليةٌ جدًّا في النهار، حيث تكون درجة الحرارة كافيةً لغلي الماء، وباردةٌ جدًّا ليلًا، حيث تنخفض لدرجةٍ تقلُّ عن درجات الحرارة عند قطبَي الأرض. لذا فإن هذه الظروف لا تدعم الحياة على القمر.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>القمر والأرض — تابع</h2><span class="src">ص ٤٤</span></div>
+<div class="body"><table class="cmp"><tr><th style="width:22%">الخاصية</th><th>القمر</th><th>الأرض</th></tr><tr><td>الصخور</td><td>تشبه صخور الأرض</td><td>صخور</td></tr><tr><td>الحجم</td><td>أصغر كثيرًا</td><td>أكبر</td></tr><tr><td>الغلاف الجوي</td><td>لا يوجد</td><td>يوجد</td></tr><tr><td>الماء</td><td>سطحه خالٍ من الماء</td><td>يوجد</td></tr><tr><td>الحرارة</td><td>حارٌّ جدًّا نهارًا وباردٌ جدًّا ليلًا</td><td>مناسبة للحياة</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٤</h2><span class="src">ص ٤٤</span></div>
+<div class="body"><div class="qa"><p class="q">السبب والنتيجة: لماذا لا يُتوقَّع وجود حياةٍ على سطح القمر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنه <b>ليس له غلافٌ جوِّي</b>، و<b>سطحه خالٍ من الماء</b>، ودرجة حرارته <b>عاليةٌ جدًّا نهارًا وباردةٌ جدًّا ليلًا</b>؛ فهذه الظروف لا تدعم الحياة.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٤ — تابع</h2><span class="src">ص ٤٤</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: لماذا يجب على زوَّار القمر ارتداء بدلاتٍ خاصَّة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأنه <b>لا يوجد هواءٌ للتنفُّس</b>، ولتحميهم من <b>الحرارة الشديدة والبرودة الشديدة</b> على سطحه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما أطوار القمر؟</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><p class="t">يدور القمر حول الأرض، ويتمُّ دورته في حوالي ٢٩ يومًا، أي ما يعادل شهرًا تقريبًا. وبناءً على هذه الدورة يتمُّ حساب التقويم الهجري (القمري).</p><p class="t">ويتغيَّر شكل الجزء المضاء من القمر في أثناء دورانه حول الأرض، فنراه في أشكالٍ ظاهريةٍ عديدةٍ تسمَّى <b>أطوار القمر</b>. قال تعالى: ﴿وَالْقَمَرَ قَدَّرْنَاهُ مَنَازِلَ حَتَّىٰ عَادَ كَالْعُرْجُونِ الْقَدِيمِ﴾ [يس: ٣٩]</p></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما أطوار القمر؟ — تابع</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>المحاق</h3><p>لا يمكن رؤية الجزء المضاء من القمر من الأرض.</p></div><div class="card"><h3>الهلال الأول</h3><p>يمكن رؤية مساحةٍ صغيرةٍ من القمر مضاءة.</p></div><div class="card"><h3>التربيع الأول</h3><p>يكمل القمر ¼ دورةٍ حول الأرض، وتزداد مساحة الجزء المضاء الذي نراه.</p></div><div class="card"><h3>الأحدب الأول</h3><p>معظم سطح القمر المواجه للأرض مضاءٌ ويمكن رؤيته.</p></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>أطوار القمر (تابع)</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>البدر</h3><p>سطح القمر المواجه للأرض مضاءٌ كاملًا.</p></div><div class="card"><h3>الأحدب الأخير</h3><p>تقلُّ مساحة الجزء المضاء.</p></div><div class="card"><h3>التربيع الأخير</h3><p>يكمل القمر ¾ دورةٍ حول الأرض، وتقلُّ أكثر مساحة الجزء المضاء الذي يمكننا رؤيته.</p></div><div class="card"><h3>الهلال الأخير</h3><p>يمكن رؤية مساحةٍ صغيرةٍ مضاءة.</p></div></div><div class="box ask"><b>أقرأ الشكل:</b> لا أرى الشمس في هذا الشكل. ترى، ما موقع الشمس؟ <span class="muted">إرشاد: ألاحظ القمر في الدائرة الزرقاء، وأحدِّد الجزء المضاء.</span></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>أطوار القمر (تابع) — تابع</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><div class="qa"><p class="q">إجابة سؤال «أقرأ الشكل»</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>الشمس في <b>الجهة التي تُضاء منها أنصاف أقمار الدائرة الزرقاء</b>؛ أي في الجهة المقابلة لطور المحاق وخلف طور البدر (القمر في طور البدر يقع في الجهة المعاكسة للشمس بالنسبة للأرض).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٥</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><div class="qa"><p class="q">السبب والنتيجة: لماذا نرى القمر في أشكالٍ مختلفةٍ خلال الشهر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأن القمر <b>يدور حول الأرض</b>، فيتغيَّر مقدار الجزء المضاء (بضوء الشمس) الذي نراه منه، فتظهر أطوار القمر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٥ — تابع</h2><span class="src">ص ٤٥</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: ما المدَّة الزمنية بين البدر وهلال بداية الشهر؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> نحو <b>أسبوعين</b> (قرابة ١٤ – ١٥ يومًا)؛ لأن البدر يكون في منتصف الشهر القمري الذي يستمرُّ نحو ٢٩ يومًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">شرح</span><h2>ما الخسوف وما الكسوف؟</h2><span class="src">ص ٤٦</span></div>
+<div class="body"><div class="box note" style="font-size:26px;">قال تعالى: ﴿لَا الشَّمْسُ يَنبَغِي لَهَا أَن تُدْرِكَ الْقَمَرَ وَلَا اللَّيْلُ سَابِقُ النَّهَارِ وَكُلٌّ فِي فَلَكٍ يَسْبَحُونَ﴾ [يس: ٤٠]</div><p class="t">فكلُّ أجرام السماء — ومنها الشمس والأرض والقمر — في حركةٍ مستمرة. وخلال حركتها تنشأ ظواهر مختلفة، منها الكسوف والخسوف، وهما آيتان من آيات الله يتضرَّع المسلمون إلى الله بالصلاة عند حدوثهما.</p><div style="display:flex;gap:34px;align-items:flex-start"><div style="flex:1 1 0"><div class="box idea" style="font-size:24px;"><b>خسوف القمر:</b> يحدث <b>خسوف القمر</b> عندما تلقي الأرض بظلِّها عليه، ويكون ذلك عندما تقع الأرض بين الشمس والقمر، ويمرُّ القمر في منطقة ظلِّ الأرض، فيبدو لنا معتمًا.</div></div><div style="flex:1 1 0"><div class="box idea" style="font-size:24px;"><b>كسوف الشمس:</b> يحدث <b>كسوف الشمس</b> عندما يقع القمر بين الشمس والأرض، ويلقي بظلِّه عليها، ويكون الكسوف كلِّيًّا عندما يحجب القمر الشمس كلَّها، ويكون جزئيًّا عندما يحجب عنَّا جزءًا منها فقط.</div></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">السلامة</span><h2>السلامة عند حدوث الخسوف والكسوف</h2><span class="src">ص ٤٦</span></div>
+<div class="body"><div class="box warn" style="font-size:28px;">يمكن مراقبة خسوف القمر بأمان. أمَّا النظر إلى الشمس فيضرُّ بالعين حتى في أثناء الكسوف، وقد يسبِّب العمى، ولا تستطيع النظَّارات الشمسية أن تحمي العينين منه. لهذا علينا ألَّا ننظر إلى الشمس مباشرة. ويستخدم العلماء أدواتٍ خاصَّةً لمشاهدة كسوف الشمس بأمان.</div><table class="cmp"><tr><th style="width:20%">الظاهرة</th><th>الترتيب</th><th>الظل</th><th>المشاهدة</th></tr><tr><td>خسوف القمر</td><td>الأرض بين الشمس والقمر</td><td>ظلُّ الأرض يقع على القمر</td><td>آمنة</td></tr><tr><td>كسوف الشمس</td><td>القمر بين الشمس والأرض</td><td>ظلُّ القمر يقع على الأرض</td><td>خطرة — لا ننظر مباشرة</td></tr></table></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٦</h2><span class="src">ص ٤٦</span></div>
+<div class="body"><div class="qa"><p class="q">السبب والنتيجة: ما الذي يسبِّب كسوف الشمس؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>وقوع <b>القمر بين الشمس والأرض</b>، فيلقي بظلِّه على الأرض ويحجب الشمس كلَّها (كسوفٌ كلِّي) أو جزءًا منها (كسوفٌ جزئي).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">أختبر نفسي</span><h2>أسئلة صفحة ٤٦ — تابع</h2><span class="src">ص ٤٦</span></div>
+<div class="body"><div class="qa"><p class="q">التفكير الناقد: لماذا تعدُّ مشاهدة خسوف القمر آمنة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>لأن القمر <b>لا يضيء بنفسه</b> وإنما يعكس ضوء الشمس، وفي أثناء الخسوف يبدو معتمًا، فلا يضرُّ ضوؤه العين، بخلاف النظر إلى الشمس.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>ملخَّصٌ مصوَّر</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="cards"><div class="card"><h3>الليل والنهار</h3><p>تدور الأرض حول محورها، وينتج عن دورانها تعاقب الليل والنهار.</p></div><div class="card"><h3>الفصول الأربعة</h3><p>ميل محور الأرض، ودوران الأرض حول الشمس يسبِّب تغيُّر الفصول الأربعة.</p></div><div class="card"><h3>أطوار القمر</h3><p>مع دوران القمر حول الأرض يتغيَّر شكله، وتسمَّى الأشكال الظاهرية للقمر في السماء أطوار القمر.</p></div></div><div class="box note" style="font-size:24px;"><b>المطويات — أنظِّم أفكاري:</b> أعمل مطويةً ألخِّص فيها ما تعلَّمته عن الشمس والأرض والقمر: دوران الأرض حول محورها — دوران الأرض حول الشمس — أطوار القمر.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣)</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">١ – المفردات: المسار الذي تسلكه الأرض في حركتها حول الشمس يسمَّى ………</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>المدار</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – السبب والنتيجة: ما بعض الظواهر التي تحدث نتيجة حركة القمر حول الأرض؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>السبب:</b> حركة القمر حول الأرض ← <b>النتائج:</b> أطوار القمر (محاق، هلال، تربيع، أحدب، بدر)، وكسوف الشمس (عندما يقع القمر بين الشمس والأرض)، وخسوف القمر (عندما يمرُّ القمر في ظلِّ الأرض)، وحساب الشهر الهجري.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (١ – ٣) — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – التفكير الناقد: إذا رأيتُ القمر بدرًا في وطني، فهل يمكن أن يراه غيري محاقًا في مكانٍ آخر من العالم في الوقت نفسه؟ لماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>لا</b>؛ لأن طور القمر يعتمد على مواقع الشمس والأرض والقمر، وهي واحدةٌ لكلِّ سكَّان الأرض؛ فمن يرى القمر في الوقت نفسه يراه بالطور نفسه (بدرًا).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥)</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أختار الإجابة الصحيحة: أيُّ العمليات التالية يستغرق حدوثها ٢٤ ساعة؟<br>أ – دوران الأرض حول محورها.   ب – دوران الأرض حول الشمس.   جـ – دوران القمر حول الأرض.   د – دوران القمر حول نفسه.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>أ – دوران الأرض حول محورها.</b></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>أفكِّر وأتحدَّث وأكتب (٤ – ٥) — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">٥ – السؤال الأساسي: كيف تتحرَّك كلٌّ من الأرض والقمر في الفضاء؟ وماذا ينتج عن حركتهما؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>تدور الأرض <b>حول محورها</b> كلَّ ٢٤ ساعة فيتعاقب الليل والنهار، وتدور <b>حول الشمس</b> في ٣٦٥٫٢٥ يومًا ومع ميل محورها تحدث الفصول الأربعة. ويدور القمر <b>حول الأرض</b> في نحو ٢٩ يومًا فتظهر أطوار القمر، وقد يحدث الكسوف والخسوف.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والمجتمع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">طول الظل: شجرةٌ طولها ٩ أمتار، لها ظلٌّ في الصباح يعادل ٣ أضعاف طولها، فما طول ظلِّها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span>٩ × ٣ = <b>٢٧ مترًا</b>.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">مراجعة الدرس</span><h2>العلوم والرياضيات · العلوم والمجتمع — تابع</h2><span class="src">ص ٤٧</span></div>
+<div class="body"><div class="qa"><p class="q">الفصول الأربعة: أكتب ما أعرفه عن الفصول الأربعة في نصف الكرة الجنوبي مقارنةً بنصف الكرة الشمالي.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> الفصول في نصف الكرة الجنوبي <b>عكس</b> الشمالي؛ فعندما يكون الصيف في الشمال (يونيو – سبتمبر) يكون الشتاء في الجنوب، وعندما يكون الشتاء في الشمال يكون الصيف في الجنوب؛ بسبب ميل محور الأرض.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>المهارة: تفسير البيانات</h2><span class="src">ص ٤٨</span></div>
+<div class="body"><p class="t">أستطيع مشاهدة أطوارٍ مختلفةٍ من القمر في خلال الشهر. ويحدث الاختلاف في أطوار القمر بسبب اختلاف مواقع كلٍّ من الأرض والقمر. ويستطيع العلماء التنبُّؤ بالوقت الذي يكون فيه القمر في طورٍ ما. ولعمل ذلك يجمعون <b>ويفسِّرون البيانات</b> حول القمر.</p><div class="box idea" style="font-size:24px;"><b>أتعلَّم:</b> عندما أفسِّر البيانات فإنني أستعمل معلوماتٍ جُمعت للإجابة عن أسئلةٍ أو حلِّ مشكلات. ومن الصعوبة تفسير بياناتٍ مكتوبةٍ في تقرير، ولكن من الأفضل تنظيم بياناتي في جدولٍ أو مخطَّطٍ أو رسمٍ بياني. وهذه الأدوات تساعدني على فهم وملاحظة بياناتي من النظرة الأولى، كما تساعد الآخرين على فهم بياناتي.</div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>المهارة: تفسير البيانات — تابع</h2><span class="src">ص ٤٨</span></div>
+<div class="body"><p class="t">والتقويم نوعٌ من الجداول. ويمثِّل الجدول في الكتاب بياناتٍ حول أطوار القمر في شهر رمضان (٣٠ صورة في ٥ صفوف). وهذا النمط من التقويم يساعدني على التنبُّؤ بالأنماط الأخرى للقمر.</p></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أجرِّب — أفسِّر بيانات تقويم أطوار القمر</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="box note" style="font-size:22px;"><b>ملاحظة للمعلم:</b> صور التقويم في الكتاب (ص ٤٨) غير مرقَّمة بالأيام؛ لذا الإجابات الآتية تعتمد على تسلسل الصور (٣٠ يومًا في ٥ صفوف، ٦ صور في كلِّ صف) وهي تقريبية.</div><div class="qa"><p class="q">١ – في أيِّ يومٍ أو أيامٍ يكون القمر في طور المحاق؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> في <b>أول الشهر وآخره</b> (اليوم الأول تقريبًا واليوم الأخير ٢٩ – ٣٠)، حين يكون القمر مظلمًا لا نرى منه شيئًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أجرِّب — أفسِّر بيانات تقويم أطوار القمر — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – في أيِّ يومٍ أو أيامٍ يكون القمر في طور التربيع الأول؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> نحو <b>اليوم السابع إلى الثامن</b> (بداية الصف الثاني)، حين يكون نصف القرص مضاءً.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أجرِّب (تابع)</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – في أيِّ يومٍ أو أيامٍ يكون القمر في طور الأحدب الأخير؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>إجابة نموذجية مقترحة:</b> بعد البدر وقبل التربيع الأخير؛ أي نحو <b>الأيام ١٧ – ٢٢</b> (الصف الرابع).</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أجرِّب (تابع) — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – هل هناك نمطٌ معيَّنٌ لأطوار القمر يظهر في هذا التقويم؟ صِفْه إن وُجد.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">سؤال الكتاب</span><b>نعم</b>: يبدأ الشهر بالمحاق، ثم يزداد الجزء المضاء (هلال ← تربيع أول ← أحدب) حتى البدر في منتصف الشهر، ثم يتناقص (أحدب أخير ← تربيع أخير ← هلال أخير) حتى المحاق في آخر الشهر، ويتكرَّر النمط كلَّ شهر.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أطبِّق</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><p class="t">أفسِّر البيانات بتمثيل المعلومات في جدولٍ مماثلٍ للجدول الذي في الصورة.</p><div class="qa"><p class="q">١ – أعمل جدولًا من عمودين. أرسم في العمود الأول أطوار القمر (لا أحتاج إلى تضمين طور الأحدب)، ثم أسجِّل في العمود الثاني عدد مرَّات ظهور الطور في التقويم.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> عمود الأطوار: المحاق، الهلال، التربيع الأول، البدر، التربيع الأخير — وأعدُّ صور كلِّ طورٍ في التقويم وأسجِّل العدد أمامه.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أطبِّق — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٢ – أبحث عن تقويمٍ جديدٍ في المدرسة أو البيت يُظهر أطوار القمر. أنظر إلى شهر رمضان، وأعمل جدولًا آخر يوضِّح سجلَّ أطوار القمر.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> أستخدم تقويمًا هجريًّا (مثل تقويم أم القرى) وأسجِّل طور القمر لكلِّ يومٍ من رمضان في جدول.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أطبِّق (تابع)</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٣ – أقارن بين الجدولين. هل عدد الأطوار متشابهٌ في الحالتين؟ وكيف يختلفان؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>إجابة نموذجية مقترحة:</b> عدد الأطوار وترتيبها <b>متشابهان</b>، وقد يختلف عدد الأيام لكلِّ طورٍ قليلًا، وقد يكون الشهر ٢٩ أو ٣٠ يومًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">التركيز على المهارات</span><h2>أطبِّق (تابع) — تابع</h2><span class="src">ص ٤٩</span></div>
+<div class="body"><div class="qa"><p class="q">٤ – أنظر إلى تقويمَي أطوار القمر. هل تحدث أطوار القمر نفسها في أيام شهر رمضان نفسها؟ ولماذا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">نشاط الكتاب</span><b>نعم تقريبًا</b>؛ لأن الشهر الهجري يبدأ برؤية الهلال، فتتكرَّر الأطوار في الأيام نفسها تقريبًا من كلِّ شهر، مع اختلافٍ بسيطٍ لأن دورة القمر نحو ٢٩٫٥ يومًا.</div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">سبب تعاقب الليل والنهار:</p><div class="opts"><button class="opt" type="button">دوران الشمس حول الأرض</button><button class="opt" type="button">دوران الأرض حول محورها</button><button class="opt" type="button">دوران القمر حول الأرض</button><button class="opt" type="button">ميل محور الأرض</button></div><div class="fb"></div></div><div class="quiz" data-right="2"><p class="q">مدة دورة الأرض السنوية:</p><div class="opts"><button class="opt" type="button">٢٤ ساعة</button><button class="opt" type="button">٢٩ يومًا</button><button class="opt" type="button">٣٦٥٫٢٥ يومًا</button><button class="opt" type="button">٧ أيام</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="1"><p class="q">يكون الظلُّ أقصر ما يكون:</p><div class="opts"><button class="opt" type="button">في الصباح الباكر</button><button class="opt" type="button">عند الظهيرة</button><button class="opt" type="button">عند الغروب</button><button class="opt" type="button">في الليل</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢)</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">يحدث خسوف القمر عندما يقع ……… بين الشمس والقمر:</p><div class="opts"><button class="opt" type="button">الأرض</button><button class="opt" type="button">القمر</button><button class="opt" type="button">المريخ</button><button class="opt" type="button">الشمس</button></div><div class="fb"></div></div><div class="quiz" data-right="2"><p class="q">الطور الذي لا نرى فيه الجزء المضاء من القمر:</p><div class="opts"><button class="opt" type="button">البدر</button><button class="opt" type="button">التربيع الأول</button><button class="opt" type="button">المحاق</button><button class="opt" type="button">الأحدب</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختبر فهمي (٢) — تابع</h2><span class="src">تقويم تفاعلي</span></div>
+<div class="body"><div class="quiz" data-right="0"><p class="q">مقدار ميل محور الأرض:</p><div class="opts"><button class="opt" type="button">٢٣٫٥°</button><button class="opt" type="button">٤٥°</button><button class="opt" type="button">٩٠°</button><button class="opt" type="button">١٠°</button></div><div class="fb"></div></div></div></section>
+<section class="slide"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر</h2><span class="src"></span></div>
+<div class="body"><ul class="list num"><li>لماذا تبدو الشمس وكأنها تتحرَّك في السماء؟</li><li>ما سببا حدوث الفصول الأربعة؟</li><li>لماذا لا ننظر إلى الشمس مباشرةً في أثناء الكسوف؟</li></ul></div></section>
+<!--ENRICH-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: الليل والنهار</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="eFig"><svg class="ill" width="1320" height="520" viewBox="0 0 1320 520" xmlns="http://www.w3.org/2000/svg" role="img" id="t2a1aSvgHost"><defs><radialGradient id="t2a1asun"><stop offset="0" stop-color="#FFF3B0"/><stop offset="1" stop-color="#F6A623"/></radialGradient><linearGradient id="t2a1asea" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3E93C4"/><stop offset="1" stop-color="#1F5E86"/></linearGradient></defs><rect width="1320" height="520" fill="#0E1A2E"/><circle cx="663" cy="154" r="1.4" fill="#fff" opacity="0.43"/><circle cx="1097" cy="96" r="1.4" fill="#fff" opacity="0.43"/><circle cx="1039" cy="219" r="0.9" fill="#fff" opacity="0.64"/><circle cx="143" cy="246" r="0.9" fill="#fff" opacity="0.63"/><circle cx="1158" cy="126" r="2.3" fill="#fff" opacity="0.75"/><circle cx="1193" cy="63" r="1.7" fill="#fff" opacity="0.62"/><circle cx="452" cy="47" r="1.7" fill="#fff" opacity="0.47"/><circle cx="858" cy="147" r="1.7" fill="#fff" opacity="0.71"/><circle cx="1147" cy="185" r="1.0" fill="#fff" opacity="0.71"/><circle cx="384" cy="381" r="1.0" fill="#fff" opacity="0.79"/><circle cx="1155" cy="61" r="1.8" fill="#fff" opacity="0.67"/><circle cx="1088" cy="437" r="2.0" fill="#fff" opacity="0.66"/><circle cx="928" cy="370" r="1.3" fill="#fff" opacity="0.84"/><circle cx="499" cy="83" r="1.7" fill="#fff" opacity="0.69"/><circle cx="703" cy="459" r="1.3" fill="#fff" opacity="0.94"/><circle cx="241" cy="428" r="1.1" fill="#fff" opacity="0.59"/><circle cx="1001" cy="431" r="0.9" fill="#fff" opacity="0.77"/><circle cx="1142" cy="321" r="1.3" fill="#fff" opacity="0.59"/><circle cx="1017" cy="467" r="0.9" fill="#fff" opacity="0.45"/><circle cx="552" cy="485" r="1.9" fill="#fff" opacity="0.44"/><circle cx="634" cy="456" r="1.3" fill="#fff" opacity="0.61"/><circle cx="710" cy="23" r="2.3" fill="#fff" opacity="0.60"/><circle cx="1251" cy="119" r="1.6" fill="#fff" opacity="0.52"/><circle cx="588" cy="132" r="2.0" fill="#fff" opacity="0.62"/><circle cx="1016" cy="82" r="1.1" fill="#fff" opacity="0.62"/><circle cx="569" cy="140" r="2.1" fill="#fff" opacity="0.88"/><circle cx="570" cy="425" r="2.4" fill="#fff" opacity="0.78"/><circle cx="779" cy="236" r="1.0" fill="#fff" opacity="0.50"/><circle cx="475" cy="238" r="0.8" fill="#fff" opacity="0.86"/><circle cx="373" cy="269" r="1.3" fill="#fff" opacity="0.48"/><circle cx="1094" cy="378" r="1.8" fill="#fff" opacity="0.58"/><circle cx="257" cy="55" r="1.5" fill="#fff" opacity="0.88"/><circle cx="1145" cy="401" r="1.4" fill="#fff" opacity="0.62"/><circle cx="986" cy="410" r="0.9" fill="#fff" opacity="0.44"/><circle cx="427" cy="451" r="1.1" fill="#fff" opacity="0.59"/><circle cx="107" cy="104" r="0.8" fill="#fff" opacity="0.48"/><circle cx="207" cy="372" r="1.8" fill="#fff" opacity="0.44"/><circle cx="425" cy="385" r="1.0" fill="#fff" opacity="0.54"/><circle cx="711" cy="372" r="1.6" fill="#fff" opacity="0.46"/><circle cx="999" cy="477" r="1.6" fill="#fff" opacity="0.57"/><circle cx="295" cy="104" r="2.0" fill="#fff" opacity="0.81"/><circle cx="980" cy="165" r="1.6" fill="#fff" opacity="0.51"/><circle cx="1081" cy="370" r="1.0" fill="#fff" opacity="0.70"/><circle cx="55" cy="305" r="2.4" fill="#fff" opacity="0.87"/><circle cx="534" cy="375" r="2.3" fill="#fff" opacity="0.60"/><circle cx="456" cy="514" r="1.3" fill="#fff" opacity="0.52"/><circle cx="399" cy="245" r="2.1" fill="#fff" opacity="0.81"/><circle cx="464" cy="204" r="1.6" fill="#fff" opacity="0.60"/><circle cx="59" cy="28" r="2.1" fill="#fff" opacity="0.66"/><circle cx="396" cy="352" r="1.5" fill="#fff" opacity="0.92"/><circle cx="715" cy="373" r="0.9" fill="#fff" opacity="0.46"/><circle cx="962" cy="201" r="1.3" fill="#fff" opacity="0.67"/><circle cx="1249" cy="1" r="1.6" fill="#fff" opacity="0.76"/><circle cx="1317" cy="86" r="2.1" fill="#fff" opacity="0.47"/><circle cx="795" cy="204" r="1.6" fill="#fff" opacity="0.50"/><circle cx="1302" cy="340" r="0.9" fill="#fff" opacity="0.92"/><circle cx="810" cy="474" r="1.4" fill="#fff" opacity="0.92"/><circle cx="325" cy="174" r="2.4" fill="#fff" opacity="0.42"/><circle cx="1209" cy="476" r="2.1" fill="#fff" opacity="0.48"/><circle cx="1220" cy="485" r="1.9" fill="#fff" opacity="0.59"/><circle cx="150" cy="260" r="110" fill="url(#t2a1asun)"/><path d="M270 150 H 760" stroke="#F6D77A" stroke-width="4" stroke-dasharray="14 12" opacity=".7"/><path d="M270 194 H 760" stroke="#F6D77A" stroke-width="4" stroke-dasharray="14 12" opacity=".7"/><path d="M270 238 H 760" stroke="#F6D77A" stroke-width="4" stroke-dasharray="14 12" opacity=".7"/><path d="M270 282 H 760" stroke="#F6D77A" stroke-width="4" stroke-dasharray="14 12" opacity=".7"/><path d="M270 326 H 760" stroke="#F6D77A" stroke-width="4" stroke-dasharray="14 12" opacity=".7"/><path d="M270 370 H 760" stroke="#F6D77A" stroke-width="4" stroke-dasharray="14 12" opacity=".7"/><circle cx="900" cy="260" r="175" fill="#2E7BA6"/><path d="M860 140 q -60 50 -20 120 q 60 30 90 -40 q 10 -60 -70 -80z" fill="#5E9E3E"/><path d="M940 280 q 50 -10 70 40 q -20 50 -70 30z" fill="#5E9E3E"/><path d="M900 85 A 175 175 0 0 1 900 435 Z" fill="#06101E" opacity=".72"/><line x1="862" y1="55" x2="938" y2="465" stroke="#E2542A" stroke-width="5"/><path id="t2a1apSpin" d="M 900 120 A 140 140 0 1 0 900 400 A 140 140 0 1 0 900 120" stroke="#FFFFFF" stroke-width="2" fill="none" stroke-linecap="round" opacity=".35" stroke-dasharray="4 8"/><g class="eHot" data-k="day"><path d="M560 462 L780 300" stroke="#C9A84A" stroke-width="3" stroke-dasharray="7 5" fill="none"/><circle cx="780" cy="300" r="6.5" fill="#C9A84A"/><g><text x="560" y="470" font-size="25" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">النهار — الجهة المواجهة للشمس</text><text x="560" y="470" font-size="25" fill="#F6D77A" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">النهار — الجهة المواجهة للشمس</text></g><rect class="hitBox" x="350" y="436" width="420" height="46" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g><g class="eHot" data-k="night"><path d="M1130 462 L1010 320" stroke="#7F96B0" stroke-width="3" stroke-dasharray="7 5" fill="none"/><circle cx="1010" cy="320" r="6.5" fill="#7F96B0"/><g><text x="1130" y="470" font-size="25" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الليل — الجهة البعيدة</text><text x="1130" y="470" font-size="25" fill="#CFE0F2" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الليل — الجهة البعيدة</text></g><rect class="hitBox" x="965" y="436" width="330" height="46" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g><g class="eHot" data-k="axis"><path d="M1180 52 L930 70" stroke="#C0705A" stroke-width="3" stroke-dasharray="7 5" fill="none"/><circle cx="930" cy="70" r="6.5" fill="#C0705A"/><g><text x="1180" y="60" font-size="25" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">محور الأرض</text><text x="1180" y="60" font-size="25" fill="#F3B39E" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">محور الأرض</text></g><rect class="hitBox" x="1065" y="26" width="230" height="46" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g><g class="eHot" data-k="sun"><path d="M150 422 L150 360" stroke="#C9A84A" stroke-width="3" stroke-dasharray="7 5" fill="none"/><circle cx="150" cy="360" r="6.5" fill="#C9A84A"/><g><text x="150" y="430" font-size="26" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الشمس</text><text x="150" y="430" font-size="26" fill="#F6D77A" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الشمس</text></g><rect class="hitBox" x="60" y="396" width="180" height="46" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g></svg><div class="eCap">النقطة البيضاء مدينةٌ تدور مع الأرض: تمرُّ بالنهار ثم بالليل كلَّ ٢٤ ساعة.</div></div><div class="eSteps" id="t2a1aPills"><span class="eStepPill" data-s="0">الشمس</span><span class="eStepPill" data-s="1">محور الأرض</span><span class="eStepPill" data-s="2">النهار</span><span class="eStepPill" data-s="3">الليل</span></div><div class="eInfo" id="t2a1aInfo">اضغط على أيِّ عنصرٍ في الرسم، أو تابع الخطوات بالترتيب.</div><div class="eBtns"><button class="simBtn ghost" type="button" id="t2a1aPrev">◀ السابق</button><button class="simBtn" type="button" id="t2a1aNext">التالي ▶</button><button class="simBtn ghost" type="button" id="t2a1aPlay">▶ تشغيل الحركة</button></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: الظلُّ خلال النهار</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fBar"><span class="fPill">الوقت</span><input id="t2a1eT" type="range" min="7" max="17" step="0.5" value="9" style="width:380px;accent-color:var(--g)"><span class="fPill warn" id="t2a1eV"></span></div><svg viewBox="0 0 1000 340" style="width:100%;max-height:46vh"><rect width="1000" height="340" rx="22" fill="#dbeefc"/><rect y="270" width="1000" height="70" fill="#9ccc65"/><circle id="t2a1eS" r="34" fill="#ffcf33"/><line id="t2a1eL" stroke="#f5b400" stroke-width="3" stroke-dasharray="8 6"/><polygon id="t2a1eSh" fill="#333" opacity=".45"/><rect x="490" y="150" width="20" height="120" fill="#555"/><circle cx="500" cy="140" r="16" fill="#555"/><text id="t2a1eX" x="500" y="325" font-size="24" text-anchor="middle"></text></svg><div class="fCap">يتغيَّر ميل أشعة الشمس الساقطة خلال النهار، فيتغيَّر تبعًا لذلك طول الظل.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: الفصول الأربعة</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="eFig"><svg class="ill" width="1320" height="540" viewBox="0 0 1320 540" xmlns="http://www.w3.org/2000/svg" role="img" id="t2a1bSvgHost"><defs><radialGradient id="t2a1bsun"><stop offset="0" stop-color="#FFF3B0"/><stop offset="1" stop-color="#F6A623"/></radialGradient></defs><rect width="1320" height="540" fill="#0E1A2E"/><circle cx="487" cy="133" r="1.4" fill="#fff" opacity="0.73"/><circle cx="1281" cy="67" r="1.8" fill="#fff" opacity="0.90"/><circle cx="960" cy="265" r="1.7" fill="#fff" opacity="0.51"/><circle cx="963" cy="487" r="1.4" fill="#fff" opacity="0.87"/><circle cx="474" cy="155" r="2.2" fill="#fff" opacity="0.69"/><circle cx="31" cy="65" r="1.1" fill="#fff" opacity="0.93"/><circle cx="87" cy="308" r="2.0" fill="#fff" opacity="0.85"/><circle cx="551" cy="484" r="1.8" fill="#fff" opacity="0.91"/><circle cx="793" cy="437" r="1.4" fill="#fff" opacity="0.84"/><circle cx="910" cy="137" r="2.2" fill="#fff" opacity="0.45"/><circle cx="278" cy="506" r="1.1" fill="#fff" opacity="0.93"/><circle cx="893" cy="308" r="1.5" fill="#fff" opacity="0.86"/><circle cx="1175" cy="359" r="1.7" fill="#fff" opacity="0.62"/><circle cx="475" cy="344" r="1.9" fill="#fff" opacity="0.91"/><circle cx="572" cy="167" r="1.9" fill="#fff" opacity="0.58"/><circle cx="1109" cy="106" r="1.9" fill="#fff" opacity="0.52"/><circle cx="1174" cy="273" r="1.3" fill="#fff" opacity="0.43"/><circle cx="1308" cy="495" r="0.9" fill="#fff" opacity="0.84"/><circle cx="840" cy="154" r="0.8" fill="#fff" opacity="0.63"/><circle cx="850" cy="121" r="0.9" fill="#fff" opacity="0.74"/><circle cx="92" cy="386" r="1.9" fill="#fff" opacity="0.58"/><circle cx="571" cy="517" r="1.2" fill="#fff" opacity="0.42"/><circle cx="14" cy="78" r="1.0" fill="#fff" opacity="0.69"/><circle cx="404" cy="417" r="1.3" fill="#fff" opacity="0.54"/><circle cx="86" cy="347" r="1.3" fill="#fff" opacity="0.93"/><circle cx="773" cy="385" r="1.5" fill="#fff" opacity="0.69"/><circle cx="1318" cy="105" r="1.8" fill="#fff" opacity="0.92"/><circle cx="1038" cy="277" r="1.5" fill="#fff" opacity="0.80"/><circle cx="486" cy="308" r="1.5" fill="#fff" opacity="0.54"/><circle cx="620" cy="347" r="0.8" fill="#fff" opacity="0.63"/><circle cx="1187" cy="322" r="0.8" fill="#fff" opacity="0.74"/><circle cx="1294" cy="136" r="0.9" fill="#fff" opacity="0.75"/><circle cx="954" cy="361" r="1.9" fill="#fff" opacity="0.59"/><circle cx="571" cy="501" r="0.8" fill="#fff" opacity="0.43"/><circle cx="43" cy="378" r="1.2" fill="#fff" opacity="0.65"/><circle cx="1213" cy="327" r="1.1" fill="#fff" opacity="0.50"/><circle cx="756" cy="270" r="1.3" fill="#fff" opacity="0.61"/><circle cx="55" cy="134" r="1.3" fill="#fff" opacity="0.52"/><circle cx="551" cy="244" r="1.3" fill="#fff" opacity="0.77"/><circle cx="198" cy="104" r="1.8" fill="#fff" opacity="0.92"/><circle cx="459" cy="448" r="2.1" fill="#fff" opacity="0.93"/><circle cx="163" cy="344" r="2.0" fill="#fff" opacity="0.52"/><circle cx="1164" cy="461" r="1.2" fill="#fff" opacity="0.83"/><circle cx="69" cy="195" r="1.3" fill="#fff" opacity="0.86"/><circle cx="1177" cy="187" r="2.2" fill="#fff" opacity="0.59"/><circle cx="1314" cy="87" r="2.1" fill="#fff" opacity="0.59"/><circle cx="265" cy="431" r="1.3" fill="#fff" opacity="0.84"/><circle cx="555" cy="475" r="1.4" fill="#fff" opacity="0.63"/><circle cx="859" cy="419" r="0.9" fill="#fff" opacity="0.63"/><circle cx="408" cy="4" r="1.6" fill="#fff" opacity="0.86"/><ellipse cx="660" cy="270" rx="480" ry="175" fill="none" stroke="#C0392B" stroke-width="4" opacity=".75"/><path id="t2a1bpOrb" d="M 1140 270 A 480 175 0 1 0 180 270 A 480 175 0 1 0 1140 270" stroke="#C0392B" stroke-width="1" fill="none" stroke-linecap="round" opacity="0"/><circle cx="660" cy="270" r="70" fill="url(#t2a1bsun)"/><g><text x="660" y="280" font-size="26" fill="#FFFFFF" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الشمس</text><text x="660" y="280" font-size="26" fill="#5A3A00" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الشمس</text></g><g class="eHot" data-k="summer"><circle cx="180" cy="270" r="44" fill="#2E7BA6"/><line x1="180" y1="208" x2="180" y2="332" stroke="#E2542A" stroke-width="4" transform="rotate(23.5 180 270)"/><g><text x="180" y="352" font-size="23" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الصيف (شمال الأرض)</text><text x="180" y="352" font-size="23" fill="#FFFFFF" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الصيف (شمال الأرض)</text></g><rect class="hitBox" x="120" y="200" width="120" height="140" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g><g class="eHot" data-k="autumn"><circle cx="660" cy="445" r="44" fill="#2E7BA6"/><line x1="660" y1="383" x2="660" y2="507" stroke="#E2542A" stroke-width="4" transform="rotate(23.5 660 445)"/><g><text x="660" y="527" font-size="23" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الخريف (شمال الأرض)</text><text x="660" y="527" font-size="23" fill="#FFFFFF" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الخريف (شمال الأرض)</text></g><rect class="hitBox" x="600" y="375" width="120" height="140" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g><g class="eHot" data-k="winter"><circle cx="1140" cy="270" r="44" fill="#2E7BA6"/><line x1="1140" y1="208" x2="1140" y2="332" stroke="#E2542A" stroke-width="4" transform="rotate(23.5 1140 270)"/><g><text x="1140" y="352" font-size="23" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الشتاء (شمال الأرض)</text><text x="1140" y="352" font-size="23" fill="#FFFFFF" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الشتاء (شمال الأرض)</text></g><rect class="hitBox" x="1080" y="200" width="120" height="140" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g><g class="eHot" data-k="spring"><circle cx="660" cy="95" r="44" fill="#2E7BA6"/><line x1="660" y1="33" x2="660" y2="157" stroke="#E2542A" stroke-width="4" transform="rotate(23.5 660 95)"/><g><text x="660" y="33" font-size="23" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الربيع (شمال الأرض)</text><text x="660" y="33" font-size="23" fill="#FFFFFF" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الربيع (شمال الأرض)</text></g><rect class="hitBox" x="600" y="25" width="120" height="140" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g></svg><div class="eCap">سبب الفصول ميلُ محور الأرض (٢٣٫٥ درجة تقريبًا) لا قربُها من الشمس؛ والدورة الكاملة نحو ٣٦٥٫٢٥ يومًا.</div></div><div class="eSteps" id="t2a1bPills"><span class="eStepPill" data-s="0">الصيف</span><span class="eStepPill" data-s="1">الخريف</span><span class="eStepPill" data-s="2">الشتاء</span><span class="eStepPill" data-s="3">الربيع</span></div><div class="eInfo" id="t2a1bInfo">اضغط على أيِّ عنصرٍ في الرسم، أو تابع الخطوات بالترتيب.</div><div class="eBtns"><button class="simBtn ghost" type="button" id="t2a1bPrev">◀ السابق</button><button class="simBtn" type="button" id="t2a1bNext">التالي ▶</button><button class="simBtn ghost" type="button" id="t2a1bPlay">▶ تشغيل الحركة</button></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: أطوار القمر خلال الشهر</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="eFig"><svg class="ill" width="1320" height="470" viewBox="0 0 1320 470" xmlns="http://www.w3.org/2000/svg" role="img" id="t2a1cSvgHost"><rect width="1320" height="470" fill="#0E1A2E"/><circle cx="926" cy="443" r="1.7" fill="#fff" opacity="0.91"/><circle cx="953" cy="231" r="1.6" fill="#fff" opacity="0.72"/><circle cx="378" cy="411" r="1.6" fill="#fff" opacity="0.75"/><circle cx="381" cy="48" r="1.5" fill="#fff" opacity="0.48"/><circle cx="1103" cy="414" r="2.2" fill="#fff" opacity="0.75"/><circle cx="1219" cy="202" r="2.3" fill="#fff" opacity="0.76"/><circle cx="1260" cy="332" r="1.1" fill="#fff" opacity="0.41"/><circle cx="1082" cy="32" r="0.9" fill="#fff" opacity="0.50"/><circle cx="495" cy="307" r="0.8" fill="#fff" opacity="0.66"/><circle cx="902" cy="302" r="2.1" fill="#fff" opacity="0.69"/><circle cx="1311" cy="150" r="1.6" fill="#fff" opacity="0.76"/><circle cx="936" cy="335" r="1.2" fill="#fff" opacity="0.95"/><circle cx="170" cy="362" r="1.2" fill="#fff" opacity="0.82"/><circle cx="1050" cy="147" r="0.8" fill="#fff" opacity="0.71"/><circle cx="221" cy="205" r="1.0" fill="#fff" opacity="0.56"/><circle cx="136" cy="8" r="2.2" fill="#fff" opacity="0.40"/><circle cx="429" cy="466" r="0.9" fill="#fff" opacity="0.61"/><circle cx="813" cy="214" r="0.9" fill="#fff" opacity="0.75"/><circle cx="552" cy="172" r="0.9" fill="#fff" opacity="0.58"/><circle cx="839" cy="388" r="2.3" fill="#fff" opacity="0.47"/><circle cx="206" cy="5" r="0.9" fill="#fff" opacity="0.84"/><circle cx="363" cy="349" r="1.7" fill="#fff" opacity="0.65"/><circle cx="390" cy="374" r="2.0" fill="#fff" opacity="0.63"/><circle cx="785" cy="59" r="1.4" fill="#fff" opacity="0.94"/><circle cx="0" cy="138" r="2.2" fill="#fff" opacity="0.94"/><circle cx="1213" cy="155" r="2.4" fill="#fff" opacity="0.41"/><circle cx="383" cy="201" r="2.4" fill="#fff" opacity="0.73"/><circle cx="1181" cy="51" r="0.9" fill="#fff" opacity="0.48"/><circle cx="904" cy="132" r="0.8" fill="#fff" opacity="0.74"/><circle cx="606" cy="197" r="0.9" fill="#fff" opacity="0.45"/><circle cx="1193" cy="325" r="1.2" fill="#fff" opacity="0.73"/><circle cx="761" cy="318" r="1.5" fill="#fff" opacity="0.93"/><circle cx="990" cy="426" r="1.7" fill="#fff" opacity="0.88"/><circle cx="374" cy="321" r="1.0" fill="#fff" opacity="0.90"/><circle cx="1250" cy="127" r="2.0" fill="#fff" opacity="0.49"/><circle cx="1288" cy="283" r="1.1" fill="#fff" opacity="0.92"/><circle cx="988" cy="309" r="0.9" fill="#fff" opacity="0.43"/><circle cx="223" cy="19" r="1.6" fill="#fff" opacity="0.54"/><circle cx="802" cy="131" r="1.5" fill="#fff" opacity="0.90"/><circle cx="1005" cy="150" r="1.6" fill="#fff" opacity="0.91"/><rect x="0" y="0" width="70" height="470" fill="#F6C445" opacity=".25"/><g><text x="36" y="240" font-size="40" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">☀</text><text x="36" y="240" font-size="40" fill="#F6C445" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">☀</text></g><g><text x="120" y="40" font-size="24" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">ضوء الشمس ←</text><text x="120" y="40" font-size="24" fill="#F6D77A" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">ضوء الشمس ←</text></g><circle cx="430" cy="245" r="150" fill="none" stroke="#7F96B0" stroke-width="2" stroke-dasharray="6 8"/><circle cx="430" cy="245" r="44" fill="#2E7BA6"/><path d="M430 201 A 44 44 0 0 1 430 289 Z" fill="#06101E" opacity=".7"/><g><text x="430" y="321" font-size="22" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">الأرض</text><text x="430" y="321" font-size="22" fill="#CFE0F2" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">الأرض</text></g><g id="t2a1cOrb"><circle id="t2a1cMo" cx="280" cy="245" r="22" fill="#E8E2D0"/><path id="t2a1cMs" d="" fill="#06101E" opacity=".8"/></g><circle cx="1040" cy="230" r="120" fill="#06101E" stroke="#3A4A60" stroke-width="2"/><path id="t2a1cView" d="" fill="#EDE6D2"/><g><text x="1040" y="400" font-size="25" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">ما نراه من الأرض</text><text x="1040" y="400" font-size="25" fill="#FFFFFF" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">ما نراه من الأرض</text></g></svg></div><div class="fBar" style="width:100%"><span class="fPill" id="t2a1cD">اليوم ١</span><input id="t2a1cR" type="range" min="1" max="29" value="1" style="flex:1 1 auto;max-width:900px;height:30px;accent-color:var(--g)"><button class="fBtn ghost" type="button" id="t2a1cA">▶ تشغيل الشهر</button></div><div class="eInfo" id="t2a1cI">حرِّك المنزلق لتتبُّع القمر خلال الشهر القمري.</div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>محاكاة: الخسوف والكسوف</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="eFig"><svg class="ill" width="1320" height="500" viewBox="0 0 1320 500" xmlns="http://www.w3.org/2000/svg" role="img" id="t2a1dSvgHost"><defs><radialGradient id="t2a1dsun"><stop offset="0" stop-color="#FFF3B0"/><stop offset="1" stop-color="#F6A623"/></radialGradient></defs><rect width="1320" height="500" fill="#0E1A2E"/><circle cx="110" cy="130" r="80" fill="url(#t2a1dsun)"/><polygon points="180,60 1180,100 1180,160 180,200" fill="#F6D77A" opacity=".12"/><circle cx="820" cy="130" r="18" fill="#C9C2B0"/><polygon points="838,116 1060,126 1060,134 838,144" fill="#000" opacity=".55"/><circle cx="1100" cy="130" r="55" fill="#2E7BA6"/><circle cx="1056" cy="130" r="8" fill="#000"/><g class="eHot" data-k="solar"><g><text x="660" y="55" font-size="25" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">كسوف الشمس: القمر بين الشمس والأرض</text><text x="660" y="55" font-size="25" fill="#F6D77A" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">كسوف الشمس: القمر بين الشمس والأرض</text></g><rect class="hitBox" x="380" y="20" width="560" height="50" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g><circle cx="110" cy="370" r="80" fill="url(#t2a1dsun)"/><polygon points="180,300 1180,340 1180,400 180,440" fill="#F6D77A" opacity=".12"/><circle cx="820" cy="370" r="55" fill="#2E7BA6"/><polygon points="875,320 1180,350 1180,390 875,420" fill="#000" opacity=".6"/><circle cx="1110" cy="370" r="18" fill="#8E3A24"/><g class="eHot" data-k="lunar"><g><text x="660" y="295" font-size="25" fill="rgba(20,26,36,.55)" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif" stroke="rgba(20,26,36,.55)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">خسوف القمر: الأرض بين الشمس والقمر</text><text x="660" y="295" font-size="25" fill="#F3B39E" text-anchor="middle" font-weight="700" font-family="Sakkal Majalla,Segoe UI,Tahoma,sans-serif">خسوف القمر: الأرض بين الشمس والقمر</text></g><rect class="hitBox" x="380" y="260" width="560" height="50" rx="14" fill="transparent" stroke="transparent" stroke-width="0"/></g></svg><div class="eCap">لا يحدثان كل شهر لأن مدار القمر يميل قليلًا عن مدار الأرض حول الشمس.</div></div><div class="eSteps" id="t2a1dPills"><span class="eStepPill" data-s="0">كسوف الشمس</span><span class="eStepPill" data-s="1">خسوف القمر</span></div><div class="eInfo" id="t2a1dInfo">اضغط على أيِّ عنصرٍ في الرسم، أو تابع الخطوات بالترتيب.</div><div class="eBtns"><button class="simBtn ghost" type="button" id="t2a1dPrev">◀ السابق</button><button class="simBtn" type="button" id="t2a1dNext">التالي ▶</button></div></div></div></section>
+<!--ENRICH-SLIDES-END-->
+<!--ENRICH2-SLIDES-START-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>هل تعلم؟</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFacts"><div class="fFact"><div class="n">١</div><p>يبعد القمر عن الأرض نحو <b>٣٨٤٠٠٠ كم</b>. (من الكتاب ص ٤٤)</p></div><div class="fFact"><div class="n">٢</div><p>يُحسب <b>التقويم الهجري</b> بناءً على دورة القمر حول الأرض. (من الكتاب ص ٤٥)</p></div><div class="fFact"><div class="n">٣</div><p>يميل محور الأرض بزاوية <b>٢٣٫٥°</b> ويبقى ميله في الاتجاه نفسه. (من الكتاب ص ٤٢)</p></div></div><div class="fCap">جميع الحقائق من الكتاب.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>بطاقات المفردات — اقلبها!</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fFlash" id="t2a1f"><div class="fCard"><div class="fIn"><div class="fF"><span>المحور</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>خطٌّ حقيقيٌّ أو وهميٌّ يدور حوله الجسم.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>دورة الأرض اليومية</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>دوران الأرض حول محورها في ٢٤ ساعة.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>المدار</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>مسار جسمٍ حول جسمٍ آخر.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>دورة الأرض السنوية</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>دوران الأرض حول الشمس في ٣٦٥٫٢٥ يومًا.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>أطوار القمر</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>الأشكال الظاهرية للقمر.</span></div></div></div><div class="fCard"><div class="fIn"><div class="fF"><span>كسوف الشمس</span><i>اضغط لترى المعنى</i></div><div class="fB"><span>القمر بين الشمس والأرض.</span></div></div></div></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2a1fAll">إظهار كل المعاني</button></div><div class="fCap">اضغط على البطاقة لترى المعنى.</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>لعبة: ترتيب أطوار القمر</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fGame"><div class="fPool" id="t2a1gP"><button class="fChip" type="button" data-i="5">التربيع الأخير</button><button class="fChip" type="button" data-i="2">التربيع الأول</button><button class="fChip" type="button" data-i="3">الأحدب الأول</button><button class="fChip" type="button" data-i="4">البدر</button><button class="fChip" type="button" data-i="1">الهلال الأول</button><button class="fChip" type="button" data-i="0">المحاق</button></div><div class="fSlots" id="t2a1gS"><div class="fSlot">١</div><div class="fSlot">٢</div><div class="fSlot">٣</div><div class="fSlot">٤</div><div class="fSlot">٥</div><div class="fSlot">٦</div></div><div class="fFb" id="t2a1gFb"></div><div class="fBar"><button class="fBtn ghost" type="button" id="t2a1gR">↻ إعادة الترتيب</button></div></div><div class="fCap">رتِّب أطوار القمر حسب ظهورها خلال الشهر (ص ٤٥).</div></div></div></div></section>
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>العلوم في حياتي</h2><span class="src">إثراء اختياري</span></div><div class="body"><div class="eWrap"><div class="fWrap"><div class="fApply"><div class="fBox cool"><h4>راصد القمر</h4><p>ارسم شكل القمر كلَّ ليلةٍ لمدة أسبوع، ولاحظ كيف يتغيَّر.</p></div><div class="fBox warm"><h4>ساعة الظل</h4><p>قِس ظلَّ عمودٍ في فناء المدرسة صباحًا وظهرًا، وقارن الطولين.</p></div><div class="fBox "><h4>سلامتي أولًا</h4><p>لا أنظر إلى الشمس مباشرةً أبدًا، حتى بالنظَّارات الشمسية.</p></div></div></div></div></div></section>
+<!--ENRICH2-SLIDES-END-->
+<!--ADDONS-F2-->
+<section class="slide eSlide"><div class="head"><span class="tag">إثراء اختياري</span><h2>أُقَيِّمُ تَعَلُّمِي</h2><span class="src">تقييم ذاتي</span></div><div class="body"><div class="eWrap"><div class="saBox"><div style="font-size:25px;color:var(--ink2);margin-bottom:6px">أَخْتَارُ لِكُلِّ هَدَفٍ مَا يُنَاسِبُنِي بِصِدْقٍ:</div><div class="saRow"><span class="saT">أفسِّر حدوث الليل والنهار بدوران الأرض حول محورها.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصف الحركة الظاهرية للشمس وتغيُّر طول الظل.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أفسِّر حدوث الفصول الأربعة بميل محور الأرض ودورانها حول الشمس.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أصف القمر وأقارنه بالأرض، وأذكر أطواره.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saRow"><span class="saT">أفرِّق بين خسوف القمر وكسوف الشمس، وأتبع قواعد السلامة.</span><button type="button" data-l="0">أَتْقَنْتُهُ</button><button type="button" data-l="1">أَحْتَاجُ مُرَاجَعَةً</button><button type="button" data-l="2">لَمْ أَفْهَمْهُ بَعْدُ</button></div><div class="saSum">أُقَيِّمُ نَفْسِي فِي كُلِّ هَدَفٍ.</div></div></div></div></section>
+<section class="slide endS"><div class="body center" style="justify-content:center">
+<h1>انْتَهَى الدَّرْسُ</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الرابع الابتدائي — الجزء الثاني من المقرر<br>الوحدة الخامسة: الفضاء · الفصل السابع: النظام الشمسي والفضاء · الدرس الأول: الأرض والشمس والقمر<br>المصدر: كتاب الطالب، صفحات الكتاب: ٣٥ – ٤٩ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+  }
+  function next(){ show(i+1); }
+  function prev(){ show(i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+})();
+
+</script>
+<!--ENRICH-JS-START--><script>
+
+var ERT = (function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id){ return document.getElementById(id); }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  function hotspots(rootId, infoId, map, dflt){
+    var root = $(rootId); if(!root) return;
+    var inf = $(infoId);
+    var gs = root.querySelectorAll('.eHot');
+    Array.prototype.forEach.call(gs, function(g){
+      g.addEventListener('click', function(){
+        Array.prototype.forEach.call(gs, function(x){ x.classList.remove('sel'); });
+        g.classList.add('sel');
+        var k = g.getAttribute('data-k');
+        if(inf) inf.innerHTML = map[k] || dflt || '';
+      });
+    });
+  }
+
+  function flow(cfg){
+    var host = $(cfg.svg); if(!host) return null;
+    var layer = document.createElementNS(NS,'g');
+    layer.setAttribute('class','eTokLayer');
+    host.appendChild(layer);
+    var toks = [], built = false;
+    function build(){
+      if(built) return; built = true;
+      cfg.items.forEach(function(it){
+        var p = host.querySelector('#'+it.path); if(!p) return;
+        var L = 0;
+        try { L = p.getTotalLength(); } catch(e){ L = 0; }
+        if(!L) return;
+        var n = it.n || 3;
+        for(var k=0;k<n;k++){
+          var c = document.createElementNS(NS,'circle');
+          c.setAttribute('r', it.r || 9);
+          c.setAttribute('fill', it.color || '#ffffff');
+          c.setAttribute('stroke', 'rgba(0,0,0,.22)');
+          c.setAttribute('stroke-width', '2');
+          c.setAttribute('opacity', '0');
+          layer.appendChild(c);
+          toks.push({el:c, path:p, L:L, t:(k/n), dur:(it.dur||3200)});
+        }
+      });
+    }
+    var raf = null, last = 0, running = false;
+    function step(ts){
+      if(!last) last = ts;
+      var dt = ts - last; last = ts;
+      if(dt > 120) dt = 16;
+      for(var i=0;i<toks.length;i++){
+        var t = toks[i];
+        t.t += dt / t.dur;
+        while(t.t > 1) t.t -= 1;
+        var pt = t.path.getPointAtLength(t.L * t.t);
+        t.el.setAttribute('cx', pt.x);
+        t.el.setAttribute('cy', pt.y);
+        t.el.setAttribute('opacity','1');
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function play(){ build(); if(running) return; running = true; last = 0; raf = requestAnimationFrame(step); }
+    function stop(){ running = false; if(raf) cancelAnimationFrame(raf); raf = null;
+      toks.forEach(function(t){ t.el.setAttribute('opacity','0'); }); }
+    var api = {play:play, stop:stop, toggle:function(){ running ? stop() : play(); }};
+    if(cfg.btn){ var b = $(cfg.btn); if(b) b.addEventListener('click', function(){
+        api.toggle(); b.textContent = running ? '⏸ إيقاف الحركة' : '▶ تشغيل الحركة'; }); }
+    autoOnSlide(host, api);
+    return api;
+  }
+
+  function autoOnSlide(el, api){
+    var s = slideOf(el); if(!s) return;
+    if(s.classList.contains('on')) api.play();
+    var mo = new MutationObserver(function(){
+      if(s.classList.contains('on')) api.play(); else api.stop();
+    });
+    mo.observe(s, {attributes:true, attributeFilter:['class']});
+  }
+
+  function stepper(cfg){
+    var pillsBox = $(cfg.pills), inf = $(cfg.info), host = $(cfg.svg);
+    var i = 0, n = cfg.stages.length;
+    var pills = pillsBox ? pillsBox.querySelectorAll('.eStepPill') : [];
+    function render(){
+      var st = cfg.stages[i];
+      Array.prototype.forEach.call(pills, function(p, k){ p.classList.toggle('on', k === i); });
+      if(inf) inf.innerHTML = '<span><b>' + st[1] + '</b> — ' + st[2] + '</span>';
+      if(host){
+        Array.prototype.forEach.call(host.querySelectorAll('.eHot'), function(g){
+          g.classList.toggle('sel', g.getAttribute('data-k') === st[0]);
+        });
+      }
+    }
+    function go(k){ i = (k + n) % n; render(); }
+    if(cfg.next){ var bn = $(cfg.next); if(bn) bn.addEventListener('click', function(){ go(i+1); }); }
+    if(cfg.prev){ var bp = $(cfg.prev); if(bp) bp.addEventListener('click', function(){ go(i-1); }); }
+    Array.prototype.forEach.call(pills, function(p, k){ p.addEventListener('click', function(){ go(k); }); });
+    render();
+    return {go:go};
+  }
+
+  return {hotspots:hotspots, flow:flow, stepper:stepper, $:$};
+})();
+
+ERT.hotspots('t2a1aSvgHost','t2a1aInfo',{'sun':'<span><b>الشمس</b> — مصدر الضوء؛ تُضيء دائمًا <b>نصف الكرة الأرضية</b> المواجه لها.</span>','axis':'<span><b>محور الأرض</b> — خطٌّ وهميٌّ من القطب الشمالي إلى الجنوبي، تدور الأرض حوله <b>نحو الشرق</b>.</span>','day':'<span><b>النهار</b> — الجهة المواجهة للشمس؛ ومع الدوران تنتقل كل منطقةٍ من النهار إلى الليل.</span>','night':'<span><b>الليل</b> — الجهة البعيدة عن الشمس؛ وتستغرق الدورة الكاملة <b>٢٤ ساعة</b> — دورة الأرض اليومية.</span>'},'');
+ERT.stepper({pills:'t2a1aPills', info:'t2a1aInfo', svg:'t2a1aSvgHost', next:'t2a1aNext', prev:'t2a1aPrev', stages:[['sun','الشمس','مصدر الضوء؛ تُضيء دائمًا <b>نصف الكرة الأرضية</b> المواجه لها.'],['axis','محور الأرض','خطٌّ وهميٌّ من القطب الشمالي إلى الجنوبي، تدور الأرض حوله <b>نحو الشرق</b>.'],['day','النهار','الجهة المواجهة للشمس؛ ومع الدوران تنتقل كل منطقةٍ من النهار إلى الليل.'],['night','الليل','الجهة البعيدة عن الشمس؛ وتستغرق الدورة الكاملة <b>٢٤ ساعة</b> — دورة الأرض اليومية.']]});
+ERT.flow({svg:'t2a1aSvgHost', btn:'t2a1aPlay', items:[{path:'t2a1apSpin', color:'#FFFFFF', r:11, n:1, dur:6000}]});
+(function(){var c='t2a1e';function $(i){return document.getElementById(c+i);}if(!$('T'))return;function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:(s[i]=='.'?'٫':s[i]);}return o;}
+function go(){var h=+$('T').value,f=(h-7)/10,ang=Math.PI*f,sx=500-Math.cos(ang)*430,sy=260-Math.sin(ang)*220,el=Math.max(8,Math.sin(ang)*80);
+$('S').setAttribute('cx',sx);$('S').setAttribute('cy',sy);$('L').setAttribute('x1',sx);$('L').setAttribute('y1',sy);$('L').setAttribute('x2',500);$('L').setAttribute('y2',130);
+var len=Math.min(450,135/Math.tan(el*Math.PI/180)),dir=sx<500?1:-1;$('Sh').setAttribute('points','490,270 510,270 '+(500+dir*len)+',276 '+(500+dir*len)+',266');
+var hh=Math.floor(h),mm=h%1?'٣٠':'٠٠';$('V').textContent='الساعة '+ar(hh)+':'+mm;$('X').textContent=len>250?'ظلٌّ طويل (الشمس منخفضة)':len<80?'ظلٌّ قصير (الشمس مرتفعة قرب الظهر)':'ظلٌّ متوسط';}
+$('T').addEventListener('input',go);go();})();
+ERT.hotspots('t2a1bSvgHost','t2a1bInfo',{'summer':'<span><b>الصيف</b> — يميل النصف الشمالي <b>نحو الشمس</b>؛ فتسقط الأشعة بزوايا كبيرة وتتركَّز الطاقة.</span>','autumn':'<span><b>الخريف</b> — تكون الشمس بين موقعَيها في الصيف والشتاء؛ فتعتدل الأشعة.</span>','winter':'<span><b>الشتاء</b> — يميل النصف الشمالي <b>بعيدًا عن الشمس</b>؛ فتتوزَّع الأشعة على مساحةٍ أكبر وتقلُّ الطاقة.</span>','spring':'<span><b>الربيع</b> — اعتدالٌ آخر بين الشتاء والصيف.</span>'},'');
+ERT.stepper({pills:'t2a1bPills', info:'t2a1bInfo', svg:'t2a1bSvgHost', next:'t2a1bNext', prev:'t2a1bPrev', stages:[['summer','الصيف','يميل النصف الشمالي <b>نحو الشمس</b>؛ فتسقط الأشعة بزوايا كبيرة وتتركَّز الطاقة.'],['autumn','الخريف','تكون الشمس بين موقعَيها في الصيف والشتاء؛ فتعتدل الأشعة.'],['winter','الشتاء','يميل النصف الشمالي <b>بعيدًا عن الشمس</b>؛ فتتوزَّع الأشعة على مساحةٍ أكبر وتقلُّ الطاقة.'],['spring','الربيع','اعتدالٌ آخر بين الشتاء والصيف.']]});
+ERT.flow({svg:'t2a1bSvgHost', btn:'t2a1bPlay', items:[{path:'t2a1bpOrb', color:'#7EC1E8', r:14, n:1, dur:14000}]});
+
+(function(){
+  var c='t2a1c', cx=430, cy=245, R=150;
+  function $(i){return document.getElementById(c+i);}
+  if(!$('R')) return;
+  function ar(x){var s=String(x),o='';for(var i=0;i<s.length;i++){var d=s.charCodeAt(i)-48;o+=(d>=0&&d<=9)?'٠١٢٣٤٥٦٧٨٩'[d]:s[i];}return o;}
+  var N=[[1,2,'المحاق','القمر بين الأرض والشمس؛ نصفه المضاء بعيدٌ عنا فلا نراه.'],[3,6,'الهلال الأول','يظهر جزءٌ صغيرٌ مضاءٌ من اليمين ويزداد.'],
+         [7,10,'التربيع الأول','نرى نصف قرص القمر الأيمن مضاءً.'],[11,14,'الأحدب الأول','يصبح الجزء الأكبر من النصف المضاء مرئيًّا.'],
+         [15,16,'البدر','الأرض بين القمر والشمس؛ نرى النصف المضاء كلَّه.'],[17,21,'الأحدب الأخير','تبدأ الأطوار المتناقصة؛ الجزء المضاء عن اليسار.'],
+         [22,25,'التربيع الأخير','نرى النصف الأيسر من القرص مضاءً.'],[26,29,'الهلال الأخير','يصغر الجزء المضاء حتى يعود المحاق.']];
+  function name(d){for(var i=0;i<N.length;i++) if(d>=N[i][0]&&d<=N[i][1]) return N[i]; return N[0];}
+  function draw(d){
+    var f=(d-1)/29.5, a=Math.PI+2*Math.PI*f;          // القمر يبدأ بين الأرض والشمس (يسار)
+    var mx=cx+Math.cos(a)*R*-1, my=cy+Math.sin(a)*R*-1;
+    mx=cx-Math.cos(2*Math.PI*f)*R; my=cy-Math.sin(2*Math.PI*f)*R*-1;
+    $('Mo').setAttribute('cx',mx); $('Mo').setAttribute('cy',my);
+    $('Ms').setAttribute('d','M'+mx+' '+(my-22)+' A 22 22 0 0 1 '+mx+' '+(my+22)+' Z');
+    var k=Math.cos(2*Math.PI*f), r=120, X=1040, Y=230;   // k=1 محاق ، k=-1 بدر
+    var rx=Math.abs(k)*r, waxing=f<0.5, sweep;
+    var p;
+    if(waxing){ p='M'+X+' '+(Y-r)+' A '+r+' '+r+' 0 0 1 '+X+' '+(Y+r)+' A '+rx+' '+r+' 0 0 '+(k>0?0:1)+' '+X+' '+(Y-r)+' Z'; }
+    else      { p='M'+X+' '+(Y-r)+' A '+r+' '+r+' 0 0 0 '+X+' '+(Y+r)+' A '+rx+' '+r+' 0 0 '+(k>0?1:0)+' '+X+' '+(Y-r)+' Z'; }
+    $('View').setAttribute('d',p);
+    var n=name(d); $('D').textContent='اليوم '+ar(d);
+    $('I').innerHTML='<span><b>'+n[2]+'</b> — '+n[3]+'</span>';
+  }
+  $('R').addEventListener('input',function(){draw(+this.value);});
+  var iv=null;
+  $('A').addEventListener('click',function(){
+    if(iv){clearInterval(iv);iv=null;this.textContent='▶ تشغيل الشهر';return;}
+    var b=this; b.textContent='⏸ إيقاف';
+    iv=setInterval(function(){var v=+$('R').value+1; if(v>29)v=1; $('R').value=v; draw(v);},450);
+  });
+  draw(1);
+})();
+ERT.hotspots('t2a1dSvgHost','t2a1dInfo',{'solar':'<span><b>كسوف الشمس</b> — يمرُّ القمر بين الشمس والأرض فتمرُّ الأرض في <b>ظلِّ القمر</b>؛ ولا يحدث إلا والقمر <b>محاق</b>.</span>','lunar':'<span><b>خسوف القمر</b> — تقع الأرض بين الشمس والقمر فيمرُّ القمر في <b>ظلِّ الأرض</b>؛ ولا يحدث إلا والقمر <b>بدر</b>، ويبدو محمرًّا معتمًا.</span>'},'');
+ERT.stepper({pills:'t2a1dPills', info:'t2a1dInfo', svg:'t2a1dSvgHost', next:'t2a1dNext', prev:'t2a1dPrev', stages:[['solar','كسوف الشمس','يمرُّ القمر بين الشمس والأرض فتمرُّ الأرض في <b>ظلِّ القمر</b>؛ ولا يحدث إلا والقمر <b>محاق</b>.'],['lunar','خسوف القمر','تقع الأرض بين الشمس والقمر فيمرُّ القمر في <b>ظلِّ الأرض</b>؛ ولا يحدث إلا والقمر <b>بدر</b>، ويبدو محمرًّا معتمًا.']]});
+
+</script><!--ENRICH-JS-END-->
+<!--ENRICH2-JS-START--><script>
+
+var EG = (function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function ar(x){ var s=String(x), o=''; for(var i=0;i<s.length;i++){ o += '٠١٢٣٤٥٦٧٨٩'[s.charCodeAt(i)-48]; } return o; }
+  function slideOf(el){ while(el && !(el.classList && el.classList.contains('slide'))) el = el.parentNode; return el; }
+
+  /* ---- بطاقات المفردات: اضغط لتقلب ---- */
+  function flash(boxId){
+    var b = $(boxId); if(!b) return;
+    Array.prototype.forEach.call(b.querySelectorAll('.fCard'), function(c){
+      c.addEventListener('click', function(){ c.classList.toggle('on'); });
+    });
+    var all = $(boxId+'All');
+    if(all) all.addEventListener('click', function(){
+      var cards = b.querySelectorAll('.fCard');
+      var anyOff = Array.prototype.some.call(cards, function(c){ return !c.classList.contains('on'); });
+      Array.prototype.forEach.call(cards, function(c){ c.classList.toggle('on', anyOff); });
+      all.textContent = anyOff ? 'إخفاء المعاني' : 'إظهار كل المعاني';
+    });
+  }
+
+  /* ---- صواب أم خطأ ---- */
+  function tf(cfg){
+    var q = $(cfg.q), fb = $(cfg.fb), sc = $(cfg.score), bt = $(cfg.btnT), bf = $(cfg.btnF), rs = $(cfg.reset);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0;
+    function show(){
+      if(i >= D.length){
+        q.textContent = 'انتهى النشاط — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+        fb.textContent = ok === D.length ? 'ممتاز! إجاباتك كلُّها صحيحة.' : 'أعد المحاولة لتحسين نتيجتك.';
+        fb.className = 'fFb ok';
+        bt.disabled = bf.disabled = true; return;
+      }
+      q.textContent = D[i][0]; fb.textContent = ''; fb.className = 'fFb';
+      bt.disabled = bf.disabled = false;
+    }
+    function ans(v){
+      if(i >= D.length) return;
+      var right = (D[i][1] === 'T');
+      if(v === right){ ok++; fb.textContent = '✔ صحيح — ' + D[i][2]; fb.className = 'fFb ok'; }
+      else { fb.textContent = '✖ غير صحيح — ' + D[i][2]; fb.className = 'fFb no'; }
+      i++; sc.textContent = 'النتيجة: ' + ar(ok) + ' / ' + ar(D.length);
+      bt.disabled = bf.disabled = true;
+      setTimeout(show, 1500);
+    }
+    bt.addEventListener('click', function(){ ans(true); });
+    bf.addEventListener('click', function(){ ans(false); });
+    if(rs) rs.addEventListener('click', function(){ i=0; ok=0; sc.textContent='النتيجة: ٠ / '+ar(D.length); show(); });
+    sc.textContent = 'النتيجة: ٠ / ' + ar(D.length);
+    show();
+  }
+
+  /* ---- رتِّب الخطوات ---- */
+  function order(cfg){
+    var pool = $(cfg.pool), slots = $(cfg.slots), fb = $(cfg.fb), rs = $(cfg.reset);
+    if(!pool) return;
+    var need = 0, total = cfg.n;
+    function reset(){
+      need = 0;
+      Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){ c.classList.remove('used','bad'); });
+      Array.prototype.forEach.call(slots.querySelectorAll('.fSlot'), function(s, k){
+        s.classList.remove('full'); s.textContent = ar(k+1);
+      });
+      fb.textContent = 'اضغط الخطوات بالترتيب الصحيح.'; fb.className = 'fFb';
+    }
+    Array.prototype.forEach.call(pool.querySelectorAll('.fChip'), function(c){
+      c.addEventListener('click', function(){
+        var idx = parseInt(c.getAttribute('data-i'), 10);
+        if(idx === need){
+          c.classList.add('used');
+          var s = slots.querySelectorAll('.fSlot')[need];
+          s.classList.add('full'); s.textContent = c.textContent;
+          need++;
+          if(need === total){ fb.textContent = '✔ أحسنت! الترتيب صحيحٌ كاملًا.'; fb.className = 'fFb ok'; }
+          else { fb.textContent = '✔ خطوةٌ صحيحة — تابع.'; fb.className = 'fFb ok'; }
+        } else {
+          c.classList.add('bad'); fb.textContent = '✖ ليست هذه الخطوة التالية، فكِّر مرةً أخرى.'; fb.className = 'fFb no';
+          setTimeout(function(){ c.classList.remove('bad'); }, 700);
+        }
+      });
+    });
+    if(rs) rs.addEventListener('click', reset);
+    reset();
+  }
+
+  /* ---- تحدي الوقت ---- */
+  function timed(cfg){
+    var q = $(cfg.q), opts = $(cfg.opts), fb = $(cfg.fb), tm = $(cfg.timer), sc = $(cfg.score),
+        st = $(cfg.start);
+    if(!q) return;
+    var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;
+    function paint(){
+      if(i >= D.length){ finish('انتهت الأسئلة'); return; }
+      q.textContent = D[i][0];
+      opts.innerHTML = '';
+      D[i][1].forEach(function(t, k){
+        var b = document.createElement('button');
+        b.className = 'fOpt'; b.type = 'button'; b.textContent = t;
+        b.addEventListener('click', function(){ pick(k, b); });
+        opts.appendChild(b);
+      });
+      fb.textContent = '';
+    }
+    function pick(k, b){
+      if(!run) return;
+      var right = D[i][2];
+      if(k === right){ ok++; b.classList.add('ok'); fb.textContent = '✔ صحيح'; fb.className = 'fFb ok'; }
+      else { b.classList.add('no'); opts.children[right].classList.add('ok'); fb.textContent = '✖ الصحيح موضَّحٌ بالأخضر'; fb.className = 'fFb no'; }
+      sc.textContent = 'النقاط: ' + ar(ok);
+      Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; });
+      i++;
+      setTimeout(function(){ if(run) paint(); }, 800);
+    }
+    function finish(msg){
+      run = false; clearInterval(iv);
+      q.textContent = (msg || 'انتهى الوقت') + ' — نتيجتك ' + ar(ok) + ' من ' + ar(D.length);
+      opts.innerHTML = ''; fb.textContent = 'اضغط «ابدأ التحدي» للمحاولة مرةً أخرى.'; fb.className = 'fFb';
+      st.textContent = '↻ إعادة التحدي'; st.disabled = false;
+    }
+    st.addEventListener('click', function(){
+      i = 0; ok = 0; left = cfg.sec || 60; run = true;
+      sc.textContent = 'النقاط: ٠'; tm.textContent = 'الوقت: ' + ar(left);
+      st.disabled = true; paint();
+      clearInterval(iv);
+      iv = setInterval(function(){
+        left--; tm.textContent = 'الوقت: ' + ar(left);
+        if(left <= 0) finish('انتهى الوقت');
+      }, 1000);
+      var s = slideOf(q);
+      if(s){ var mo = new MutationObserver(function(){ if(!s.classList.contains('on') && run) finish('توقَّف التحدي'); });
+             mo.observe(s, {attributes:true, attributeFilter:['class']}); }
+    });
+    tm.textContent = 'الوقت: ' + ar(cfg.sec || 60);
+    sc.textContent = 'النقاط: ٠';
+  }
+
+  return {flash:flash, tf:tf, order:order, timed:timed};
+})();
+
+EG.flash('t2a1f');
+EG.order({pool:'t2a1gP', slots:'t2a1gS', fb:'t2a1gFb', reset:'t2a1gR', n:6});
+
+</script><!--ENRICH2-JS-END-->
+<script>
+(function(){
+  /* ---- أُقيِّمُ تعلُّمي ---- */
+  var L=['أَتْقَنْتُهُ','أَحْتَاجُ مُرَاجَعَةً','لَمْ أَفْهَمْهُ بَعْدُ'];
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.saRow button'):null;if(!b)return;
+    var row=b.parentNode;[].forEach.call(row.querySelectorAll('button'),function(x){x.classList.remove('on')});b.classList.add('on');
+    var box=row.closest('.saBox'),c=[0,0,0],n=box.querySelectorAll('.saRow').length,d=0;
+    [].forEach.call(box.querySelectorAll('.saRow button.on'),function(x){c[+x.getAttribute('data-l')]++;d++;});
+    var s=box.querySelector('.saSum');
+    s.textContent=d<n?('قَيَّمْتُ '+d+' مِنْ '+n+' أَهْدَافٍ.'):(c[2]+c[1]===0?'أَحْسَنْتَ! أَتْقَنْتَ أَهْدَافَ الدَّرْسِ كُلَّهَا.':'أُرَاجِعُ الْأَهْدَافَ الْمُلَوَّنَةَ بِالْبُرْتُقَالِيِّ وَالْأَحْمَرِ، وَأَسْأَلُ مُعَلِّمِي عَنْهَا.');
+  });
+  /* ---- أدوات المعلم: مؤقِّت واختيار طالب ---- */
+  var bar=document.getElementById('bar'),stage=document.getElementById('stage');if(!bar||!stage||document.getElementById('tPanel'))return;
+  var P=document.createElement('div');P.id='tPanel';stage.appendChild(P);
+  function mk(t,id){var b=document.createElement('button');b.type='button';b.className='tBtn';b.id=id;b.textContent=t;bar.insertBefore(b,document.getElementById('brand'));return b;}
+  var T=null,left=0,N=30,mode='';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]});}
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return ar(m)+':'+ar(r<10?'0'+r:r);}
+  function close(){clearInterval(T);T=null;P.className='';mode='';}
+  function timer(){mode='t';P.className='show';P.innerHTML='<div class="ttl">مُؤَقِّتُ النَّشَاطِ</div><div class="big" id="tBig">'+fmt(left)+'</div><div class="row">'+
+    [1,2,3,5,10].map(function(m){return '<button type="button" data-m="'+m+'">'+ar(m)+' د</button>'}).join('')+'<button type="button" data-x="1">إغلاق</button></div>';}
+  function tick(){left--;var g=document.getElementById('tBig');if(g)g.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T);T=null;P.classList.add('done');if(g)g.textContent='انْتَهَى الْوَقْتُ';}}
+  function picker(){mode='p';P.className='show';P.innerHTML='<div class="ttl">اخْتِيَارُ طَالِبٍ (عَدَدُ الطُّلَّابِ: <b id="pN">'+ar(N)+'</b>)</div><div class="big" id="pBig">؟</div><div class="row">'+
+    '<button type="button" data-n="-5">−٥</button><button type="button" data-n="-1">−١</button><button type="button" data-n="1">+١</button><button type="button" data-n="5">+٥</button>'+
+    '<button type="button" data-go="1">اخْتَرْ رَقْمًا</button><button type="button" data-x="1">إغلاق</button></div>';}
+  mk('مُؤَقِّتٌ','bTimer').addEventListener('click',function(){if(mode==='t'){close();return;}clearInterval(T);T=null;left=0;timer();});
+  mk('اخْتِيَارُ طَالِبٍ','bPick').addEventListener('click',function(){if(mode==='p'){close();return;}clearInterval(T);T=null;picker();});
+  P.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.getAttribute('data-x')){close();return;}
+    if(b.getAttribute('data-m')){clearInterval(T);left=+b.getAttribute('data-m')*60;P.classList.remove('done');document.getElementById('tBig').textContent=fmt(left);T=setInterval(tick,1000);return;}
+    if(b.getAttribute('data-n')){N=Math.max(2,Math.min(60,N+ +b.getAttribute('data-n')));document.getElementById('pN').textContent=ar(N);return;}
+    if(b.getAttribute('data-go')){var k=0,g=document.getElementById('pBig');clearInterval(T);T=setInterval(function(){g.textContent=ar(1+Math.floor(Math.random()*N));if(++k>12){clearInterval(T);T=null;}},70);}
+  });
+})();
+</script>
+<script src="../../../../../assets/present/present.js?v=2"></script>
+</body>
+</html>
