@@ -1,6 +1,7 @@
 /* ==========================================================
-   أدوات العرض الصفّي — الإصدار ٢
-   ١) وضع العرض البعيد: تكبير نصوص الشريحة بقدر ما تتسع (بثلاث درجات قابلة للضبط)
+   أدوات العرض الصفّي — الإصدار ٣
+   ١) وضع العرض البعيد: تكبير نصوص الشريحة بقدر ما تتسع (بأربع درجات قابلة للضبط)
+      • القياس على النص نفسه لا على إطار الشريحة، وما زاد عن الشاشة يُمرَّر ولا يختفي.
    ٢) العدسة:
       • الضغط على نص  ← «قارئ الفقرة»: تُعرض الفقرة كاملة مكبّرة وتُعاد صياغة
         أسطرها لتملأ الشاشة، فلا ينقطع السطر أبدًا، مع التنقل بين الفقرات.
@@ -13,6 +14,8 @@ try{
   var stage=document.getElementById('stage'), vp=document.getElementById('viewport'),
       bar=document.getElementById('bar');
   if(!stage||!vp||!bar||window.__pv2) return;
+  var root=document.documentElement;
+  function reading(){ return root.classList.contains('lx-read'); }
   window.__pv2=true;
   var slides=[].slice.call(document.querySelectorAll('.slide'));
   if(!slides.length) return;
@@ -43,6 +46,7 @@ try{
     G.S0=Math.min(G.vw/G.lw, G.vh/G.lh);
   }
   function apply(anim){
+    if(reading()){ if(stage.style.transform){ stage.style.transform=''; } lastT=''; return; }
     geom();
     var z=(mode==='zoom')?lens:1, S=G.S0*z, W=G.lw*S, H=G.lh*S, tx, ty;
     if(z>1){
@@ -63,6 +67,7 @@ try{
   }
   /* بعض الدروس تعيد ضبط التحويل عند ملء الشاشة؛ نستعيد تحويلنا فورًا */
   new MutationObserver(function(){
+    if(reading()) return;
     if(stage.style.transform!==lastT || stage.style.transformOrigin.indexOf('0')!==0) apply(false);
   }).observe(stage,{attributes:true,attributeFilter:['style']});
   function later(){ apply(false); setTimeout(function(){apply(false);},160); setTimeout(function(){apply(false);},420); }
@@ -108,37 +113,57 @@ try{
     var n=sl.querySelectorAll('[data-pvb]');
     for(var i=0;i<n.length;i++){ n[i].style.fontSize=''; n[i].style.lineHeight=''; }
   }
+  /* هل يتسع محتوى الشريحة كاملًا؟ المتن حاوية قابلة للتمرير، فارتفاع محتواها قياس صادق للنص */
+  function bodyOf(sl){ var k=sl.children; for(var i=0;i<k.length;i++) if(k[i].classList.contains('body')) return k[i]; return null; }
   function fits(sl){
-    var cs=getComputedStyle(sl), r=sl.getBoundingClientRect(), sc=(r.width/(sl.offsetWidth||1600))||1;
-    var k=sl.children, top=Infinity, bot=-Infinity, lef=Infinity, rig=-Infinity;
+    var b=bodyOf(sl);
+    if(b) return b.scrollHeight<=b.clientHeight+3 && b.scrollWidth<=b.clientWidth+3 && b.clientHeight>120;
+    var r=sl.getBoundingClientRect(), sc=(r.width/(sl.offsetWidth||1600))||1, k=sl.children, tol=2*sc;
     for(var i=0;i<k.length;i++){
       if(getComputedStyle(k[i]).display==='none') continue;
-      var b=k[i].getBoundingClientRect(); if(!b.width&&!b.height) continue;
-      if(b.top<top) top=b.top; if(b.bottom>bot) bot=b.bottom;
-      if(b.left<lef) lef=b.left; if(b.right>rig) rig=b.right;
-      /* محتوى داخلي فائض عن حاويته */
+      var q=k[i].getBoundingClientRect(); if(!q.width&&!q.height) continue;
+      if(q.top<r.top-tol||q.bottom>r.bottom-72*sc||q.left<r.left-tol||q.right>r.right+tol) return false;
       if(k[i].scrollHeight>k[i].clientHeight+3 && getComputedStyle(k[i]).overflowY!=='visible') return false;
     }
-    if(top===Infinity) return true;
-    var tol=2*sc,
-        aT=r.top+parseFloat(cs.paddingTop)*sc, aB=r.bottom-parseFloat(cs.paddingBottom)*sc,
-        aL=r.left+parseFloat(cs.paddingLeft)*sc, aR=r.right-parseFloat(cs.paddingRight)*sc;
-    return top>=aT-tol && bot<=aB+tol && lef>=aL-tol && rig<=aR+tol;
+    return true;
+  }
+  /* إن ضاق المكان: نضمّ الفراغات أولًا، ثم تصغير طفيف لا يتجاوز ١٤٪، وما زاد يُمرَّر داخل الشريحة ولا يختفي.
+     البعيد: أكبر درجة تتسع، ولا تقلّ عن ١٫١٥. */
+  var FARMIN=1.15;
+  function snug(sl,on){
+    if(sl.classList.contains('pv-snug')===!!on) return; clearF(sl); sl.classList.toggle('pv-snug',!!on);
+    var n=sl.querySelectorAll('ul.list[style*="font-size"] li,ul.list[style*="font-size"] li *');
+    for(var i=0;i<n.length;i++){ n[i].removeAttribute('data-pvb'); n[i].removeAttribute('data-pvl'); }
   }
   function tune(sl){
-    if(!sl) return;
-    if(!far){ clearF(sl); sl.removeAttribute('data-pvf'); return; }
-    if(!sl.classList.contains('on')) return;
-    var f=LEVELS[fl];
-    while(f>1.001){ setF(sl,f); if(fits(sl)) break; f-=0.05; }
-    if(f<=1.001){ clearF(sl); f=1; }
+    if(!sl||reading()||!sl.classList.contains('on')) return;
+    var f=1, g, pass; snug(sl,false); clearF(sl);
+    if(!far){
+      if(!fits(sl)){
+        snug(sl,true);
+        if(!fits(sl)){
+          for(g=0.95; g>0.855; g-=0.045){ setF(sl,g); if(fits(sl)){ f=g; break; } }
+          if(f===1) clearF(sl);
+        }
+      }
+    } else {
+      for(pass=0; pass<2; pass++){
+        if(pass) snug(sl,true);
+        f=LEVELS[fl];
+        while(f>FARMIN+0.001){ setF(sl,f); if(fits(sl)) break; f-=0.05; }
+        if(f<=FARMIN+0.001){ f=Math.min(FARMIN,LEVELS[fl]); setF(sl,f); }
+        if(fits(sl)) break;
+      }
+    }
     sl.setAttribute('data-pvf', f.toFixed(2));
+    document.dispatchEvent(new CustomEvent('pv:tuned',{detail:{slide:sl,f:f}}));
     return f;
   }
-  function retuneAll(){ for(var i=0;i<slides.length;i++){ slides[i].removeAttribute('data-pvf'); clearF(slides[i]); } }
+  function retuneAll(){ for(var i=0;i<slides.length;i++){ slides[i].removeAttribute('data-pvf'); snug(slides[i],false); clearF(slides[i]); } }
   function farMsg(f){
     var lvl=['خفيف','متوسط','كبير','أقصى'][fl];
-    say('العرض البعيد: '+lvl+(f&&f<LEVELS[fl]-0.01?' — كُبِّر النص ×'+ar(f.toFixed(2))+' بقدر ما تتسع الشريحة':''));
+    var b=active()&&bodyOf(active()), more=b&&b.scrollHeight>b.clientHeight+3;
+    say('العرض البعيد: '+lvl+(f&&f<LEVELS[fl]-0.01?' — كُبِّر النص ×'+ar(f.toFixed(2))+(more?' ومرّر لرؤية الباقي':' بقدر ما تتسع الشريحة'):''));
   }
   function setFar(on,quiet){
     far=!!on;
@@ -500,7 +525,7 @@ try{
       else if(k==='-'||k==='_'){ stop(); readScale(-1); }
       return;
     }
-    if(mode==='off' && !e.ctrlKey && !e.altKey && !e.metaKey){
+    if(mode==='off' && !reading() && !e.ctrlKey && !e.altKey && !e.metaKey){
       if(e.code==='KeyZ'){ stop(); armLens(); }
       else if(e.code==='KeyB'){ stop(); setFar(!far); }
     }
@@ -537,7 +562,7 @@ try{
       var t=m[i].target;
       if(t.classList && t.classList.contains('slide') && t.classList.contains('on')){
         if(mode!=='off'){ setMode('off'); apply(false); }
-        if(far && t.getAttribute('data-pvf')===null) tune(t);
+        if(t.getAttribute('data-pvf')===null) tune(t);
       }
     }
   });
@@ -545,6 +570,9 @@ try{
 
   /* ============ البدء ============ */
   apply(false);
-  if(ls('pvFar')==='1') setFar(true,true);
-}catch(err){ if(window.console) console.warn('present v2:', err); }
+  if(ls('pvFar')==='1') setFar(true,true); else tune(active());
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ retuneAll(); tune(active()); });
+  window.PV={say:say,tune:tune,retune:function(){ retuneAll(); tune(active()); },apply:apply,later:later,blocksOf:blocksOf,bodyOf:bodyOf,
+    baseSize:baseSize,clearF:clearF,fits:fits,snug:snug,setF:setF,isFar:function(){return far;},setFar:setFar,closeLens:function(){ if(mode!=='off') closeLens(); },mode:function(){return mode;},ar:ar};
+}catch(err){ if(window.console) console.warn('present v3:', err); }
 })();
