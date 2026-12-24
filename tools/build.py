@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""بناء منصة العلوم: يضيف إلى كل درس نواتج التعلم والأسئلة والتنقل والمعاينة.
-آمن للتكرار: يحذف ما أضافه سابقًا بين العلامات LX ثم يعيد بناءه.
-الاستعمال: python3 tools/build.py <جذر الموقع>"""
-import re,sys,os,json,random,html,hashlib,glob
+"""بناء منصة العلوم: يضيف إلى كل درس نواتج التعلم والأسئلة ومحتوى الكتاب، ويرتبه على أربع حصص.
+آمن للتكرار: يقرأ الدروس الأصلية من tools/base.tar.xz ويكتب الناتج في جذر الموقع، فلا يبني فوق ناتج سابق.
+الاستعمال: python3 tools/build.py <جذر الموقع> [أرقام دروس]"""
+import re,sys,os,json,random,html,hashlib,glob,tarfile
 from urllib.parse import quote
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'..'))
 ONLY=set(sys.argv[2].split(',')) if len(sys.argv)>2 else None
-BASE='https://naifmutiri.github.io/science-portal/'; VER='4'; SITE='منصة العلوم'
+BASE='https://naifmutiri.github.io/science-portal/'; VER='5'; SITE='منصة العلوم'
 CAT=json.load(open(os.path.join(HERE,'catalog.json'),encoding='utf-8')); BY={c['id']:c for c in CAT}
 GN=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس']; TN=['','الأول','الثاني']
 LV={'k':'معرفة','a':'تطبيق','r':'استدلال'}
@@ -113,12 +113,12 @@ def recall_slide(c,items):
         h+=quiz_html(q,others[:pos]+[right]+others[pos:],pos,' lxPrev',f'<span class="lxFrom">{esc(strip(x["title"]) if g>2 else x["title"])}</span>')
     return sl('rev',T(g,'أسترجع','أَتَذَكَّرُ'),T(g,'ماذا أتذكّر مما تعلّمته سابقًا؟','مَاذَا أَتَذَكَّرُ؟'),T(g,'قبل أن نبدأ','قَبْلَ أَنْ نَبْدَأَ'),h,'o')
 def slides_for(c,p):
-    g=c['g']; rnd=random.Random(int(c['id'])*7+3); O=[];M=[]
-    O.append(sl('out',T(g,'نواتج التعلم','نَوَاتِجُ التَّعَلُّمِ'),T(g,'كيف أعرف أنني تعلّمت؟','كَيْفَ أَعْرِفُ أَنَّنِي تَعَلَّمْتُ؟'),T(g,'معايير النجاح','مَعَايِيرُ النَّجَاحِ'),
+    g=c['g']; rnd=random.Random(int(c['id'])*7+3); K={'q':[]}
+    K['out']=(sl('out',T(g,'نواتج التعلم','نَوَاتِجُ التَّعَلُّمِ'),T(g,'كيف أعرف أنني تعلّمت؟','كَيْفَ أَعْرِفُ أَنَّنِي تَعَلَّمْتُ؟'),T(g,'معايير النجاح','مَعَايِيرُ النَّجَاحِ'),
         '<ol class="lxOut">'+''.join(f'<li data-l="{l}">{lv(l)}<p>{rich(t)}</p></li>' for l,t in p['out'])+'</ol><p class="lxTip">'+T(g,'في نهاية الدرس أقيس نفسي على هذه النواتج في شريحة «نتيجتي».','فِي نِهَايَةِ الدَّرْسِ أَقِيسُ نَفْسِي فِي شَرِيحَةِ «نَتِيجَتِي».')+'</p>','o'))
     a,b=NAMES[int(c['id'])%len(NAMES)]; w,r,x,chk=p['mis']; two=[(a,w,0),(b,r,1)]
     if rnd.random()<.5: two=[(a,r,1),(b,w,0)]
-    M.append(sl('mis',T(g,'خطأ شائع','خَطَأٌ شَائِعٌ'),T(g,'من المصيب؟','مَنِ الْمُصِيبُ؟'),T(g,'أناقش وأقدّم دليلي','أُنَاقِشُ'),
+    K['mis']=(sl('mis',T(g,'خطأ شائع','خَطَأٌ شَائِعٌ'),T(g,'من المصيب؟','مَنِ الْمُصِيبُ؟'),T(g,'أناقش وأقدّم دليلي','أُنَاقِشُ'),
         f'<p class="lxAsk">{T(g,"أختار الرأي الذي أوافقه، وأذكر دليلي قبل أن أضغط عليه.","أَخْتَارُ الرَّأْيَ الصَّحِيحَ، وَأَقُولُ لِمَاذَا.")}</p><div class="lxTalk">'+''.join(f'<button type="button" class="lxSay" data-ok="{ok}"><span class="who">{avatar(k)}{n}</span><span class="say">«{rich(t)}»</span></button>' for k,(n,t,ok) in enumerate(two))+
         f'</div><div class="lxWhy" role="status"><p><b>{T(g,"التفسير العلمي","التَّفْسِيرُ")}:</b> {rich(x)}</p><p><b>{T(g,"كيف نتحقق؟","كَيْفَ نَتَأَكَّدُ؟")}</b> {rich(chk)}</p></div>','p'))
     qs=[]
@@ -132,11 +132,11 @@ def slides_for(c,p):
         if not q['fig'] and j<nq and not qs[j][0]['fig'] and len(strip(q['q']+''.join(q['op'])+qs[j][0]['q']+''.join(qs[j][0]['op'])))<(330 if g>2 else 170): grp.append(qs[j][1]); j+=1
         ttl=(T(g,'أطبّق ما تعلّمت','أُطَبِّقُ مَا تَعَلَّمْتُ') if q['l']!='r' else T(g,'أستدلّ وأفسّر','أُفَكِّرُ وَأُفَسِّرُ'))
         src=(f'سؤال {ar(i+1)}' if len(grp)==1 else f'سؤال {ar(i+1)} و{ar(i+2)}')+f' من {ar(nq)}'
-        M.append(sl('q',T(g,'أطبّق وأستدل','أُطَبِّقُ'),ttl,src,''.join(grp),'p' if k<2 else '')); i=j; k+=1
-    M.append(sl('up',T(g,'تحدٍّ','تَحَدٍّ'),T(g,'أفكّر كالعلماء','أُفَكِّرُ كَالْعُلَمَاءِ'),T(g,'إثراء للمتمكّنين','إِثْرَاءٌ'),f'<div class="qa"><p class="q">{rich(p["up"][0])}</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">{T(g,"إجابة مقترحة","إِجَابَةٌ مُقْتَرَحَةٌ")}</span>{rich(p["up"][1])}</div></div>'))
-    M.append(sl('res',T(g,'نتيجتي','نَتِيجَتِي'),T(g,'أين أنا الآن؟ وما خطوتي التالية؟','أَيْنَ أَنَا الْآنَ؟'),T(g,'لا تُرسل إلى أحد','تَبْقَى فِي جِهَازِي'),'<div class="lxResBox" style="width:100%;display:flex;flex-direction:column;gap:18px"><div class="lxNext">أجب عن أسئلة التقويم وأسئلة التطبيق والاستدلال لتظهر نتيجتك هنا.</div></div>','c',f' data-fix="{html.escape(p["fix"],quote=True)}"'))
-    M.append(sl('home',T(g,'للأسرة','لِلْأُسْرَةِ'),'اسألوا ابنكم وجرّبوا معه','امتداد التعلم في المنزل',f'<div class="lxHome"><div><h3>اسألوه</h3><p>• {rich(p["home"][0])}</p><p>• {rich(p["home"][1])}</p></div><div class="do"><h3>جرّبوا معًا</h3><p>{rich(p["home"][2])}</p></div></div><p class="lxTip">لا يلزم أن تعرفوا الإجابة: دعوه يشرح لكم، ثم اسألوه «كيف عرفت؟».</p>'))
-    return ''.join(O),''.join(M)
+        K['q'].append(sl('q',T(g,'أطبّق وأستدل','أُطَبِّقُ'),ttl,src,''.join(grp),'p' if k<2 else '')); i=j; k+=1
+    K['up']=(sl('up',T(g,'تحدٍّ','تَحَدٍّ'),T(g,'أفكّر كالعلماء','أُفَكِّرُ كَالْعُلَمَاءِ'),T(g,'إثراء للمتمكّنين','إِثْرَاءٌ'),f'<div class="qa"><p class="q">{rich(p["up"][0])}</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">{T(g,"إجابة مقترحة","إِجَابَةٌ مُقْتَرَحَةٌ")}</span>{rich(p["up"][1])}</div></div>'))
+    K['res']=(sl('res',T(g,'نتيجتي','نَتِيجَتِي'),T(g,'أين أنا الآن؟ وما خطوتي التالية؟','أَيْنَ أَنَا الْآنَ؟'),T(g,'لا تُرسل إلى أحد','تَبْقَى فِي جِهَازِي'),'<div class="lxResBox" style="width:100%;display:flex;flex-direction:column;gap:18px"><div class="lxNext">أجب عن أسئلة التقويم وأسئلة التطبيق والاستدلال لتظهر نتيجتك هنا.</div></div>','c',f' data-fix="{html.escape(p["fix"],quote=True)}"'))
+    K['home']=(sl('home',T(g,'للأسرة','لِلْأُسْرَةِ'),'اسألوا ابنكم وجرّبوا معه','امتداد التعلم في المنزل',f'<div class="lxHome"><div><h3>اسألوه</h3><p>• {rich(p["home"][0])}</p><p>• {rich(p["home"][1])}</p></div><div class="do"><h3>جرّبوا معًا</h3><p>{rich(p["home"][2])}</p></div></div><p class="lxTip">لا يلزم أن تعرفوا الإجابة: دعوه يشرح لكم، ثم اسألوه «كيف عرفت؟».</p>'))
+    return K
 
 # ---------------------------------------------------------------- مسار «حصة واحدة»
 def split_slides(s):
@@ -196,9 +196,10 @@ JS=[("function next(){ show(i+1); }","function next(){ show(window.LX&&LX.step?L
     ("  fit();\n  show(0);\n})();","  fit();\n  show(0);\n  window.LXnav={show:show,index:function(){return i;},total:total,slides:slides};\n})();"),
     ("var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;","var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;\n    function mix(){ D = cfg.data.map(function(d){ var x=d[1].map(function(_,k){return k;}); for(var a=x.length-1;a>0;a--){ var b=Math.floor(Math.random()*(a+1)),t=x[a]; x[a]=x[b]; x[b]=t; } return [d[0], x.map(function(k){return d[1][k];}), x.indexOf(d[2])]; }); }"),
     ("st.addEventListener('click', function(){\n      i = 0; ok = 0;","st.addEventListener('click', function(){\n      mix(); i = 0; ok = 0;")]
-sys.path.insert(0,HERE); from fixes import FIX,NOTES,ALL; from icons import fix_icons
+sys.path.insert(0,HERE); from fixes import FIX,NOTES,ALL; from icons import fix_icons; import crowd
 def domain(c):
     g,t,u,ti=c['g'],c['t'],strip(c['unit']),strip(c['title'])
+    if c['n']==0: return ('الممارسات العلمية','الاستقصاء والتصميم')
     if u in('أرضنا','الأرض ومواردها'): return ('علوم الأرض والفضاء','نظام الأرض')
     if u=='الفضاء': return ('علوم الأرض والفضاء','الكون والنظام الشمسي')
     if u.startswith('الطقس'): return ('علوم الأرض والفضاء','نظام الأرض')
@@ -214,10 +215,20 @@ def domain(c):
     if re.search('الطاقة|الحرارة',ti): return ('العلوم الفيزيائية','الطاقة')
     return ('العلوم الفيزيائية','الحركة والقوى')
 def rel(frm,to): return quote(os.path.relpath(to,os.path.dirname(frm)).replace(os.sep,'/'))
-def build_lesson(c,p,rv=None):
-    f=os.path.join(ROOT,c['href']); s=open(f,encoding='utf-8').read(); w=c['id']
-    s=re.sub(r'<!--LX:(\w+):START-->.*?<!--LX:\1:END-->\n?','',s,flags=re.S); s=re.sub(r'(<section class="slide[^>]*?) data-core="\w"',r'\1',s)
-    for a,b in JS: s=patch(s,a,b,w)
+SRC={}
+def sources():
+    """الدروس الأصلية قبل أي إضافة."""
+    if not SRC:
+        with tarfile.open(os.path.join(HERE,'base.tar.xz'),'r:xz') as t:
+            for m in t.getmembers():
+                if m.isfile() and m.name.endswith('.html'): SRC[m.name]=t.extractfile(m).read().decode('utf-8')
+    return SRC
+def cut(s): a,e=split_slides(s); return [s[a[k]:(a[k+1] if k+1<len(a) else e)] for k in range(len(a))],a[0],e
+def prepare(c):
+    """نص الدرس بعد التصحيحات والأيقونات وقبل الترتيب."""
+    s=sources()[c['href']]; w=c['id']
+    for a,b in JS:
+        if c['n'] or a in s: s=patch(s,a,b,w)
     for x in FIX.get(w,[]): s=patch(s,x[0],x[1],w,*x[2:])
     for a,b in ALL: s=s.replace(a,b)
     s=fix_icons(s,w)
@@ -228,33 +239,47 @@ def build_lesson(c,p,rv=None):
     s=s.replace('font-family:"Sakkal Majalla","Segoe UI","Tahoma","Arial"','font-family:"Sakkal Majalla","Lesson Fit","Segoe UI","Tahoma","Arial"')
     s=re.sub(r'assets/present/present\.(css|js)\?v=\d+',r'assets/present/present.\1?v='+VER,s)
     for anchor,note in NOTES.get(w,[]):
-        k=s.index(anchor); e=s.index('</div></section>',k); s=s[:e]+f'<!--LX:N{hashlib.md5(anchor.encode()).hexdigest()[:6]}:START--><p class="lxNote"><b>ملاحظة المعلّم:</b> {note}</p><!--LX:N{hashlib.md5(anchor.encode()).hexdigest()[:6]}:END-->'+s[e:]
+        k=s.index(anchor); e=s.index('</div></section>',k); s=s[:e]+f'<p class="lxNote"><b>ملاحظة المعلّم:</b> {note}</p>'+s[e:]
+    return crowd.relieve(s,cut,w)
+def context(P,BK):
+    """ما يحتاج إليه ترتيب الحصص من بقية الدروس: المفردات، وكلمات الشرح، وصفحات الكتاب، والمطابقات اليدوية."""
+    import ses,book
+    PG=json.load(open(os.path.join(HERE,'pages.json'),encoding='utf-8')); TXT={}; INF={}; X={}
+    for c in CAT: TXT[c['id']]=prepare(c); INF[c['id']]=ses.slide_info(cut(TXT[c['id']])[0])
+    ov={}; f=os.path.join(HERE,'exits.txt')
+    if os.path.exists(f):
+        for l in open(f,encoding='utf-8'):
+            l=l.split('#')[0].split()
+            if l: ov[l[0]]=([int(x)-1 for x in l[1].split(',') if x!='-'],[int(x)-1 for x in l[2].split(',') if x!='-'])
+    V={i:[x for x in ses.vocab(I)] for i,I in INF.items()}
+    WD={i:set(w for s in I if s['r'] in('exp','fig','explore','vocab','review') for w in ses.words(s['x'])) for i,I in INF.items()}
+    for c in CAT:
+        w=c['id']; ch=sorted([x for x in CAT if (x['g'],x['t'],x['chapter'])==(c['g'],c['t'],c['chapter'])],key=lambda x:x['n']); same=sorted([x for x in CAT if (x['g'],x['t'])==(c['g'],c['t'])],key=lambda x:(abs(x['n']-c['n']),x['n']))
+        r=BK['R'].get(w); L=BK['L'].get(w); rp=book.pages(r['p']) if r else []
+        X[w]=dict(pg=PG[w],last=ch[-1] is c,rng=[PG[x['id']] for x in ch],WL=[WD[x['id']] for x in ch],rvp=(PG[w][1],PG[w][1]),ov=ov,names={s['n']:book.R(s['t']) for s in L['ses']} if L else {},short={s['n']:book.R(s['sh']) for s in L['ses'] if s['sh']} if L else {},pool=[t for x in same if x is not c for _,t,_ in V[x['id']]],chvoc=[v for x in ch for v in V[x['id']]],
+            big=book.R(r['G'][0]) if r and r['G'] else '',rp=rp,rres=book.result(c,[[x['title'],rel(c['href'],x['href'])] for x in ch]))
+    return TXT,INF,X
+def cover_nav(x,g,n,short={}):
+    import ses
+    b=''.join(f'<button type="button" data-goh="{k}"><b>{ses.T(g,"الحصة ","الْحِصَّةُ ")+ar(k) if k<5 else ses.T(g,*ses.SES[5])}</b><span>{(short.get(k) or ses.T(g,*ses.SHORT[k])) if k<5 else ses.T(g,"مع نموذج اختبار","مَعَ أَسْئِلَةٍ")}</span></button>' for k in range(1,n+1))
+    return re.sub(r'\s*</div>\s*</section>\s*$',f'\n<nav class="lxHs" aria-label="حصص الدرس">{b}</nav></div></section>\n',x)
+def build_lesson(c,p,rv,BK,TXT,X):
+    import ses,book
+    f=os.path.join(ROOT,c['href']); s=TXT[c['id']]; w=c['id']; g=c['g']
     depth=c['href'].count('/'); root='../'*depth; i=CAT.index(c)
     same=[x for x in CAT if x['g']==c['g']]; same.sort(key=lambda x:(x['t'],x['n'])); j=same.index(c)
     prv=same[j-1] if j else None; nxt=same[j+1] if j+1<len(same) else None
     gdir=c['href'].split('/')[1 if c['t']==2 else 0]; gidx=('term2/' if c['t']==2 else '')+gdir+'/index.html'
-    # الشرائح
-    if p:
-        o,m=slides_for(c,p); a,e=split_slides(s); S=[s[a[k]:(a[k+1] if k+1<len(a) else e)] for k in range(len(a))]; I=[info(x)[0] for x in S]
-        oi=next((k for k,t in enumerate(I) if t in('الأهداف','أهداف التعلم')),1)
-        while oi+1<len(S) and I[oi+1]==I[oi]: oi+=1
-        ei=next((k for k,t in enumerate(I) if re.match('بطاقة (ال)?خروج',t)),None)
-        if ei is None: ei=next((k for k,t in enumerate(I) if t.startswith('إثراء') and k>len(S)*0.5),len(S)-1)
-        core=core_path(S)
-        S=[re.sub(r'^<section class="(slide[^"]*)"',lambda mm:f'<section class="{mm.group(1)}" data-core="{core[k]}"',x,count=1) if k in core else x for k,x in enumerate(S)]
-        out=''
-        for k,x in enumerate(S):
-            if k==1 and rv: out+=('' if out.endswith('\n') else '\n')+'<!--LX:REV:START-->'+recall_slide(c,rv)+'<!--LX:REV:END-->\n'
-            if k==ei: out+='<!--LX:MAIN:START-->'+m+'<!--LX:MAIN:END-->\n'
-            out+=x
-            if k==oi: out+=('' if out.endswith('\n') else '\n')+'<!--LX:OUT:START-->'+o+'<!--LX:OUT:END-->\n'
-        s=s[:a[0]]+out+s[e:]
-    s=s.replace('<div id="prog">','<!--LX:TP:START--><div id="tPanel"></div><!--LX:TP:END--><div id="prog">',1)
+    # الشرائح على أربع حصص
+    lx=slides_for(c,p); lx['rev']=recall_slide(c,rv) if rv else ''; S,a,e=cut(s); core=core_path(S)
+    S=[re.sub(r'^<section class="(slide[^"]*)"',lambda mm:f'<section class="{mm.group(1)}" data-core="{core[k]}"',x,count=1) if k in core else x for k,x in enumerate(S)]
+    bk=dict(O=[book.opener(c,BK['O'][w],CAT)] if w in BK['O'] else [],S=[book.safety(c,BK['S'][w])] if w in BK['S'] else [],X=[book.extra(c,x) for x in BK['X'].get(w,[])],R=[book.review(c,BK['R'][w])] if w in BK['R'] else [])
+    out,meta=ses.arrange(c,ses.slide_info(S),lx,bk,X[w]); out[0]=(1,cover_nav(out[0][1],g,meta['n'],X[w]['short'])); s=s[:a]+''.join(x for _,x in out)+s[e:]
+    s=s.replace('<div id="prog">','<div id="tPanel"></div><div id="prog">',1)
     # الرأس
     ti=c['title']; gl='الصف '+GN[c['g']]; tl='الفصل الدراسي '+TN[c['t']]; short=BASE+c['id']+'/'
     desc=(f'درس تفاعلي في علوم {gl} الابتدائي: شرح ومحاكاة وأسئلة تطبيق واستدلال مع نتيجة فورية.' if p else f'درس تفاعلي في علوم {gl} الابتدائي.')
-    og=f'''<!--LX:HEAD:START-->
-<meta name="description" content="{esc(desc)}">
+    og=f'''<meta name="description" content="{esc(desc)}">
 <meta name="theme-color" content="#0F4A3F">
 <link rel="canonical" href="{BASE+quote(c['href'])}">
 <meta property="og:type" content="article"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="{SITE}">
@@ -262,14 +287,13 @@ def build_lesson(c,p,rv=None):
 <meta property="og:image" content="{BASE}assets/share/g{c['g']}t{c['t']}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="{short}">
 <link rel="icon" href="{root}assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{root}assets/icons/icon-180.png"><link rel="manifest" href="{root}manifest.webmanifest">
 <link rel="stylesheet" href="{root}assets/learn/learn.css?v={VER}">
-<!--LX:HEAD:END-->
 '''
     s=s.replace('</head>',og+'</head>',1)
-    data=dict(site=SITE,id=c['id'],g=c['g'],gn=GN[c['g']],gl=gl,tl=tl,title=strip(ti),unit=strip(c['unit'])+' › '+strip(c['chapter']),root=root,home=root+'index.html',grade=rel(c['href'],gidx),short=short,qr=root+c['id']+'/qr.svg',prev=[strip(prv['title']),rel(c['href'],prv['href'])] if prv else None,next=[strip(nxt['title']),rel(c['href'],nxt['href'])] if nxt else None)
+    data=dict(site=SITE,id=c['id'],g=c['g'],gn=GN[c['g']],gl=gl,tl=tl,title=strip(ti),unit=strip(c['unit'])+' › '+strip(c['chapter']),root=root,home=root+'index.html',grade=rel(c['href'],gidx),short=short,qr=root+c['id']+'/qr.svg',prev=[strip(prv['title']),rel(c['href'],prv['href'])] if prv else None,next=[strip(nxt['title']),rel(c['href'],nxt['href'])] if nxt else None,ses=[[k,(strip(X[w]['names'].get(k,'')) or ses.NAME[k][0]),strip(ses.ptxt(meta['p'].get(k),g))] for k in range(1,meta['n']+1)])
     pj=re.search(r'<script src="[^"]*assets/present/present\.js\?v=\d+"></script>',s)
     if not pj: raise SystemExit(w+': لم أجد ملف العرض')
-    s=s[:pj.start()]+'<!--LX:DATA:START--><script type="application/json" id="lx-data">'+json.dumps(data,ensure_ascii=False).replace('</','<\\/')+'</script><!--LX:DATA:END-->\n'+s[pj.start():pj.end()]+f'\n<!--LX:JS:START--><script src="{root}assets/learn/learn.js?v={VER}"></script><!--LX:JS:END-->\n'+s[pj.end():].lstrip('\n')
-    open(f,'w',encoding='utf-8').write(s)
+    s=s[:pj.start()]+'<script type="application/json" id="lx-data">'+json.dumps(data,ensure_ascii=False).replace('</','<\\/')+'</script>\n'+s[pj.start():pj.end()]+f'\n<script src="{root}assets/learn/learn.js?v={VER}"></script>\n'+s[pj.end():].lstrip('\n')
+    os.makedirs(os.path.dirname(f),exist_ok=True); open(f,'w',encoding='utf-8').write(s); return meta
 def short_page(c):
     d=os.path.join(ROOT,c['id']); os.makedirs(d,exist_ok=True); to='../'+quote(c['href']); gl='الصف '+GN[c['g']]; t=strip(c['title'])
     desc=f'درس تفاعلي في علوم {gl} الابتدائي، {"الفصل الدراسي "+TN[c["t"]]}. إعداد: نايف المطيري.'
@@ -280,8 +304,14 @@ def short_page(c):
     import segno
     segno.make(BASE+c['id']+'/',error='m').save(os.path.join(d,'qr.svg'),scale=8,border=2,dark='#0F4A3F',light='#ffffff',xmldecl=False,svgns=True,nl=False)
 if __name__=='__main__':
-    P=parse_packs(); miss=[c['id'] for c in CAT if c['id'] not in P]; RV=recall(P)
+    import book
+    P=parse_packs(); miss=[c['id'] for c in CAT if c['id'] not in P]; RV=recall(P); BK=book.parse()
+    if miss: raise SystemExit('دروس بلا حزمة: '+' '.join(miss))
+    for i,L in BK['L'].items():   # دروس «أعمل كالعلماء»: رأس الصفحة من درس في الصف نفسه، والسكربت العام من درس بلا محاكاة خاصة
+        c=BY[i]; tp=BY[i[0]+'101']; sources()[c['href']]=book.lesson_html(c,L,sources()[tp['href']],GN[c['g']])
+    TXT,INF,X=context(P,BK); LOG=[]
     for c in CAT:
         if ONLY and c['id'] not in ONLY: continue
-        build_lesson(c,P.get(c['id']),RV.get(c['id'])); short_page(c)
-    print('دروس بُنيت:',len(ONLY or CAT),'| حزم:',len(P),'| بلا حزمة:',len(miss))
+        m=build_lesson(c,P[c['id']],RV.get(c['id']),BK,TXT,X); short_page(c); LOG.append((c['id'],m))
+    if os.environ.get('SESLOG'): json.dump(LOG,open(os.environ['SESLOG'],'w'),ensure_ascii=False)
+    print('دروس بُنيت:',len(ONLY or CAT),'| حزم:',len(P),'| حصص:',sum(m['n'] for _,m in LOG))

@@ -88,10 +88,14 @@ try{
   var LEVELS=[1.15,1.30,1.60,2.00], MID=1.30, CEIL=40, far=false;
   var fl=parseInt(ls('pvFz')||{'0':'0','2':'2'}[ls('pvFarL')]||'3',10); if(!(fl>=0&&fl<LEVELS.length)) fl=3;
   function baseSize(el){
-    if(el.getAttribute('data-pvb')===null)
+    if(el.getAttribute('data-pvb')===null){
       el.setAttribute('data-pvb', String(parseFloat(getComputedStyle(el).fontSize)||0));
+      if(el.style.fontSize||el.style.lineHeight) el.setAttribute('data-pvs',el.style.fontSize+'|'+el.style.lineHeight);
+    }
     return parseFloat(el.getAttribute('data-pvb'));
   }
+  /* الحجم المكتوب في الأصل يعود كما كان: محوه كان يجعل الكلمات الجديدة في رسائل الأنشطة أكبر من سطرها */
+  function own(el){ var o=(el.getAttribute('data-pvs')||'|').split('|'); el.style.fontSize=o[0]; el.style.lineHeight=o[1]; }
   function baseLH(el){
     if(el.getAttribute('data-pvl')===null){
       var v=getComputedStyle(el).lineHeight;
@@ -124,16 +128,16 @@ try{
       if(z){
         el.style.fontSize=z.toFixed(2)+'px';
         if(l) el.style.lineHeight=(l*z/b*(b<CEIL?0.94:1)).toFixed(2)+'px';
-      } else { el.style.fontSize=''; el.style.lineHeight=''; }
+      } else own(el);
     }
     if(f>1) sl.style.setProperty('--pvz',f.toFixed(2)); else sl.style.removeProperty('--pvz');
-    if(f>MID&&h2&&h2.offsetHeight>baseSize(h2)*2.1) h2.style.fontSize=h2.style.lineHeight='';   /* عنوان طويل: يبقى بحجمه حتى لا يصير سطرين */
+    if(f>MID&&h2&&h2.offsetHeight>baseSize(h2)*2.1) own(h2);   /* عنوان طويل: يبقى بحجمه حتى لا يصير سطرين */
   }
   /* كم عنصرًا خرج نصه عن عرضه؟ */
   function spill(sl){ var n=(bodyOf(sl)||sl).querySelectorAll('*'), c=0, i, e; for(i=0;i<n.length;i++){ e=n[i]; if(e.ownerSVGElement||e.tagName==='svg') continue; if(e.clientWidth&&e.scrollWidth>e.clientWidth+3) c++; } return c; }
   function clearF(sl){
     var n=sl.querySelectorAll('[data-pvb]');
-    for(var i=0;i<n.length;i++){ n[i].style.fontSize=''; n[i].style.lineHeight=''; }
+    for(var i=0;i<n.length;i++) own(n[i]);
     sl.style.removeProperty('--pvz'); sl.__pvs=false;
   }
   /* هل يتسع محتوى الشريحة كاملًا؟ المتن حاوية قابلة للتمرير، فارتفاع محتواها قياس صادق للنص */
@@ -245,8 +249,38 @@ try{
   function spare(sl){ var b=bodyOf(sl), w=b||sl, k=[].slice.call(w.children), z=(stage.getBoundingClientRect().width/G.lw)||1, r=w.getBoundingClientRect(), t=1e9, m=-1e9, q;
     if(b&&k.length===1&&/\b[ef]Wrap\b/.test(k[0].className)) k=[].slice.call(k[0].children);
     k.forEach(function(e){ q=e.getBoundingClientRect(); if(q.height>1){ t=Math.min(t,q.top); m=Math.max(m,q.bottom); } }); return b?(r.height-(m-t))/z:(r.bottom-m)/z-72; }
+  /* شرائح الأسئلة: إن صغر النص والأسئلة كلها ظاهرة، نضع السؤالين جنبًا إلى جنب، فإن لم يكفِ عرضنا سؤالًا واحدًا
+     في كل مرة بخط كبير، وزر «التالي» ينتقل إلى السؤال الذي يليه قبل الانتقال إلى الشريحة التالية */
+  var WELL=1.6;
+  function cards(sl){ var b=bodyOf(sl), rc=/^(rec|rev)$/.test(sl.getAttribute('data-lx')||''), seen=0,
+      k=b?[].slice.call(b.children).filter(function(e){ return !e.classList.contains('bkH'); }):[];
+    if(k.length<2) return null;
+    for(var i=0;i<k.length;i++){ var c=' '+k[i].className+' ';
+      if(/ (qa|quiz) /.test(c)) seen++;
+      else if(k[i].querySelector('table,svg,img')||!((/ box /.test(c)&&(seen||rc))||(/ list num /.test(c)&&!seen))) return null; }   /* تنبيه بعد الأسئلة، أو خطوات قبلها */
+    return seen?k:null; }
+  function srcTag(sl,k,n){ var h=sl.querySelector('.head'), c=h&&h.querySelector('.src'), o, m; if(!h) return;
+    if(!n){ if(c&&c.hasAttribute('data-o')){ if(c.getAttribute('data-o')) c.innerHTML=c.getAttribute('data-o'); else c.remove(); c.removeAttribute('data-o'); } return; }
+    if(!c){ c=$('span','src',''); c.setAttribute('data-o',''); h.appendChild(c); } else if(!c.hasAttribute('data-o')) c.setAttribute('data-o',c.innerHTML);
+    o=c.getAttribute('data-o'); m=o.replace(/[٠-٩]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).match(/^سؤال (\d+) و(\d+) من (\d+)$/);
+    if(m) c.textContent='سؤال '+ar(+m[1]+k)+' من '+ar(m[3]); else c.innerHTML=(o?o+' | ':'')+ar(k+1)+' من '+ar(n); }
+  function whole(sl){ if(!sl.classList.contains('pv-two')&&!sl.classList.contains('pv-one')) return; sl.classList.remove('pv-two','pv-one'); [].forEach.call(sl.querySelectorAll('.pv-cur'),function(e){ e.classList.remove('pv-cur'); }); srcTag(sl); }
+  function one(sl,P,k){ P.forEach(function(e,i){ e.classList.toggle('pv-cur',i===k); }); srcTag(sl,k,P.length); }
   function tune(sl){
     if(!sl||reading()||!sl.classList.contains('on')) return;
+    whole(sl); sl.__n=0; var f=tune1(sl), P=cards(sl), goal=Math.min(WELL,LEVELS[fl])-0.001, all, two=0, m=0, q, t;
+    if(!far||!P||LEVELS[fl]<=MID+0.01) return f;
+    var mark=function(x){ return full(sl,function(){ return fits(sl); })?x:x-0.5; };   /* ترتيب يضطرّنا إلى التمرير لرؤية الإجابة أقل تفضيلًا */
+    all=mark(f); if(all>=goal) return f;
+    if(P.length===2&&P.every(function(e){ return /(^| )(qa|quiz|box)( |$)/.test(e.className); })&&!sl.querySelector('.body table,.body svg,.body img,.lxSplit')){ sl.classList.add('pv-two'); t=tune1(sl); q=mark(t); if(q>=goal) return t; sl.classList.remove('pv-two'); if(q>all+0.09) two=q; }
+    sl.classList.add('pv-one'); P.forEach(function(e,i){ one(sl,P,i); m+=mark(tune1(sl)); });
+    if(m/P.length>=Math.max(all,two)+0.1){ sl.__n=P.length; sl.__k=clamp(sl.__k||0,0,P.length-1); one(sl,P,sl.__k); return tune1(sl); }
+    whole(sl); if(two) sl.classList.add('pv-two'); return tune1(sl);
+  }
+  /* الانتقال بين أسئلة الشريحة نفسها */
+  function part(sl,d){ var k; if(!sl||!sl.__n||reading()||!sl.classList.contains('pv-one')) return false; k=sl.__k+d; if(k<0||k>=sl.__n) return false; sl.__k=k; one(sl,cards(sl),k); tune1(sl); return true; }
+  function partAt(sl,d){ if(!sl||reading()) return; sl.__k=d<0?99:0; if(sl.__n) sl.removeAttribute('data-pvf'); }
+  function tune1(sl){
     var f=1, g, pass, sp0; sl.classList.add('pv-still'); sl.classList.remove('pv-trim'); snug(sl,false); clearF(sl); clearG(sl);   /* القياس بلا حركات انتقالية، وإلا قِسنا الأزرار قبل أن تكبر */
     if(!far){
       if(!fits(sl)){
@@ -716,7 +750,7 @@ try{
   /* شاشة عريضة (سبورة أو جهاز عرض أو حاسب): العرض البعيد هو الأصل ما لم يوقفه المعلم */
   var pf=ls('pvFar'); if(pf==='1'||(pf!=='0'&&window.innerWidth>=700)) setFar(true,true,pf!=='1'); else tune(active());
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ retuneAll(); tune(active()); });
-  window.PV={say:say,tune:tune,retune:function(){ retuneAll(); tune(active()); },apply:apply,later:later,blocksOf:blocksOf,bodyOf:bodyOf,
-    baseSize:baseSize,bases:bases,refit:refit,clearF:function(s){ clearF(s); clearG(s); },grow:grow,fits:fits,snug:snug,setF:setF,isFar:function(){return far;},setFar:setFar,closeLens:function(){ if(mode!=='off') closeLens(); },mode:function(){return mode;},ar:ar};
+  window.PV={say:say,tune:tune,part:part,partAt:partAt,partOf:function(s){ return s&&s.__n&&s.classList.contains('pv-one')?[s.__k,s.__n]:null; },retune:function(){ retuneAll(); tune(active()); },apply:apply,later:later,blocksOf:blocksOf,bodyOf:bodyOf,
+    baseSize:baseSize,bases:bases,refit:refit,clearF:function(s){ whole(s); s.__n=0; clearF(s); clearG(s); },grow:grow,fits:fits,snug:snug,setF:setF,isFar:function(){return far;},setFar:setFar,closeLens:function(){ if(mode!=='off') closeLens(); },mode:function(){return mode;},ar:ar};
 }catch(err){ if(window.console) console.warn('present v3:', err); }
 })();

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – رابع ابتدائي – ف1 – أعمل كالعلماء</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Lesson Fit","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#5E9E1E;--g-dark:#3B650F;--g-light:#EFF7E5}
+.card{border-color:#CFE5B4}
+.cover{background:linear-gradient(140deg,#3B650F 0%,#5E9E1E 55%,#8FC456 100%)}
+.endS{background:linear-gradient(140deg,#3B650F,#5E9E1E)}
+</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<!--SCIENCE-PLUS:STYLE:START-->
+<link rel="stylesheet" href="../../../../assets/enrichment/enrichment.css">
+<!--SCIENCE-PLUS:STYLE:END-->
+
+
+
+<link rel="stylesheet" href="../../../../assets/present/present.css?v=5">
+<meta name="description" content="درس تفاعلي في علوم الصف الرابع الابتدائي: شرح ومحاكاة وأسئلة تطبيق واستدلال مع نتيجة فورية.">
+<meta name="theme-color" content="#0F4A3F">
+<link rel="canonical" href="https://naifmutiri.github.io/science-portal/04_%D8%A7%D9%84%D8%B5%D9%81_%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9_%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A/00_%D8%A3%D8%B9%D9%85%D9%84_%D9%83%D8%A7%D9%84%D8%B9%D9%84%D9%85%D8%A7%D8%A1/00_%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9_%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9/01_%D8%A3%D8%B9%D9%85%D9%84_%D9%83%D8%A7%D9%84%D8%B9%D9%84%D9%85%D8%A7%D8%A1/%D8%B9%D9%84%D9%88%D9%85_%D8%B1%D8%A7%D8%A8%D8%B9_%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A_%D9%811_%D8%A3%D8%B9%D9%85%D9%84_%D9%83%D8%A7%D9%84%D8%B9%D9%84%D9%85%D8%A7%D8%A1.html">
+<meta property="og:type" content="article"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="منصة العلوم">
+<meta property="og:title" content="أعمل كالعلماء — علوم الصف الرابع"><meta property="og:description" content="درس تفاعلي في علوم الصف الرابع الابتدائي: شرح ومحاكاة وأسئلة تطبيق واستدلال مع نتيجة فورية.">
+<meta property="og:image" content="https://naifmutiri.github.io/science-portal/assets/share/g4t1.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://naifmutiri.github.io/science-portal/4100/">
+<link rel="icon" href="../../../../assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../../../assets/icons/icon-180.png"><link rel="manifest" href="../../../../manifest.webmanifest">
+<link rel="stylesheet" href="../../../../assets/learn/learn.css?v=5">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on" data-h="1" data-core="o"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الأول من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>أعمل كالعلماء</h1><div class="rule"></div>
+<div class="meta">الصف الرابع الابتدائي<br>مدخل الكتاب<br>الطريقة العلمية والمهارات العلمية</div>
+<div class="by">إعداد: نايف المطيري</div>
+<nav class="lxHs" aria-label="حصص الدرس"><button type="button" data-goh="1"><b>الحصة ١</b><span>أسأل وأفترض</span></button><button type="button" data-goh="2"><b>الحصة ٢</b><span>أختبر وأستنتج</span></button><button type="button" data-goh="3"><b>الحصة ٣</b><span>المهارات العلمية</span></button><button type="button" data-goh="4"><b>الحصة ٤</b><span>أصمم وأراجع</span></button></nav></div></section>
+<section class="slide lxS lxH" data-h="1" data-lx="open" data-open="1"><div class="head"><span class="tag">الحصة الأولى</span><h2>ألاحظ وأسأل وأكوّن فرضية</h2><span class="src">كتاب الطالب ص ١٠ – ١٣</span></div>
+<div class="body"><ol class="lxSteps"><li class="now"><b>١</b><span>أسأل وأفترض</span></li><li class=""><b>٢</b><span>أختبر وأستنتج</span></li><li class=""><b>٣</b><span>المهارات العلمية</span></li><li class=""><b>٤</b><span>أصمم وأراجع</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>أنظر وأتساءل</li><li>نشاط مساند: فقاعات الغاز في السائل</li><li>ماذا يعمل العلماء؟</li><li>خطوات الطريقة العلمية</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="8"><b>٨<small> د</small></b><span>أسترجع وأتهيأ</span></button><button type="button" class="lxMin" data-min="16"><b>١٦<small> د</small></b><span>أستكشف</span></button><button type="button" class="lxMin" data-min="15"><b>١٥<small> د</small></b><span>أقرأ وأتعلّم</span></button><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>بطاقة خروج الحصة</span></button></div></div></div></section>
+<section class="slide bkS" data-st="1" data-h="1"><div class="head"><span class="tag">موقع الدرس</span><h2>أين نحن في الكتاب؟</h2><span class="src">ص ١٠ – ٢٢</span></div>
+<div class="body"><table class="cmp bkT"><tr><th>في الكتاب</th><th>الصفحات</th><th>الحصة</th></tr><tr><td>الطريقة العلمية</td><td>١٠ – ١٧</td><td>الأولى والثانية</td></tr><tr><td>المهارات العلمية</td><td>١٨ – ١٩</td><td>الثالثة</td></tr><tr><td>مهارة التصميم وتعليمات السلامة</td><td>٢٠ – ٢٢</td><td>الرابعة</td></tr></table></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الأهداف</span><h2>أهداف التعلم</h2><span class="src">ص ١٠ – ٢٢</span></div>
+<div class="body"><ul class="list num"><li><span class="lxLi">أصف خطوات الطريقة العلمية، وأبيّن أهميتها.</span></li><li><span class="lxLi">أكوّن فرضية يمكن اختبارها، وأحدد المتغير المستقل.</span></li><li><span class="lxLi">أحلل بيانات في جدول، وأقرر: هل تدعم الفرضية؟</span></li><li><span class="lxLi">أستعمل مهارة التصميم لبناء نموذج جسر واختباره وتحسينه.</span></li></ul></div></section>
+<section class="slide lxS" data-h="1" data-lx="out" data-core="o"><div class="head"><span class="tag">نواتج التعلم</span><h2>كيف أعرف أنني تعلّمت؟</h2><span class="src">معايير النجاح</span></div>
+<div class="body"><ol class="lxOut"><li data-l="k"><span class="lxLv k">معرفة</span><p>أعرّف الفرضية والمتغير المستقل والعينة الضابطة.</p></li><li data-l="a"><span class="lxLv a">تطبيق</span><p>أخطط لتجربة أغيّر فيها متغيرًا واحدًا وأضبط الباقي.</p></li><li data-l="r"><span class="lxLv r">استدلال</span><p>أحلل بيانات تجربة، وأحكم: هل تدعم الفرضية؟</p></li></ol><p class="lxTip">في نهاية الدرس أقيس نفسي على هذه النواتج في شريحة «نتيجتي».</p></div></section>
+<section class="slide bkS" data-h="1" data-core="o"><div class="head"><span class="tag">التهيئة</span><h2>أنظر وأتساءل</h2><span class="src">ص ١٠ – ١١</span></div>
+<div class="body center"><p class="t">في المملكة العربية السعودية جبال وفوهات وحرّات تدل على <b>نشاط بركاني</b> متكرر في الماضي.</p></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">التهيئة</span><h2>أنظر وأتساءل</h2><span class="src">ص ١٠ – ١١</span></div>
+<div class="body"><div class="qa"><p class="q">ماذا يحدث في باطن الأرض ليسبب البراكين؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>في باطن الأرض صخور منصهرة تسمى الصهارة. تندفع أحيانًا نحو السطح، فيثور البركان.</div></div><div class="qa"><p class="q">لماذا نجد في بعض الصخور البركانية فجوات كثيرة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>أكتب توقعي الآن. سنتابع باحثَين درسا هذا السؤال، ثم أعود إلى توقعي.</div></div></div></section>
+<section class="slide bkS" data-h="1" data-core="o"><div class="head"><span class="tag">المفردات</span><h2>المفردات العلمية</h2><span class="src">ص ١٢ – ١٤</span></div>
+<div class="body center"><div class="cards bkK"><div class="card"><h3>الطريقة العلمية</h3><p>عمليات يقوم بها العلماء للإجابة عن الأسئلة وتفسير الظواهر.</p></div><div class="card"><h3>الفرضية</h3><p>جملة يمكن اختبارها للإجابة عن سؤال ما.</p></div><div class="card"><h3>المتغير</h3><p>عامل يؤثر تغيره في نتائج التجربة.</p></div><div class="card"><h3>التجربة</h3><p>اختبار عملي يمكن من خلاله إثبات الفرضية أو رفضها.</p></div><div class="card"><h3>العينة الضابطة</h3><p>عينة لا نغيّر فيها المتغير، ونقارن بها بقية العينات.</p></div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="1" data-core="e"><div class="head"><span class="tag">أستكشف</span><h2>نشاط مساند: فقاعات الغاز في السائل</h2></div>
+<div class="body"><div class="box idea">أحتاج إلى: زجاجة ماء غازي شفافة مغلقة، وكوب شفاف، وماء عادي.</div><ul class="list num"><li><span class="lxLi">ألاحظ الزجاجة المغلقة: هل أرى فقاعات؟</span></li><li><span class="lxLi">يفتح المعلم الغطاء ببطء، وألاحظ ما يحدث.</span></li><li><span class="lxLi">أصب قليلًا من الماء الغازي في كوب ومن الماء العادي في آخر، وأقارن.</span></li></ul></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">أستكشف</span><h2>نشاط مساند: فقاعات الغاز في السائل</h2></div>
+<div class="body"><div class="qa"><p class="q">متى ظهرت الفقاعات؟ وما السبب؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>عند فتح الغطاء. كان الغاز ذائبًا تحت ضغط، فلما قلّ الضغط خرج على شكل فقاعات.</div></div></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">أستكشف</span><h2>نشاط مساند: فقاعات الغاز في السائل</h2></div>
+<div class="body"><div class="qa"><p class="q">فيمَ يشبه هذا ما يحدث في الصهارة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>في الصهارة غازات أيضًا. وعندما تصل إلى السطح يقل الضغط، فتخرج الغازات وتترك فجوات في الصخر حين يبرد.</div></div><div class="box safe">⚠️ لا أرجّ الزجاجة، ولا أشرب مواد النشاط.</div></div></section>
+<section class="slide bkS" data-st="3" data-h="1" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>ماذا يعمل العلماء؟</h2><span class="src">ص ١١ – ١٢</span></div>
+<div class="body"><p class="t"><b>عمرو وفيصل</b> جيولوجيان يعملان في هيئة المساحة الجيولوجية السعودية. <b>الجيولوجي</b> عالم يدرس ما يحدث في باطن الأرض وعلى سطحها.</p><table class="cmp bkT"><tr><th>عمرو</th><th>فيصل</th></tr><tr><td>يدرس البراكين في مواقعها الطبيعية (عمل ميداني)</td><td>يدرس عينات البراكين في المختبر</td></tr></table><div class="box idea">تمتد البراكين في المملكة في حزام واسع من الجنوب إلى الشمال والشمال الغربي.</div></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الشرح</span><h2>خطوات الطريقة العلمية</h2><span class="src">ص ١٢</span></div>
+<div class="body"><ol class="bkFlow"><li><span>ألاحظ</span></li><li><span>أسأل</span></li><li><span>أكوّن فرضية</span></li><li><span>أختبر الفرضية</span></li><li><span>أحلل النتائج: تدعم أم تعارض؟</span></li><li><span>أستنتج</span></li><li><span>أسأل من جديد</span></li></ol><div class="box note">قد لا يتبع العلماء الخطوات كلها بالتسلسل نفسه في كل مرة. وإذا عارضت النتائج الفرضية عادوا إلى الاختبار من جديد.</div></div></section>
+<section class="slide bkS" data-h="1" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>طرح الأسئلة</h2><span class="src">ص ١٣</span></div>
+<div class="body"><p class="t">جمع الباحثان صخورًا من <b>حرّة الشاقة</b> غرب المدينة المنورة. وجدا في بعضها فجوات كثيرة، ولم يجدا في بعضها الآخر شيئًا يُذكر.</p><p class="t">عندما تصل الصهارة إلى السطح تخرج منها غازات: <b>بخار ماء، وكلور،</b> ومواد أخرى.</p><div class="box idea"><b>سؤالهما:</b> ما الذي يسبب وجود الفجوات في بعض أنواع الصخور البركانية؟</div></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الشرح</span><h2>صياغة الفرضية</h2><span class="src">ص ١٣</span></div>
+<div class="body"><div class="box idea"><b>الفرضية:</b> إذا زادت كمية الكلور في الصهارة زادت الفجوات في الصخور البركانية.</div><table class="cmp bkT"><tr><th>لأكوّن فرضية جيدة</th><th>مثال الباحثَين</th></tr><tr><td>أسأل: لماذا؟</td><td>لماذا تختلف الفجوات من صخر إلى آخر؟</td></tr><tr><td>أبحث عن علاقة بين متغيرين</td><td>كمية الكلور وعدد الفجوات</td></tr><tr><td>أتأكد أن التفسير يمكن اختباره</td><td>نغيّر كمية الكلور ونعدّ الفجوات</td></tr></table></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الشرح</span><h2>صياغة الفرضية</h2><span class="src">ص ١٣</span></div>
+<div class="body"><div class="bkSide"><div class="bkData"><table class="cmp bkT"><tr><th>لأكوّن فرضية جيدة</th><th>مثال الباحثَين</th></tr><tr><td>أسأل: لماذا؟</td><td>لماذا تختلف الفجوات من صخر إلى آخر؟</td></tr><tr><td>أبحث عن علاقة بين متغيرين</td><td>كمية الكلور وعدد الفجوات</td></tr><tr><td>أتأكد أن التفسير يمكن اختباره</td><td>نغيّر كمية الكلور ونعدّ الفجوات</td></tr></table></div><div class="qa"><p class="q">أحوّل هذا السؤال إلى فرضية: هل يؤثر حجم حبيبات التربة في سرعة نفاذ الماء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>«إذا زاد حجم حبيبات التربة زادت سرعة نفاذ الماء خلالها».</div></div></div></div></section>
+<section class="slide lxS lxH" data-st="4" data-h="1" data-lx="exit" data-exit="1"><div class="head"><span class="tag">بطاقة خروج</span><h2>قبل أن نُنهي الحصة</h2><span class="src">الحصة الأولى</span></div>
+<div class="body"><div class="quiz lxQ" data-right="2" data-lv="k"><p class="q">أي جملة تصلح فرضية علمية؟</p><div class="opts"><button class="opt" type="button">البراكين أكثر الظواهر إخافة</button><button class="opt" type="button">لماذا تثور البراكين أحيانًا؟</button><button class="opt" type="button">إذا زادت كمية الضوء زاد طول النبتة</button><button class="opt" type="button">الصخور البركانية جميلة الشكل</button></div><div class="fb"></div><div class="why">يمكن اختبارها: أغيّر الضوء وأقيس الطول. أما الباقي فرأي أو سؤال.</div></div><div class="quiz lxQ" data-right="3" data-lv="k"><p class="q">ما المتغير الذي أراد الباحثان اختبار أثره في الفجوات؟</p><div class="opts"><button class="opt" type="button">لون الصخر</button><button class="opt" type="button">وزن الصخر</button><button class="opt" type="button">مكان المختبر</button><button class="opt" type="button">كمية الكلور</button></div><div class="fb"></div><div class="why">تقول الفرضية إن زيادة الكلور تزيد الفجوات.</div></div><div class="lxHw"><p><b>واجبي:</b> أكتب ملاحظة من بيتي، وأحوّلها إلى سؤال، ثم إلى فرضية تبدأ بـ«إذا…».</p><p class="nx"><b>الحصة القادمة:</b> أختبر وأحلل وأستنتج</p></div></div></section>
+<section class="slide lxS lxH" data-h="2" data-lx="open" data-open="2"><div class="head"><span class="tag">الحصة الثانية</span><h2>أختبر وأحلل وأستنتج</h2><span class="src">كتاب الطالب ص ١٤ – ١٧</span></div>
+<div class="body"><ol class="lxSteps"><li class="done"><b>١</b><span>أسأل وأفترض</span></li><li class="now"><b>٢</b><span>أختبر وأستنتج</span></li><li class=""><b>٣</b><span>المهارات العلمية</span></li><li class=""><b>٤</b><span>أصمم وأراجع</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>كيف يختبر العلماء فرضياتهم؟</li><li>تخطيط الإجراءات وجمع البيانات</li><li>أعدّ الفجوات مع الباحثَين</li><li>كيف يحلل العلماء البيانات؟</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>أسترجع الحصة السابقة</span></button><button type="button" class="lxMin" data-min="24"><b>٢٤<small> د</small></b><span>أقرأ وأتعلّم</span></button><button type="button" class="lxMin" data-min="9"><b>٩<small> د</small></b><span>أختبر نفسي</span></button><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>بطاقة خروج الحصة</span></button></div></div></div></section>
+<section class="slide lxS lxH" data-st="1" data-h="2" data-lx="rec"><div class="head"><span class="tag">أسترجع</span><h2>ماذا أتذكّر من الحصة السابقة؟</h2><span class="src">دون الرجوع إلى الكتاب</span></div>
+<div class="body"><div class="qa"><p class="q">أحوّل هذا السؤال إلى فرضية: هل يؤثر حجم حبيبات التربة في سرعة نفاذ الماء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>«إذا زاد حجم حبيبات التربة زادت سرعة نفاذ الماء خلالها».</div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="2" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>كيف يختبر العلماء فرضياتهم؟</h2><span class="src">ص ١٤</span></div>
+<div class="body"><p class="t">لا يستطيع الباحثان العمل داخل بركان! لذلك استعملا في المختبر أدوات تنتج <b>ضغطًا وحرارة</b> يماثلان ما في باطن الأرض.</p><table class="cmp bkT"><tr><th>ما غيّراه</th><th>ما ثبّتاه</th><th>ما قاساه</th></tr><tr><td>كمية الكلور</td><td>الحرارة والضغط ونوع الصخر</td><td>عدد الفجوات</td></tr></table><div class="box idea"><b>المتغير المستقل</b> هو ما أغيّره. تختبر معظم التجارب متغيرًا مستقلًّا واحدًا، وتضبط بقية المتغيرات.</div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">الشرح</span><h2>تخطيط الإجراءات وجمع البيانات</h2><span class="src">ص ١٤ – ١٥</span></div>
+<div class="body"><ul class="list num"><li><span class="lxLi">فتّت عمرو الصخور وطحنها، ووضعها مع الماء في كبسولات فلزية صغيرة.</span></li><li><span class="lxLi">أضاف كميات مختلفة من الكلور، وترك كبسولة بلا كلور (<b>عينة ضابطة</b>).</span></li><li><span class="lxLi">رفع الضغط والحرارة إلى نحو ١٠ أضعاف حرارة فرن الخبز، وتركها أسبوعًا.</span></li><li><span class="lxLi">برّد الصخور، ولاحظها بالمجهر، وعدّ الفجوات.</span></li><li><span class="lxLi">أعاد التجربة ليتأكد من صحة النتائج.</span></li></ul></div></section>
+<section class="slide bkS" data-h="2" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>تخطيط الإجراءات وجمع البيانات</h2><span class="src">ص ١٤ – ١٥</span></div>
+<div class="body"><div class="qa"><p class="q">ما فائدة الكبسولة التي ليس فيها كلور؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>نقارن بها. فإذا لم تظهر فيها فجوات وظهرت في غيرها عرفنا أن الكلور هو السبب.</div></div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">محاكاة</span><h2>أعدّ الفجوات مع الباحثَين</h2><span class="src">ص ١٥ – ١٦</span></div>
+<div class="body"><div class="lxLab"><p class="labq">هل يزيد الكلور عدد الفجوات؟ <small>عدد الفجوات — الأعداد مثال للتدريب</small></p><table class="cmp bkT" style="--n:4"><tr><th>الحالة</th><th>المحاولة ١</th><th>المحاولة ٢</th><th>المحاولة ٣</th><th>المتوسط</th><th><span class="vh">تجربة</span></th></tr><tr><td class="ln">🪨 بلا كلور (الضابطة)<i class="bar"><u></u></i></td><td class="lc" data-h="المحاولة ١" data-v="٠" data-w="0">؟</td><td class="lc" data-h="المحاولة ٢" data-v="٠" data-w="0">؟</td><td class="lc" data-h="المحاولة ٣" data-v="٠" data-w="0">؟</td><td class="lc avg" data-h="المتوسط" data-v="٠">؟</td><td><button type="button" class="lxBtn lxTryB">أجرّب</button></td></tr><tr><td class="ln">🪨 كلور ٠٫٨٪<i class="bar"><u></u></i></td><td class="lc" data-h="المحاولة ١" data-v="٤" data-w="18">؟</td><td class="lc" data-h="المحاولة ٢" data-v="٥" data-w="23">؟</td><td class="lc" data-h="المحاولة ٣" data-v="٤" data-w="18">؟</td><td class="lc avg" data-h="المتوسط" data-v="٤٫٣">؟</td><td><button type="button" class="lxBtn lxTryB">أجرّب</button></td></tr><tr><td class="ln">🪨 كلور ٠٫٩٪<i class="bar"><u></u></i></td><td class="lc" data-h="المحاولة ١" data-v="٢١" data-w="95">؟</td><td class="lc" data-h="المحاولة ٢" data-v="١٩" data-w="86">؟</td><td class="lc" data-h="المحاولة ٣" data-v="٢٢" data-w="100">؟</td><td class="lc avg" data-h="المتوسط" data-v="٢٠٫٧">؟</td><td><button type="button" class="lxBtn lxTryB">أجرّب</button></td></tr></table></div><div class="qa"><p class="q">ماذا أستنتج من هذه البيانات؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>العينة الضابطة بلا فجوات، والعينة ذات الكلور الأكثر فيها أكبر عدد. البيانات تدعم الفرضية.</div></div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">أقرأ الجدول</span><h2>كيف يحلل العلماء البيانات؟</h2><span class="src">ص ١٦</span></div>
+<div class="body"><div class="bkSide"><div class="bkData"><table class="cmp bkT bkWide"><tr><th>المحاولة</th><th>درجة الحرارة</th><th>الكلور</th><th>الفقاعات</th></tr><tr><td>١</td><td>٩٢٠°</td><td>٠٪</td><td>لا يوجد</td></tr><tr><td>٢</td><td>٩٢٠°</td><td>٠٫٨٪</td><td>قليلة</td></tr><tr><td>٣</td><td>٩٢٠°</td><td>٠٫٩٪</td><td>عديدة</td></tr></table></div><div class="qa"><p class="q">ما الذي ثبت في المحاولات الثلاث؟ وما الذي تغير؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>ثبتت درجة الحرارة والضغط، وتغيرت كمية الكلور.</div></div></div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">أقرأ الجدول</span><h2>كيف يحلل العلماء البيانات؟</h2><span class="src">ص ١٦</span></div>
+<div class="body"><div class="bkSide"><div class="bkData"><table class="cmp bkT bkWide"><tr><th>المحاولة</th><th>درجة الحرارة</th><th>الكلور</th><th>الفقاعات</th></tr><tr><td>١</td><td>٩٢٠°</td><td>٠٪</td><td>لا يوجد</td></tr><tr><td>٢</td><td>٩٢٠°</td><td>٠٫٨٪</td><td>قليلة</td></tr><tr><td>٣</td><td>٩٢٠°</td><td>٠٫٩٪</td><td>عديدة</td></tr></table></div><div class="qa"><p class="q">ما النمط الذي أراه في الجدول؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>كلما زادت كمية الكلور زادت الفقاعات.</div></div></div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">الشرح</span><h2>تصحيح الأخطاء</h2><span class="src">ص ١٦</span></div>
+<div class="body"><p class="t">أجرى الباحثان <b>٥٠ تجربة</b>، استغرقت كل منها أسبوعًا، أي نحو سنة كاملة. وراجعا إجراءاتهما باستمرار.</p><div class="qa"><p class="q">لماذا يستدعي اكتشاف خطأ في التجربة إعادتها؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>لأن البيانات الخاطئة تقود إلى استنتاج خاطئ، ولا يصلح أن نبني عليها.</div></div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">الشرح</span><h2>كيف يستنتج العلماء؟</h2><span class="src">ص ١٧</span></div>
+<div class="body"><p class="t">قارن الباحثان نتائجهما بدراسات أخرى، ثم استنتجا: <b>زيادة كمية الكلور تزيد عدد الفجوات في الصخر</b>.</p><table class="cmp bkT"><tr><th>النتائج تدعم الفرضية</th><th>النتائج لا تدعم الفرضية</th></tr><tr><td>أسجّل وأشارك، وأطرح أسئلة جديدة</td><td>أسأل: لماذا؟ وأعيد الاختبار بطريقة أخرى، أو أصوغ فرضية بديلة</td></tr></table><div class="box idea"><b>رؤية ٢٠٣٠:</b> تعزيز قيم الإتقان والانضباط، وهي من أهم صفات الباحث.</div></div></section>
+<section class="slide bkS" data-st="3" data-h="2" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>التواصل وطرح أسئلة جديدة</h2><span class="src">ص ١٧</span></div>
+<div class="body"><p class="t">كتب الباحثان <b>تقريرًا</b> يضم النتائج، وتبادلاه مع باحثين آخرين. ثم سألا: ما الغازات الأخرى التي تؤثر في حجم الانفجارات البركانية؟</p><div class="qa"><p class="q">لماذا يتبادل العلماء نتائجهم؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>ليتأكد غيرهم منها، وليستفيد الناس، وقد تقود إلى أسئلة جديدة.</div></div></div></section>
+<section class="slide bkS" data-h="2" data-core="p"><div class="head"><span class="tag">أختبر نفسي</span><h2>أفكر وأتحدث وأكتب</h2><span class="src">ص ١٧</span></div>
+<div class="body"><div class="qa"><p class="q">ما أهمية الطريقة العلمية للعلماء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>توصلهم إلى إجابات تعتمد على الأدلة، وتسمح لغيرهم بإعادة العمل والتحقق منه.</div></div><div class="qa"><p class="q">ماذا يعمل العلماء إذا كانت البيانات لا تتفق مع الفرضية؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>يراجعون التجربة ويعيدونها. فإن بقيت النتيجة نفسها وضعوا فرضية بديلة واختبروها.</div></div><div class="qa"><p class="q">أفكر في سؤال آخر عن البراكين، وأضع له فرضية قابلة للتحقق.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>مثال: هل تؤثر كمية بخار الماء في عدد الفجوات؟ الفرضية: «إذا زاد بخار الماء في الصهارة زادت الفجوات».</div></div></div></section>
+<section class="slide lxS lxH" data-st="4" data-h="2" data-lx="exit" data-exit="2"><div class="head"><span class="tag">بطاقة خروج</span><h2>قبل أن نُنهي الحصة</h2><span class="src">الحصة الثانية</span></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">لماذا ترك الباحث كبسولة بلا كلور؟</p><div class="opts"><button class="opt" type="button">لأن الكلور نفد</button><button class="opt" type="button">ليقارن بها بقية العينات</button><button class="opt" type="button">ليوفر الوقت</button><button class="opt" type="button">لأنها أصغر حجمًا</button></div><div class="fb"></div><div class="why">هي العينة الضابطة، نعرف بها أثر المتغير.</div></div><div class="quiz lxQ" data-right="2" data-lv="k"><p class="q">ثلاث نباتات متشابهة، سقيتها بكميات مختلفة من الماء وقست أطوالها. ما المتغير المستقل؟</p><div class="opts"><button class="opt" type="button">طول النبتة</button><button class="opt" type="button">نوع النبتة</button><button class="opt" type="button">كمية الماء</button><button class="opt" type="button">مكان النبتة</button></div><div class="fb"></div><div class="why">المتغير المستقل هو ما أغيّره أنا.</div></div><div class="lxHw"><p><b>واجبي:</b> أكتب خطة من أربع خطوات لاختبار فرضيتي، وأحدد: ماذا أغيّر؟ وماذا أثبّت؟ وماذا أقيس؟</p><p class="nx"><b>الحصة القادمة:</b> المهارات العلمية</p></div></div></section>
+<section class="slide lxS lxH" data-h="3" data-lx="open" data-open="3"><div class="head"><span class="tag">الحصة الثالثة</span><h2>المهارات العلمية</h2><span class="src">كتاب الطالب ص ١٨ – ١٩</span></div>
+<div class="body"><ol class="lxSteps"><li class="done"><b>١</b><span>أسأل وأفترض</span></li><li class="done"><b>٢</b><span>أختبر وأستنتج</span></li><li class="now"><b>٣</b><span>المهارات العلمية</span></li><li class=""><b>٤</b><span>أصمم وأراجع</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>مهارات تبدأ بها التجربة</li><li>مهارات التعامل مع البيانات</li><li>ملاحظة أم استنتاج؟</li><li>الجداول تنظم الملاحظات</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>أسترجع الحصة السابقة</span></button><button type="button" class="lxMin" data-min="24"><b>٢٤<small> د</small></b><span>أقرأ وأتعلّم</span></button><button type="button" class="lxMin" data-min="9"><b>٩<small> د</small></b><span>أطبّق وأتدرّب</span></button><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>بطاقة خروج الحصة</span></button></div></div></div></section>
+<section class="slide lxS lxH" data-st="1" data-h="3" data-lx="rec"><div class="head"><span class="tag">أسترجع</span><h2>ماذا أتذكّر من الحصة السابقة؟</h2><span class="src">دون الرجوع إلى الكتاب</span></div>
+<div class="body"><div class="qa"><p class="q">ما أهمية الطريقة العلمية للعلماء؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>توصلهم إلى إجابات تعتمد على الأدلة، وتسمح لغيرهم بإعادة العمل والتحقق منه.</div></div><div class="qa"><p class="q">ماذا يعمل العلماء إذا كانت البيانات لا تتفق مع الفرضية؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>يراجعون التجربة ويعيدونها. فإن بقيت النتيجة نفسها وضعوا فرضية بديلة واختبروها.</div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="3"><div class="head"><span class="tag">الشرح</span><h2>مهارات تبدأ بها التجربة</h2><span class="src">ص ١٨</span></div>
+<div class="body"><table class="cmp bkT"><tr><th>المهارة</th><th>ماذا أفعل؟</th></tr><tr><td>ألاحظ</td><td>أستعمل حواسي لأتعرف الأشياء والحوادث</td></tr><tr><td>أكوّن فرضية</td><td>أضع عبارة يمكن اختبارها</td></tr><tr><td>أتوقع</td><td>أكتب نتيجة متوقعة مبنية على حقائق</td></tr><tr><td>أجرب</td><td>أجري تجربة لأدعم الفرضية أو أعارضها</td></tr><tr><td>أصنّف</td><td>أضع الأشياء المتشابهة في مجموعات</td></tr><tr><td>أعمل نموذجًا</td><td>أعمل مجسمًا أو مخططًا يوضح الشيء</td></tr></table></div></section>
+<section class="slide bkS" data-h="3" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>مهارات التعامل مع البيانات</h2><span class="src">ص ١٩</span></div>
+<div class="body"><table class="cmp bkT"><tr><th>المهارة</th><th>ماذا أفعل؟</th></tr><tr><td>أستخدم المتغيرات</td><td>أحدد ما يضبط نتائج التجربة أو يغيّرها</td></tr><tr><td>أقيس</td><td>أجد الحجم والمسافة والزمن والكتلة ودرجة الحرارة</td></tr><tr><td>أستخدم الأرقام</td><td>أعدّ وأجمع وأطرح لأفسّر البيانات</td></tr><tr><td>أفسّر البيانات</td><td>أستعمل المعلومات لأجيب أو أحل مشكلة</td></tr><tr><td>أستنتج</td><td>أكوّن فكرة من الحقائق والملاحظات</td></tr><tr><td>أتواصل</td><td>أشارك الآخرين المعلومات</td></tr></table></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>ملاحظة أم استنتاج؟</h2><span class="src">ص ١٨</span></div>
+<div class="body"><p class="t">أنظر إلى صورة السنجاب في الكتاب.</p><table class="cmp bkT"><tr><th>ملاحظة (أراها)</th><th>استنتاج (أفهمه)</th></tr><tr><td>على ظهره خطوط فاتحة وداكنة</td><td>تساعده الخطوط على التخفي</td></tr><tr><td>له ذيل كثيف</td><td>يحفظ الذيل توازنه</td></tr></table></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>ملاحظة أم استنتاج؟</h2><span class="src">ص ١٨</span></div>
+<div class="body"><div class="bkSide"><div class="bkData"><table class="cmp bkT"><tr><th>ملاحظة (أراها)</th><th>استنتاج (أفهمه)</th></tr><tr><td>على ظهره خطوط فاتحة وداكنة</td><td>تساعده الخطوط على التخفي</td></tr><tr><td>له ذيل كثيف</td><td>يحفظ الذيل توازنه</td></tr></table></div><div class="qa"><p class="q">أصنّف: «ريشه مبلل»، «كان يسبح قبل قليل».</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>الأولى ملاحظة، والثانية استنتاج يعتمد على الملاحظة.</div></div></div></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>الجداول تنظم الملاحظات</h2><span class="src">ص ١٩</span></div>
+<div class="body"><p class="t">أدرس <b>دودة الأرض</b> دون أن أؤذيها.</p><table class="cmp bkT"><tr><th>السؤال</th><th>الملاحظات</th></tr><tr><td>كيف تتحرك؟</td><td><span class="bkDots"></span></td></tr><tr><td>ماذا يحدث عند لمسها برفق؟</td><td><span class="bkDots"></span></td></tr><tr><td>كيف تتغير بيئتها؟</td><td><span class="bkDots"></span></td></tr></table></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>الجداول تنظم الملاحظات</h2><span class="src">ص ١٩</span></div>
+<div class="body"><div class="qa"><p class="q">ماذا أتوقع أن أكتب في الجدول؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>تتحرك بانقباض عضلاتها وانبساطها، وتبتعد عن اللمس، وتزداد التربة حولها تهوية.</div></div><div class="box safe">⚠️ أرطّب يدي، وأعيد الدودة إلى التربة، ثم أغسل يدي بالصابون.</div></div></section>
+<section class="slide bkS" data-st="3" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>ساق الكرفس والماء الملوّن</h2><span class="src">ص ١٩</span></div>
+<div class="body center"><p class="t">يضع الطالب ساق كرفس في ماء ملوّن، وساقًا أخرى في ماء عادي.</p></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>ساق الكرفس والماء الملوّن</h2><span class="src">ص ١٩</span></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">ما المتغير المستقل في هذه التجربة؟</p><div class="opts"><button class="opt" type="button">طول الساق</button><button class="opt" type="button">وجود اللون في الماء</button><button class="opt" type="button">كمية الماء</button><button class="opt" type="button">حجم الكأس</button></div><div class="fb"></div><div class="why">يختلف الكأسان في اللون فقط، وتبقى بقية العوامل ثابتة.</div></div><div class="qa"><p class="q">ما الذي أستنتجه إذا ظهر اللون في أوراق الساق الأولى؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>انتقل الماء من الكأس إلى الأوراق عبر أنابيب داخل الساق.</div></div></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">تدريب إضافي</span><h2>أقرأ البيانات وأفسرها</h2></div>
+<div class="body"><div class="quiz lxQ lxSplit" data-right="2" data-lv="k"><p class="q">سجّل خالد نبضه في الدقيقة. ماذا يستنتج؟</p><div class="lxFigW"><svg class="lxFig" viewBox="0 0 780 392" role="img" aria-label="رسم بياني بالأعمدة (النبض في الدقيقة). جالس: ٨٠؛ يمشي: ١٠٠؛ يركض: ١٤٠"><text x="766" y="28" text-anchor="start" direction="rtl" font-size="28" font-weight="700" fill="#5A6675">النبض في الدقيقة</text><line x1="92" y1="334" x2="766" y2="334" stroke="#D9DFE5" stroke-width="3"/><text x="80" y="343" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">٠</text><line x1="92" y1="251" x2="766" y2="251" stroke="#D9DFE5" stroke-width="2"/><text x="80" y="260" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">٥٠</text><line x1="92" y1="169" x2="766" y2="169" stroke="#D9DFE5" stroke-width="2"/><text x="80" y="178" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">١٠٠</text><line x1="92" y1="86" x2="766" y2="86" stroke="#D9DFE5" stroke-width="2"/><text x="80" y="95" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">١٥٠</text><rect x="606" y="202" width="96" height="132" rx="7" fill="var(--g)"/><text x="654" y="191" text-anchor="middle" font-size="30" font-weight="700">٨٠</text><text x="654" y="375" text-anchor="middle" font-size="29">جالس</text><rect x="381" y="169" width="96" height="165" rx="7" fill="var(--g)"/><text x="429" y="158" text-anchor="middle" font-size="30" font-weight="700">١٠٠</text><text x="429" y="375" text-anchor="middle" font-size="29">يمشي</text><rect x="156" y="103" width="96" height="231" rx="7" fill="var(--g)"/><text x="204" y="92" text-anchor="middle" font-size="30" font-weight="700">١٤٠</text><text x="204" y="375" text-anchor="middle" font-size="29">يركض</text></svg></div><div class="opts"><button class="opt" type="button">يقل النبض مع الحركة</button><button class="opt" type="button">لا علاقة بين النبض والحركة</button><button class="opt" type="button">يزداد النبض كلما زاد النشاط</button><button class="opt" type="button">النبض ثابت عند الركض</button></div><div class="fb"></div><div class="why">ارتفع العدد من ٨٠ إلى ١٠٠ ثم إلى ١٤٠ مع زيادة النشاط.</div></div></div></section>
+<section class="slide lxS lxH" data-st="4" data-h="3" data-lx="exit" data-exit="3"><div class="head"><span class="tag">بطاقة خروج</span><h2>قبل أن نُنهي الحصة</h2><span class="src">الحصة الثالثة</span></div>
+<div class="body"><div class="quiz lxQ" data-right="3" data-lv="k"><p class="q">قالت ليلى: «الأرض مبتلة». ما هذه الجملة؟</p><div class="opts"><button class="opt" type="button">استنتاج</button><button class="opt" type="button">فرضية</button><button class="opt" type="button">تجربة</button><button class="opt" type="button">ملاحظة</button></div><div class="fb"></div><div class="why">وصفت ما تراه. ولو قالت: «نزل المطر ليلًا» لكان استنتاجًا.</div></div><div class="quiz lxQ" data-right="0" data-lv="k"><p class="q">أي أداة أستعملها لأقيس كتلة صخرة؟</p><div class="opts"><button class="opt" type="button">الميزان</button><button class="opt" type="button">المسطرة</button><button class="opt" type="button">ساعة التوقيت</button><button class="opt" type="button">مقياس الحرارة</button></div><div class="fb"></div><div class="why">الكتلة تقاس بالميزان.</div></div><div class="lxHw"><p><b>واجبي:</b> أكتب ملاحظتين واستنتاجًا واحدًا عن صورة أو مشهد في بيتي.</p><p class="nx"><b>الحصة القادمة:</b> أصمم حلًّا وأراجع</p></div></div></section>
+<section class="slide lxS lxH" data-h="4" data-lx="open" data-open="4"><div class="head"><span class="tag">الحصة الرابعة</span><h2>أصمم حلًّا وأراجع</h2><span class="src">كتاب الطالب ص ٢٠ – ٢٢</span></div>
+<div class="body"><ol class="lxSteps"><li class="done"><b>١</b><span>أسأل وأفترض</span></li><li class="done"><b>٢</b><span>أختبر وأستنتج</span></li><li class="done"><b>٣</b><span>المهارات العلمية</span></li><li class="now"><b>٤</b><span>أصمم وأراجع</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>هندسة مهارة التصميم</li><li>أبني جسرًا: المشكلة والتصميم</li><li>أختبر الجسر وأحسّنه</li><li>ماذا تعلمت؟</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="5"><b>٥<small> د</small></b><span>أسترجع الحصة السابقة</span></button><button type="button" class="lxMin" data-min="12"><b>١٢<small> د</small></b><span>أراجع الدرس</span></button><button type="button" class="lxMin" data-min="16"><b>١٦<small> د</small></b><span>أطبّق وأقيس مستواي</span></button><button type="button" class="lxMin" data-min="8"><b>٨<small> د</small></b><span>أتوسّع</span></button><button type="button" class="lxMin" data-min="4"><b>٤<small> د</small></b><span>بطاقة الخروج</span></button></div></div></div></section>
+<section class="slide lxS lxH" data-st="1" data-h="4" data-lx="rec"><div class="head"><span class="tag">أسترجع</span><h2>ماذا أتذكّر من الحصة السابقة؟</h2><span class="src">دون الرجوع إلى الكتاب</span></div>
+<div class="body"><div class="qa"><p class="q">أصنّف: «ريشه مبلل»، «كان يسبح قبل قليل».</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>الأولى ملاحظة، والثانية استنتاج يعتمد على الملاحظة.</div></div><div class="qa"><p class="q">ما الذي أستنتجه إذا ظهر اللون في أوراق الساق الأولى؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>انتقل الماء من الكأس إلى الأوراق عبر أنابيب داخل الساق.</div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="4"><div class="head"><span class="tag">التركيز على المهارات</span><h2>هندسة مهارة التصميم</h2><span class="src">ص ٢٠</span></div>
+<div class="body"><p class="t">عندما يواجه العلماء مشكلة يبتكرون حلًّا جديدًا، أو يعدّلون حلًّا استُعمل من قبل.</p><ol class="bkFlow"><li><span>أحدد المشكلة</span></li><li><span>أفكر في حلول كثيرة</span></li><li><span>أصمم نموذجًا وأبنيه</span></li><li><span>أختبر النموذج</span></li><li><span>أحسّن وأعيد الاختبار</span></li><li><span>أشارك الآخرين تصميمي</span></li></ol><div class="box idea"><b>النموذج</b> نسخة مصغرة من الجسم. يستعمله المهندسون لاختبار تصاميمهم قبل البناء.</div></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">نشاط</span><h2>أبني جسرًا: المشكلة والتصميم</h2><span class="src">ص ٢١</span></div>
+<div class="body"><div class="lxNeed"><h3>أحتاج إلى</h3><ul class="list lxMat"><li>شريط لاصق</li><li>ماصات عصير</li><li>مشابك ورق</li><li>ورق مقوى</li><li>أشرطة مطاطية</li><li>أعواد أسنان</li><li>كأس بلاستيكية</li><li>قطع نقد</li></ul></div></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">نشاط</span><h2>أبني جسرًا: المشكلة والتصميم</h2><span class="src">ص ٢١</span></div>
+<div class="body"><table class="cmp bkT"><tr><th>المطلوب</th><th>المقدار</th></tr><tr><td>طول الجسر بين مقعدين أو كتابين</td><td>نصف متر</td></tr><tr><td>الحمل: كأس فيها قطع نقد</td><td>٢٠ قطعة</td></tr></table><ul class="list num"><li><span class="lxLi">أرسم شكل الجسر قبل البناء، وأكتب أسماء المواد على الرسم.</span></li><li><span class="lxLi">أبني التصميم.</span></li></ul></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">نشاط</span><h2>أختبر الجسر وأحسّنه</h2><span class="src">ص ٢١</span></div>
+<div class="body"><ul class="list num" style="counter-reset:n 2"><li><span class="lxLi">أختبر: هل يحمل الجسر الكأس وفيها ٢٠ قطعة؟</span></li><li><span class="lxLi">إذا لم يحملها أعيد التصميم وأختبره مرة أخرى.</span></li><li><span class="lxLi">أشرح تصميمي لزملائي.</span></li></ul></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">نشاط</span><h2>أختبر الجسر وأحسّنه</h2><span class="src">ص ٢١</span></div>
+<div class="body"><div class="qa"><p class="q">كيف أحسّن الجسر ليحمل ٤٠ قطعة؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>أضيف دعامات على شكل <b>مثلثات</b>، أو أضاعف طبقات الماصات، أو أقوّي نقاط الاتصال.</div></div><div class="qa"><p class="q">لو كنت أنفذ جسرًا حقيقيًّا، فلماذا أبني نموذجًا أولًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>لأكتشف الأخطاء وأصلحها بتكلفة قليلة، وقبل أن يتعرض الناس للخطر.</div></div></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">السلامة</span><h2>تعليمات السلامة في الصف</h2><span class="src">ص ٢٢</span></div>
+<div class="body"><ul class="list"><li><span class="lxLi">أقرأ التوجيهات كلها، وأنتبه عند إشارة «كن حذرًا»، وأصغي إلى معلمي.</span></li><li><span class="lxLi">أغسل يدي قبل النشاط وبعده، وأجففهما قبل لمس الأجهزة الكهربائية.</span></li><li><span class="lxLi">لا ألمس قرص التسخين؛ فهو يبقى ساخنًا بعد فصل الكهرباء.</span></li></ul></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">السلامة</span><h2>تعليمات السلامة في الصف</h2><span class="src">ص ٢٢</span></div>
+<div class="body"><ul class="list"><li><span class="lxLi">ألبس النظارة الواقية مع السوائل، وأبعد ملابسي وشعري عن اللهب.</span></li><li><span class="lxLi">أخبر معلمي عن أي حادث، ولا أنظف الزجاج المكسور بنفسي.</span></li><li><span class="lxLi">لا آكل ولا أشرب في أثناء التجربة.</span></li></ul></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">السلامة</span><h2>في الزيارات الميدانية</h2><span class="src">ص ٢٢</span></div>
+<div class="body"><ul class="list"><li><span class="lxLi">لا أذهب وحدي، بل أرافق معلمي أو أحد والديّ.</span></li><li><span class="lxLi">لا ألمس الحيوانات أو النباتات دون موافقة؛ فقد يؤذيني بعضها.</span></li></ul><div class="box idea"><b>أكون مسؤولًا:</b> أعامل الآخرين باحترام، وأراعي حقوق الحيوان، وأحافظ على البيئة كما حثّ ديننا الحنيف.</div></div></section>
+<section class="slide bkS" data-h="4" data-core="c"><div class="head"><span class="tag">الملخص</span><h2>ماذا تعلمت؟</h2><span class="src">ص ١٠ – ٢٢</span></div>
+<div class="body"><ul class="list"><li><span class="lxLi">الفرضية جملة يمكن اختبارها، وتربط بين متغيرين.</span></li><li><span class="lxLi">أغيّر متغيرًا واحدًا، وأثبّت الباقي، وأقارن بعينة ضابطة.</span></li><li><span class="lxLi">أحلل البيانات، ثم أقرر: هل تدعم الفرضية أم تعارضها؟</span></li><li><span class="lxLi">أصمم نموذجًا، وأختبره، وأحسّنه، وأشارك الآخرين.</span></li></ul></div></section>
+<section class="slide lxS" data-st="3" data-h="4" data-lx="mis" data-core="p"><div class="head"><span class="tag">خطأ شائع</span><h2>من المصيب؟</h2><span class="src">أناقش وأقدّم دليلي</span></div>
+<div class="body"><p class="lxAsk">أختار الرأي الذي أوافقه، وأذكر دليلي قبل أن أضغط عليه.</p><div class="lxTalk"><button type="button" class="lxSay" data-ok="0"><span class="who"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#FBEFE2"/><path d="M14 58c2-11 9-15 18-15s16 4 18 15" fill="#fff" stroke="#C9D2DA" stroke-width="1.6"/><circle cx="32" cy="29" r="11.5" fill="#EDC19B"/><path d="M18 33c-1-15 5-22 14-22s15 7 14 22c0 7 1 11 3 14-5 0-8-2-8.500-6 1.500-4 1.500-9 .5-12.500-3-2.500-14-2.500-17 0-1 3.500-1 8.500.5 12.500C24 45 21 47 15 47c2-3 3-7 3-14z" fill="#fff" stroke="#C0392B" stroke-width="1.6" stroke-dasharray="2.600 2"/><path d="M20 20c4-3 20-3 24 0" fill="none" stroke="#22282F" stroke-width="3"/><circle cx="28" cy="30" r="1.500" fill="#22282F"/><circle cx="36" cy="30" r="1.500" fill="#22282F"/><path d="M28 35.500c2.500 2 5.500 2 8 0" fill="none" stroke="#9A5B3C" stroke-width="1.700" stroke-linecap="round"/></svg>تركي</span><span class="say">«إذا لم تدعم النتائج الفرضية فالتجربة فاشلة.»</span></button><button type="button" class="lxSay" data-ok="1"><span class="who"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#E6F1EC"/><path d="M14 58c2-11 9-15 18-15s16 4 18 15" fill="#fff" stroke="#C9D2DA" stroke-width="1.6"/><circle cx="32" cy="29" r="11.5" fill="#EDC19B"/><path d="M18 33c-1-15 5-22 14-22s15 7 14 22c0 7 1 11 3 14-5 0-8-2-8.500-6 1.500-4 1.500-9 .5-12.500-3-2.500-14-2.500-17 0-1 3.500-1 8.500.5 12.500C24 45 21 47 15 47c2-3 3-7 3-14z" fill="#fff" stroke="#0F4A3F" stroke-width="1.6" stroke-dasharray="none"/><path d="M20 20c4-3 20-3 24 0" fill="none" stroke="#22282F" stroke-width="3"/><circle cx="28" cy="30" r="1.500" fill="#22282F"/><circle cx="36" cy="30" r="1.500" fill="#22282F"/><path d="M28 35.500c2.500 2 5.500 2 8 0" fill="none" stroke="#9A5B3C" stroke-width="1.700" stroke-linecap="round"/></svg>عمر</span><span class="say">«النتيجة التي تعارض الفرضية مفيدة أيضًا.»</span></button></div><div class="lxWhy" role="status"><p><b>التفسير العلمي:</b> تعرّفنا النتيجة المعارضة أن التفسير يحتاج إلى تعديل، فنضع فرضية أفضل.</p><p><b>كيف نتحقق؟</b> نعود إلى تجربة سابقة خالفت توقعنا، ونسأل: ماذا تعلّمنا منها؟</p></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="q" data-core="p"><div class="head"><span class="tag">أطبّق وأستدل</span><h2>أستدلّ وأفسّر</h2><span class="src">سؤال ١ من ٤</span></div>
+<div class="body"><div class="quiz lxQ lxSplit" data-right="1" data-lv="r" data-o="3"><p class="q"><span class="lxLv r">استدلال</span>اختبر فريق: «كلما زاد السماد زاد طول النبتة». هل تدعم البيانات الفرضية؟</p><div class="lxFigW"><svg class="lxFig" viewBox="0 0 780 392" role="img" aria-label="رسم بياني بالأعمدة (طول النبتة (سم)). بلا سماد: ١٠؛ ملعقة: ١٦؛ ملعقتان: ١٨؛ أربع ملاعق: ٧"><text x="766" y="28" text-anchor="start" direction="rtl" font-size="28" font-weight="700" fill="#5A6675">طول النبتة (سم)</text><line x1="92" y1="334" x2="766" y2="334" stroke="#D9DFE5" stroke-width="3"/><text x="80" y="343" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">٠</text><line x1="92" y1="272" x2="766" y2="272" stroke="#D9DFE5" stroke-width="2"/><text x="80" y="281" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">٥</text><line x1="92" y1="210" x2="766" y2="210" stroke="#D9DFE5" stroke-width="2"/><text x="80" y="219" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">١٠</text><line x1="92" y1="148" x2="766" y2="148" stroke="#D9DFE5" stroke-width="2"/><text x="80" y="157" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">١٥</text><line x1="92" y1="86" x2="766" y2="86" stroke="#D9DFE5" stroke-width="2"/><text x="80" y="95" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">٢٠</text><rect x="635" y="210" width="94" height="124" rx="7" fill="var(--g)"/><text x="682" y="199" text-anchor="middle" font-size="30" font-weight="700">١٠</text><text x="682" y="375" text-anchor="middle" font-size="29">بلا سماد</text><rect x="466" y="136" width="94" height="198" rx="7" fill="var(--g)"/><text x="513" y="125" text-anchor="middle" font-size="30" font-weight="700">١٦</text><text x="513" y="375" text-anchor="middle" font-size="29">ملعقة</text><rect x="298" y="111" width="94" height="223" rx="7" fill="var(--g)"/><text x="345" y="100" text-anchor="middle" font-size="30" font-weight="700">١٨</text><text x="345" y="375" text-anchor="middle" font-size="29">ملعقتان</text><rect x="129" y="247" width="94" height="87" rx="7" fill="var(--g)"/><text x="176" y="236" text-anchor="middle" font-size="30" font-weight="700">٧</text><text x="176" y="375" text-anchor="middle" font-size="29">أربع ملاعق</text></svg></div><div class="opts"><button class="opt" type="button">نعم، زاد الطول في كل مرة</button><button class="opt" type="button">لا، نقص الطول عند الكمية الكبيرة</button><button class="opt" type="button">نعم، لأن السماد مفيد دائمًا</button><button class="opt" type="button">لا يمكن الحكم من الرسم</button></div><div class="fb"></div><div class="why">زاد الطول ثم نقص كثيرًا عند أربع ملاعق، فالفرضية تحتاج إلى تعديل.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="q" data-core="p"><div class="head"><span class="tag">أطبّق وأستدل</span><h2>أطبّق ما تعلّمت</h2><span class="src">سؤال ٢ من ٤</span></div>
+<div class="body"><div class="quiz lxQ" data-right="3" data-lv="a" data-o="2"><p class="q"><span class="lxLv a">تطبيق</span>يريد ماجد أن يعرف أيّ قماش يجف أسرع. أيّ خطة صحيحة؟</p><div class="opts"><button class="opt" type="button">قماش واحد بأحجام مختلفة في مكان واحد</button><button class="opt" type="button">قماشان مختلفان، أحدهما في الشمس والآخر في الظل</button><button class="opt" type="button">قماش واحد يُبلّل مرتين في اليوم نفسه</button><button class="opt" type="button">أقمشة مختلفة، وحجم واحد، وماء متساوٍ، ومكان واحد</button></div><div class="fb"></div><div class="why">يتغير نوع القماش وحده، فيكون هو سبب الفرق في زمن الجفاف.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="q"><div class="head"><span class="tag">أطبّق وأستدل</span><h2>أستدلّ وأفسّر</h2><span class="src">سؤال ٣ و٤ من ٤</span></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="r" data-o="2"><p class="q"><span class="lxLv r">استدلال</span>وضعت لمى بذورًا في ثلاثة أطباق: ماء قليل، ومتوسط، وكثير. ما الذي ينقص تجربتها؟</p><div class="opts"><button class="opt" type="button">متغير مستقل</button><button class="opt" type="button">طبق بلا ماء للمقارنة</button><button class="opt" type="button">شيء تقيسه</button><button class="opt" type="button">أنواع مختلفة من البذور</button></div><div class="fb"></div><div class="why">العينة الضابطة تبيّن ماذا يحدث من دون المتغير.</div></div><div class="quiz lxQ" data-right="3" data-lv="a" data-o="1"><p class="q"><span class="lxLv a">تطبيق</span>«إذا ارتفعت درجة حرارة الماء ذاب الملح أسرع». ما المتغير المستقل في هذه الفرضية؟</p><div class="opts"><button class="opt" type="button">زمن ذوبان الملح</button><button class="opt" type="button">كمية الملح</button><button class="opt" type="button">حجم الكأس</button><button class="opt" type="button">درجة حرارة الماء</button></div><div class="fb"></div><div class="why">المستقل ما نغيّره نحن، وزمن الذوبان هو ما نقيسه.</div></div></div></section>
+<section class="slide" data-h="4"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختار الإجابة الصحيحة</h2></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">ماذا يفعل العالم إذا عارضت النتائج فرضيته؟</p><div class="opts"><button class="opt" type="button">يغيّر النتائج لتوافق فرضيته</button><button class="opt" type="button">يراجع تجربته ثم يعدّل الفرضية</button><button class="opt" type="button">يخفي النتائج عن الباحثين</button><button class="opt" type="button">يتوقف عن البحث في الموضوع</button></div><div class="fb"></div><div class="why">الأمانة العلمية تقتضي تسجيل النتائج كما هي، ثم التفكير من جديد.</div></div><div class="quiz lxQ" data-right="2" data-lv="k"><p class="q">ما أول خطوة لتصميم جسر؟</p><div class="opts"><button class="opt" type="button">أبني نموذجًا مصغرًا</button><button class="opt" type="button">أختبر قوة تحمّل الجسر</button><button class="opt" type="button">أحدد الطول والحمل المطلوبين</button><button class="opt" type="button">أجمع المواد والأدوات</button></div><div class="fb"></div><div class="why">أعرف أولًا ما المطلوب من الجسر، ثم أفكر في الحل.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="res" data-core="c" data-fix="اسأل عن كل تجربة: ماذا غيّرنا؟ وماذا ثبّتنا؟ وماذا قسنا؟ وبماذا قارنّا؟ طبّق الأسئلة الأربعة على تجربة الكلور والفجوات."><div class="head"><span class="tag">نتيجتي</span><h2>أين أنا الآن؟ وما خطوتي التالية؟</h2><span class="src">لا تُرسل إلى أحد</span></div>
+<div class="body"><div class="lxResBox" style="width:100%;display:flex;flex-direction:column;gap:18px"><div class="lxNext">أجب عن أسئلة التقويم وأسئلة التطبيق والاستدلال لتظهر نتيجتك هنا.</div></div></div></section>
+<section class="slide lxS" data-st="4" data-h="4" data-lx="up"><div class="head"><span class="tag">تحدٍّ</span><h2>أفكّر كالعلماء</h2><span class="src">إثراء للمتمكّنين</span></div>
+<div class="body"><div class="qa"><p class="q">وجد الباحثان صخرًا فيه فجوات كثيرة وكلور قليل. ماذا يعني ذلك؟ وماذا يفعلان؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>قد يكون للفجوات سبب آخر مثل بخار الماء. يضعان فرضية جديدة، ويختبران أثر بخار الماء مع تثبيت كمية الكلور.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="home"><div class="head"><span class="tag">للأسرة</span><h2>اسألوا ابنكم وجرّبوا معه</h2><span class="src">امتداد التعلم في المنزل</span></div>
+<div class="body"><div class="lxHome"><div><h3>اسألوه</h3><p>• ما العينة الضابطة؟ ولماذا نحتاج إليها؟</p><p>• ماذا يفعل العالم إذا خالفت النتيجة توقعه؟</p></div><div class="do"><h3>جرّبوا معًا</h3><p>اختبروا معًا: هل تبقى شريحة التفاح فاتحة اللون مدة أطول إذا وُضع عليها عصير ليمون؟ اتركوا شريحة بلا ليمون للمقارنة.</p></div></div><p class="lxTip">لا يلزم أن تعرفوا الإجابة: دعوه يشرح لكم، ثم اسألوه «كيف عرفت؟».</p></div></section>
+<section class="slide bkS" data-st="5" data-h="4" data-core="c"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قبل أن أغادر الصف</h2></div>
+<div class="body"><ul class="list num"><li><span class="lxLi">ما الفرق بين المتغير المستقل والعينة الضابطة؟</span></li><li><span class="lxLi">أكتب فرضية يمكن اختبارها في المدرسة.</span></li><li><span class="lxLi">ما الخطوة التي أحتاج إلى أن أتدرب عليها أكثر؟</span></li></ul></div></section>
+<section class="slide endS" data-h="4" data-core="c"><div class="body center" style="justify-content:center">
+<h1>انتهى الدرس</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الرابع الابتدائي — الجزء الأول من المقرر<br>مدخل الكتاب: الطريقة العلمية والمهارات العلمية<br>المصدر: كتاب الطالب، صفحات الكتاب: ١٠–٢٢ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="tPanel"></div><div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+    if(window.LX&&LX.onShow) LX.onShow(i);
+  }
+  function next(){ show(window.LX&&LX.step?LX.step(i,1):i+1); }
+  function prev(){ show(window.LX&&LX.step?LX.step(i,-1):i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+  window.LXnav={show:show,index:function(){return i;},total:total,slides:slides};
+})();
+
+</script>
+<script type="application/json" id="lx-data">{"site": "منصة العلوم", "id": "4100", "g": 4, "gn": "الرابع", "gl": "الصف الرابع", "tl": "الفصل الدراسي الأول", "title": "أعمل كالعلماء", "unit": "أعمل كالعلماء › الطريقة العلمية", "root": "../../../../", "home": "../../../../index.html", "grade": "../../../index.html", "short": "https://naifmutiri.github.io/science-portal/4100/", "qr": "../../../../4100/qr.svg", "prev": null, "next": ["الخلايا", "../../../01_%D8%A7%D9%84%D9%85%D8%AE%D9%84%D9%88%D9%82%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D9%8A%D8%A9/01_%D9%85%D9%85%D8%A7%D9%84%D9%83_%D8%A7%D9%84%D9%85%D8%AE%D9%84%D9%88%D9%82%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D9%8A%D8%A9/01_%D8%A7%D9%84%D8%AE%D9%84%D8%A7%D9%8A%D8%A7/%D8%B9%D9%84%D9%88%D9%85_%D8%B1%D8%A7%D8%A8%D8%B9_%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A_%D9%811_%D8%A7%D9%84%D8%AF%D8%B1%D8%B3_%D8%A7%D9%84%D8%A3%D9%88%D9%84_%D8%A7%D9%84%D8%AE%D9%84%D8%A7%D9%8A%D8%A7.html"], "ses": [[1, "ألاحظ وأسأل وأكون فرضية", "ص ١٠ – ١٣"], [2, "أختبر وأحلل وأستنتج", "ص ١٤ – ١٧"], [3, "المهارات العلمية", "ص ١٨ – ١٩"], [4, "أصمم حلا وأراجع", "ص ٢٠ – ٢٢"]]}</script>
+<script src="../../../../assets/present/present.js?v=5"></script>
+<script src="../../../../assets/learn/learn.js?v=5"></script>
+</body>
+</html>

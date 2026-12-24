@@ -4,7 +4,7 @@
 يُشغَّل بعد tools/build.py. الاستعمال: python3 tools/pages.py <جذر الموقع>"""
 import re,os,sys,json,html
 from urllib.parse import quote
-import build as B
+import build as B, book as K, ses as H
 from build import CAT,GN,TN,LV,ROOT,BASE,SITE,VER,ar,strip,esc,rich,fig,parse_packs,domain
 UNIT_ORD=['','الأولى','الثانية','الثالثة','الرابعة']
 SVG=lambda p,c='':f'<svg {c}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
@@ -31,13 +31,46 @@ def base_quizzes(c):
             if c['id']==i: q=q.replace(a,b); o=[x.replace(a,b) for x in o]
         out.append(['k',q,'',o,int(m.group(1)),''])
     return out
+LVR=re.compile('لماذا|ماذا يحدث|ماذا سيحدث|ماذا حدث|أتوقع|تتوقع|يدل|استنتج|أستنتج|تستنتج|ما السبب|يفسر|أفسر|يثبت|أفضل طريقة|كيف نعرف'); LVA=re.compile('كم |احسب|×|÷|وضع|وضعت|رأيت|شاهد|قاس|سجّل|سجل|عند |إذا |مثال|يشبه|أصنف|أي مما')
+def level(q): t=strip(q['q']); return 'r' if LVR.search(t) else 'a' if q['fig'] or LVA.search(t) else 'k'
+def book_quizzes(P):
+    """أسئلة الكتاب الجديدة موزعة على دروسها: نماذج اختبارات الفصول، والإثراءات، ودروس «أعمل كالعلماء»."""
+    BK=K.parse(); out={}; put=lambda i,q:out.setdefault(i,[]).append([level(q),K.R(q['q']),fig((q['fig'][0],ar(q['fig'][1]) if q['fig'][0]=='T' else q['fig'][1])) if q['fig'] else '',[K.R(o) for o in q['op']],q['r'],K.R(q['w'])])
+    ch=lambda c:sorted([x for x in CAT if (x['g'],x['t'],x['chapter'])==(c['g'],c['t'],c['chapter'])],key=lambda x:x['n'])
+    for i,r in BK['R'].items():
+        C=ch(B.BY[i])
+        for q in r['quiz']: put(C[q['n']-1]['id'] if q['n'] else i,q)
+    for i,X in BK['X'].items():
+        for x in X:
+            for s in x['slides']:
+                for b in s['b']:
+                    if b[0]=='?': put(i,b[1])
+    for i,L in BK['L'].items():
+        for z in L['ses']:
+            for s in z['slides']:
+                for b in s['b']:
+                    if b[0]=='?': put(i,b[1])
+    # نماذج اختبارات الفصل الثاني: من الدروس المبنية، ما لا يعتمد منها على صورة
+    for c in CAT:
+        if c['t']==1: continue
+        s=open(os.path.join(ROOT,c['href']),encoding='utf-8').read(); C=ch(c)
+        for d in H.divs(s,'quiz lxQ'):
+            if 'data-set="r"' not in d[:120]: continue
+            q=re.search(r'(?s)<p class="q">(.*?)</p>',d).group(1); o=[x.strip() for x in re.findall(r'(?s)<button class="opt"[^>]*>(.*?)</button>',d)]; w=re.search(r'(?s)<div class="why">(.*?)</div>',d); le=re.search(r'data-les="(\d)"',d)
+            own='data-own="1"' in d[:200]
+            if (not own and re.search('صورة|الصور|شكل |الشكل|المجاور|الجدول|الخريطة|الرسم|المخطط|السابق|الآتي:|أعلاه|أدناه|المظلل',strip(q+' '.join(o)))) or len(set(map(strip,o)))<len(o): continue
+            out.setdefault(C[int(le.group(1))-1]['id'] if le else c['id'],[]).append([re.search(r'data-lv="(\w)"',d).group(1) if own else level(dict(q=q,fig=None)),q,'',o,int(re.search(r'data-right="(\d+)"',d).group(1)),w.group(1) if w else ''])
+    return out
+def last_of(c): return not any((x['g'],x['t'],x['chapter'])==(c['g'],c['t'],c['chapter']) and x['n']>c['n'] for x in CAT)
 def bank(P):
+    BQ=book_quizzes(P); PG=json.load(open(os.path.join(B.HERE,'pages.json'),encoding='utf-8'))
     d=os.path.join(ROOT,'bank','data'); os.makedirs(d,exist_ok=True); tot={}
     for g in range(1,7):
         LS=[]
         for c in sorted([x for x in CAT if x['g']==g],key=lambda x:(x['t'],x['n'])):
-            p=P[c['id']]; dm,sb=domain(c); qs=base_quizzes(c)+[[q['l'],rich(q['q']),fig(q['fig']),[rich(o) for o in q['op']],q['r'],rich(q['w'])] for q in p['q']]
-            LS.append(dict(id=c['id'],t=c['t'],n=c['n'],ti=strip(c['title']) if g>2 else c['title'],u=strip(c['unit']),c=strip(c['chapter']),h=c['href'],d=dm,s=sb,o=[[l,rich(t)] for l,t in p['out']],f=rich(p['fix']),m=[rich(p['mis'][0]),rich(p['mis'][1]),rich(p['mis'][2])],x=[rich(p['up'][0]),rich(p['up'][1])],q=qs)); tot[c['id']]=len(qs)
+            p=P[c['id']]; dm,sb=domain(c); qs=base_quizzes(c)+[[q['l'],rich(q['q']),fig(q['fig']),[rich(o) for o in q['op']],q['r'],rich(q['w'])] for q in p['q']]+BQ.get(c['id'],[])
+            seen=set(); qs=[q for q in qs if not (strip(q[1]+''.join(q[3])) in seen or seen.add(strip(q[1]+''.join(q[3]))))]
+            LS.append(dict(id=c['id'],t=c['t'],n=c['n'],ti=strip(c['title']) if g>2 else c['title'],u=strip(c['unit']),c=strip(c['chapter']),h=c['href'],d=dm,s=sb,p=PG[c['id']],ns=5 if c['n'] and last_of(c) else 4,o=[[l,rich(t)] for l,t in p['out']],f=rich(p['fix']),m=[rich(p['mis'][0]),rich(p['mis'][1]),rich(p['mis'][2])],x=[rich(p['up'][0]),rich(p['up'][1])],q=qs)); tot[c['id']]=len(qs)
         # ملف نصّ برمجي لا JSON: ليعمل البنك أيضًا عند فتح النسخة من القرص مباشرة
         open(os.path.join(d,f'g{g}.js'),'w',encoding='utf-8').write(f'(window.LXD=window.LXD||{{}})[{g}]='+json.dumps(dict(g=g,gn=GN[g],L=LS),ensure_ascii=False,separators=(',',':'))+';\n')
     open(os.path.join(ROOT,'assets','learn','lessons.js'),'w',encoding='utf-8').write('window.LXL='+json.dumps([[c['id'],strip(c['title']),c['g'],c['t'],strip(c['unit']),c['href'],keywords(c,P[c['id']])] for c in CAT],ensure_ascii=False,separators=(',',':'))+';\n')
@@ -123,10 +156,14 @@ def once(s,a,b,w):
 def clean(s): return re.sub(r'[ \t]*<!--LX:(\w+):START-->.*?<!--LX:\1:END-->\n?','',s,flags=re.S)
 
 # ---------------------------------------------------------------- الصفحة الرئيسة
+def counts(s):
+    """بعد إضافة دروس «أعمل كالعلماء» في الفصل الأول للصفوف من الثاني إلى السادس."""
+    s=s.replace('١٤٣ درسًا',ar(len(CAT))+' درسًا').replace('٧١ درسًا','٧٦ درسًا')
+    return re.sub(r'(?s)<a [^>]*href="0[2-6]_[^"]*index\.html"[^>]*>.*?</a>',lambda m:m.group(0).replace('١٢ درسًا','١٣ درسًا'),s)
 def home(P,tot):
     f=os.path.join(ROOT,'index.html'); s=clean(open(f,encoding='utf-8').read()); n=sum(tot.values())
     s=re.sub(r'<nav class="header-links".*?</nav>',lambda m:nav('','home'),s,count=1,flags=re.S)
-    s=re.sub(r'assets/portal\.css\?v=\d+','assets/portal.css?v='+VER,s); s=s.replace('science-globe.png','science-globe.webp')
+    s=re.sub(r'assets/portal\.css\?v=\d+','assets/portal.css?v='+VER,s); s=s.replace('science-globe.png','science-globe.webp'); s=counts(s)
     desc=re.search(r'<meta name="description" content="([^"]*)"',s).group(1)
     s=once(s,'</head>',headx('','منصة العلوم للمرحلة الابتدائية',desc,'portal',BASE)+'</head>','home'); s=s.replace('<body id="top">','<body id="top" data-root="">')
     s=once(s,'درسًا بعد درس.</p>\n','درسًا بعد درس.</p>\n'+f'''<!--LX:FIND:START-->
@@ -159,19 +196,28 @@ def grades(P,tot):
             s=clean(open(f,encoding='utf-8').read()); s=re.sub(r'<nav class="header-links".*?</nav>',lambda m:nav(r,'grades'),s,count=1,flags=re.S); s=re.sub(r'assets/portal\.css\?v=\d+','assets/portal.css?v='+VER,s)
             title=f'علوم الصف {GN[g]} الابتدائي — الفصل الدراسي {TN[t]}'; desc=re.search(r'<meta name="description" content="([^"]*)"',s).group(1)
             s=once(s,'</head>',headx(r,title,desc,w,BASE+quote(pre))+'</head>',w); s=re.sub(r'<body id="top"[^>]*>',f'<body id="top" data-root="{r}" data-g="{g}" data-t="{t}">',s)
+            intro=next((c for c in C if c['n']==0),None)
+            if intro:
+                u=s.index('<section class="unit-section" id="unit-1"'); ic=re.search(r'<span class="lesson-icon">.*?</span>',s,flags=re.S).group(0); aw=re.search(r'<svg class="lesson-arrow".*?</svg>',s,flags=re.S).group(0)
+                s=s[:u].rstrip(' \t')+f'''    <!--LX:INTRO:START--><section class="unit-section" aria-labelledby="unit-title-0"><div class="unit-heading"><span class="unit-number" aria-hidden="true">00</span><div><p class="unit-label">مدخل الكتاب</p><h3 id="unit-title-0">أعمل كالعلماء</h3></div></div><div class="chapter-grid"><section class="chapter-card" aria-label="الطريقة العلمية"><div class="chapter-heading"><p class="chapter-label">صفحات {ar(K.parse()['L'][intro['id']]['p'])}</p><h4>الطريقة العلمية والمهارات العلمية</h4></div><ol class="lesson-list"><li><a class="lesson-link" href="{intro['href'][len(pre):]}">{ic}<span class="lesson-text"><span class="lesson-order">مدخل الكتاب</span><span class="lesson-title">أعمل كالعلماء</span></span>{aw}</a></li></ol></section></div></section><!--LX:INTRO:END-->
+    '''+s[u:]
+                s=s.replace('١٢ درسًا','١٣ درسًا')
             for c in C:
                 h=c['href'][len(pre):]; a=f'<a class="lesson-link" href="{h}">'; b=f'<a class="lesson-link" data-id="{c["id"]}" href="{h}">'
                 if b not in s: s=once(s,a,b,w+c['id'])
                 k=s.index(b); e=s.index('</span>',s.index('<span class="lesson-order">',k)); s=s[:e]+f'<!--LX:N{c["id"]}:START--> · رقم الدرس {ar(c["id"])}<!--LX:N{c["id"]}:END-->'+s[e:]
+                e=s.index('</a>',k)+4; ns=5 if c['n'] and last_of(c) else 4
+                s=s[:e]+f'<!--LX:S{c["id"]}:START--><span class="ses-links" role="group" aria-label="حصص درس {esc(strip(c["title"]))}"><i>الحصص</i>'+''.join(f'<a href="{h}#h{z}"'+(f' aria-label="الحصة {ar(z)}">{ar(z)}' if z<5 else '>مراجعة الفصل')+'</a>' for z in range(1,ns+1))+f'</span><!--LX:S{c["id"]}:END-->'+s[e:]
             # روابط الوحدة: تدريب واختبار تراكمي
             units=[]; 
             for c in C:
+                if c['n']==0: continue
                 if strip(c['unit']) not in units: units.append(strip(c['unit']))
             for i,u in enumerate(units,4 if t==2 else 1):  # ترقيم وحدات الفصل الثاني يبدأ من الرابعة
                 ids=','.join(c['id'] for c in C if strip(c['unit'])==u); m=re.search(rf'<h3 id="unit-title-{i}">.*?</h3></div>',s); assert m,(w,i)
                 s=s[:m.end()]+f'<!--LX:U{i}:START--><span class="unit-tools"><a href="{r}bank/index.html?l={ids}&amp;m=train">تدريب الوحدة</a><a href="{r}bank/index.html?l={ids}&amp;m=test">اختبار الوحدة</a></span><!--LX:U{i}:END-->'+s[m.end():]
             nq=sum(tot[c['id']] for c in C); bar=f'''<!--LX:TOOLS:START-->
-    <div class="grade-tools"><a href="{r}bank/index.html?g={g}&amp;t={t}">{SVG(I['quiz'])}<span><b>بنك أسئلة الصف</b><small>{Q(nq)}</small></span></a><a href="{r}teacher/index.html?g={g}&amp;t={t}#outcomes">{SVG(I['teach'])}<span><b>نواتج التعلم وأدوات المعلم</b><small>مصفوفة، وأوراق، ورموز</small></span></a><button type="button" id="saveGrade">{SVG(I['down'])}<span><b>حفظ دروس الصف</b><small id="saveMsg">لتعمل بلا إنترنت</small></span></button></div>
+    <div class="grade-tools"><a href="{r}bank/index.html?g={g}&amp;t={t}">{SVG(I['quiz'])}<span><b>بنك أسئلة الصف</b><small>{Q(nq)}</small></span></a><a href="{r}teacher/index.html?g={g}&amp;t={t}#outcomes">{SVG(I['teach'])}<span><b>نواتج التعلم وأدوات المعلم</b><small>توزيع الحصص، ومصفوفة، وأوراق</small></span></a><button type="button" id="saveGrade">{SVG(I['down'])}<span><b>حفظ دروس الصف</b><small id="saveMsg">لتعمل بلا إنترنت</small></span></button></div>
     <!--LX:TOOLS:END-->
 '''
             k=s.index('<nav class="unit-navigation"'); k=s.rindex('\n',0,k)+1; s=s[:k]+bar+s[k:]
@@ -185,7 +231,7 @@ if __name__=='__main__':
         for x in json.loads(open(os.path.join(ROOT,'bank','data',f'g{g}.js'),encoding='utf-8').read().split('=',2)[2].rstrip().rstrip(';'))['L']:
             for q in x['q']: lv[q[0]]+=1
     write('bank/index.html',page('../','bank','بنك الأسئلة','أسئلة علوم للصفوف الابتدائية في المعرفة والتطبيق والاستدلال: تدريب بتفسير فوري، واختبار يبيّن مستوى التمكّن، وأوراق اختبار جاهزة للطباعة.','bank',BASE+'bank/','<main id="main">\n'+hero('../','تدريب واختبار','بنك الأسئلة','أختار دروسي، ثم أتدرّب أو أختبر نفسي في ثلاثة مستويات: المعرفة والتطبيق والاستدلال. تبقى نتيجتي في جهازي ولا تُرسل إلى أحد.',[('quiz',Q(n)),('book',L(len(CAT))),('layers','٣ مستويات')],'بنك الأسئلة')+bank_main(SVG,I)+'</main>',f'<script src="../assets/learn/bank.js?v={VER}"></script>\n<script src="../assets/learn/site.js?v={VER}"></script>','الفصلان الدراسيان الأول والثاني'))
-    write('teacher/index.html',page('../','teacher','صفحة المعلم','أدوات معلم العلوم: مصفوفة نواتج التعلم، وأوراق اختبار بنماذج متعددة، وبطاقات رموز الدروس، وسجل متابعة الإتقان، ودليل العرض في الصف.','portal',BASE+'teacher/','<main id="main">\n'+hero('../','أدوات التخطيط والتقويم','صفحة المعلم','نواتج التعلم لكل درس، وأوراق جاهزة للطباعة، ودليل مختصر للعرض في الصف. كل ما هنا مجاني ولا يحتاج إلى تسجيل.',[('teach',L(len(CAT))),('layers',cnt(3*len(CAT),'','','نواتج','ناتجًا','ناتج')+' تعلم'),('quiz',Q(n))],'للمعلم')+teacher_main(SVG,I)+'</main>',f'<script src="../assets/learn/teacher.js?v={VER}"></script>\n<script src="../assets/learn/site.js?v={VER}"></script>','الفصلان الدراسيان الأول والثاني'))
+    write('teacher/index.html',page('../','teacher','صفحة المعلم','أدوات معلم العلوم: مصفوفة نواتج التعلم، وأوراق اختبار بنماذج متعددة، وبطاقات رموز الدروس، وسجل متابعة الإتقان، ودليل العرض في الصف.','portal',BASE+'teacher/','<main id="main">\n'+hero('../','أدوات التخطيط والتقويم','صفحة المعلم','نواتج التعلم لكل درس، وأوراق جاهزة للطباعة، ودليل مختصر للعرض في الصف. كل ما هنا مجاني ولا يحتاج إلى تسجيل.',[('teach',L(len(CAT))),('layers',cnt(3*len(CAT),'','','نواتج','ناتج','ناتج')+' تعلم'),('quiz',Q(n))],'للمعلم')+teacher_main(SVG,I)+'</main>',f'<script src="../assets/learn/teacher.js?v={VER}"></script>\n<script src="../assets/learn/site.js?v={VER}"></script>','الفصلان الدراسيان الأول والثاني'))
     write('404.html',not_found(BASE,SITE,VER))
     write('manifest.webmanifest',json.dumps(dict(name=SITE+' — المرحلة الابتدائية',short_name=SITE,description='عروض وأسئلة علوم تفاعلية للصفوف الابتدائية الستة. إعداد: نايف المطيري',lang='ar',dir='rtl',start_url='./index.html',scope='./',display='standalone',background_color='#05231f',theme_color='#05231f',icons=[dict(src='assets/icons/icon-192.png',sizes='192x192',type='image/png'),dict(src='assets/icons/icon-512.png',sizes='512x512',type='image/png'),dict(src='assets/icons/icon-mask.png',sizes='512x512',type='image/png',purpose='maskable')],shortcuts=[dict(name='بنك الأسئلة',url='./bank/index.html'),dict(name='صفحة المعلم',url='./teacher/index.html')]),ensure_ascii=False,indent=1))
     print('بنك الأسئلة:',n,lv,'| الصفحات جاهزة')

@@ -25,6 +25,15 @@ NOTES={
 }
 FIX['1211']=[('<p class="q">يَحْدُثُ الصَّوْتُ عِنْدَمَا يَـ:</p><div class="opts"><button class="opt" type="button">هتز شيء</button><button class="opt" type="button">سكن شيء</button>','<p class="q">يَحْدُثُ الصَّوْتُ عِنْدَمَا:</p><div class="opts"><button class="opt" type="button">يَهْتَزُّ شَيْءٌ</button><button class="opt" type="button">يَسْكُنُ شَيْءٌ</button>')]
 
+# خطوات تكمل ما قبلها وكان ترقيمها يعود إلى ١ (والسؤال الذي يليها مرقّم بعدها).
+FIX['4107'].append(('<ul class="list num" style="font-size:26px"><li>يقومُ الطالبُ الذي يحملُ بطاقةَ (النباتِ) بقطعِ','<ul class="list num" style="counter-reset:n 3"><li>يقومُ الطالبُ الذي يحملُ بطاقةَ (النباتِ) بقطعِ'))
+for _i,_n,_t in(('6205',3,'<li><b>أستخدم الأرقام:</b> أحدِّد كثافة الماء'),('5212',2,'<li><b>أقيس.</b> أثبِّت المنقلة مكان المرآة')):
+    FIX.setdefault(_i,[]).append(('<ul class="list num">'+_t,f'<ul class="list num" style="counter-reset:n {_n}">'+_t))
+# نقطة وسطية بجوار رقم تُقرأ صفرًا: مسألتان حسابيتان، وسؤالان في سطر واحد.
+FIX.setdefault('5104',[]).append(("١٠٠ ÷ ٤ = ٢٥ &nbsp;·&nbsp; ٢٥ × ١٠٠٠ =","١٠٠ ÷ ٤ = ٢٥، ثم ٢٥ × ١٠٠٠ ="))
+FIX.setdefault('5108',[]).append(("٢ سم = ٢٠ ملم &nbsp;·&nbsp; ٢٠ ÷ ٢ = ١٠ فترات &nbsp;·&nbsp; ١٠ × ١٠ =","٢ سم = ٢٠ ملم، ثم ٢٠ ÷ ٢ = ١٠ فترات، ثم ١٠ × ١٠ ="))
+FIX.setdefault('4108',[]).append(("وما سببُ ذلكَ؟ &nbsp;·&nbsp; ٤. <b>","وما سببُ ذلكَ؟<br>٤. <b>"))
+
 # رسوم المحاكاة: مواضع نصوص كانت تتداخل مع الشكل، ونقاط ظاهرة قبل بدء المحاكاة.
 # (العناوين التي كانت تخرج من إطار الرسم بسبب اتجاه الكتابة تعالجها قاعدة text-anchor في learn.css.)
 DRAW={

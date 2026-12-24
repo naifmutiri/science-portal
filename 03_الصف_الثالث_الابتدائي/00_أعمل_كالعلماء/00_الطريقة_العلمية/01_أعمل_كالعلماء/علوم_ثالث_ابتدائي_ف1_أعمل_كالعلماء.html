@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="نايف المطيري">
+<title>العلوم – ثالث ابتدائي – ف1 – أعمل كالعلماء</title>
+<style>
+/* ================= أساسيات ================= */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#241a2e}
+body{font-family:"Sakkal Majalla","Lesson Fit","Segoe UI","Tahoma","Arial",sans-serif;direction:rtl}
+
+:root{
+  --g:#8E6BA8;        /* لون الصف الأول */
+  --g-dark:#5F4275;
+  --g-light:#F3EDF8;
+  --ink:#1E2430;
+  --ink2:#4A5568;
+  --ok:#1F8A5F;
+  --no:#C0392B;
+  --amber:#B7791F;
+  --amber-bg:#FFF8E6;
+}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#241a2e}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:#fff;
+  border-radius:10px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+
+/* ================= الشريحة ================= */
+.slide{position:absolute;inset:0;padding:56px 70px 92px;display:none;flex-direction:column;
+  opacity:0;transition:opacity .32s ease}
+.slide.on{display:flex;opacity:1}
+
+/* رأس الشريحة */
+.head{display:flex;align-items:center;gap:18px;border-bottom:5px solid var(--g);padding-bottom:14px;margin-bottom:26px;flex:0 0 auto}
+.head .tag{background:var(--g);color:#fff;font-size:23px;font-weight:700;padding:7px 22px;border-radius:30px;white-space:nowrap}
+.head h2{font-size:44px;color:var(--g-dark);font-weight:700;line-height:1.25}
+.head .src{margin-inline-start:auto;font-size:20px;color:var(--ink2);background:#F1F3F6;padding:6px 16px;border-radius:20px;white-space:nowrap}
+
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0}
+.center{align-items:center;text-align:center}
+
+/* نصوص */
+p.t{font-size:38px;color:var(--ink);line-height:1.75}
+p.big{font-size:46px;font-weight:700;color:var(--ink);line-height:1.6}
+.muted{color:var(--ink2)}
+.hl{background:#FFF3A8;padding:2px 10px;border-radius:6px;font-weight:700}
+.term{color:var(--g-dark);font-weight:700}
+
+/* بطاقات */
+.cards{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--g-light);border:3px solid #DCCFE8;border-radius:20px;padding:26px 28px;flex:1 1 0;min-width:230px}
+.card h3{font-size:34px;color:var(--g-dark);margin-bottom:10px}
+.card p{font-size:30px;color:var(--ink);line-height:1.6}
+.card .ico{font-size:0;line-height:0;margin-bottom:12px;display:block}
+
+.box{border-radius:18px;padding:26px 32px;font-size:34px;line-height:1.7}
+.box.idea{background:var(--g-light);border-right:12px solid var(--g);color:var(--ink)}
+.box.safe{background:#FDEEEE;border-right:12px solid var(--no);color:#7A2018;font-size:30px}
+.box.note{background:var(--amber-bg);border-right:12px solid var(--amber);color:#6B4B10;font-size:29px}
+.box.ask{background:#E9F4FF;border-right:12px solid #2B6CB0;color:#17395C}
+
+/* قوائم */
+ul.list{list-style:none;display:flex;flex-direction:column;gap:16px}
+ul.list li{font-size:34px;color:var(--ink);background:#F7F8FA;border-radius:14px;padding:14px 22px;
+  display:flex;align-items:flex-start;gap:14px;line-height:1.55}
+ul.list li::before{content:"●";color:var(--g);font-size:24px;line-height:1.6;flex:0 0 auto}
+ul.list.num{counter-reset:n}
+ul.list.num li::before{counter-increment:n;content:counter(n);background:var(--g);color:#fff;
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
+
+/* جدول */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:32px;border-radius:16px;overflow:hidden}
+table.cmp th{background:var(--g);color:#fff;padding:16px;font-size:34px}
+table.cmp td{background:#F7F8FA;padding:16px 20px;border-bottom:2px solid #E6E9EE;text-align:center;color:var(--ink)}
+table.cmp tr:last-child td{border-bottom:none}
+
+/* أسئلة وإجابات */
+.qa{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.qa .q{font-size:33px;color:var(--ink);line-height:1.6;font-weight:700}
+.qa .q b{color:var(--g-dark)}
+.ansBtn{margin-top:14px;background:var(--g);color:#fff;border:none;border-radius:12px;
+  padding:11px 26px;font-size:25px;font-family:inherit;cursor:pointer;font-weight:700;transition:background .2s}
+.ansBtn:hover{background:var(--g-dark)}
+.ans{display:none;margin-top:14px;background:#EAF6F0;border-right:9px solid var(--ok);border-radius:12px;
+  padding:16px 22px;font-size:31px;color:#12503A;line-height:1.6}
+.ans.show{display:block}
+.ans .lbl{display:block;font-size:22px;color:var(--ok);font-weight:700;margin-bottom:6px}
+
+/* التقويم التفاعلي */
+.quiz{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:22px 26px}
+.quiz .q{font-size:33px;font-weight:700;color:var(--ink);margin-bottom:14px}
+.opts{display:flex;gap:14px;flex-wrap:wrap}
+.opt{flex:1 1 240px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:14px 18px;
+  font-size:30px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.18s}
+.opt:hover{border-color:var(--g);background:var(--g-light)}
+.opt.right{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.opt.wrong{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fb{margin-top:12px;font-size:28px;font-weight:700;min-height:36px}
+
+/* خريطة المفاهيم */
+.map{display:flex;flex-direction:column;align-items:center;gap:0}
+.node{background:var(--g);color:#fff;font-size:36px;font-weight:700;padding:16px 40px;border-radius:16px}
+.node.sub{background:var(--g-light);color:var(--g-dark);border:3px solid var(--g);font-size:32px;padding:14px 30px}
+.node.leaf{background:#F7F8FA;color:var(--ink);border:3px solid #D8DEE6;font-size:27px;font-weight:600;padding:11px 20px}
+.line{width:5px;height:26px;background:var(--g)}
+.row{display:flex;gap:60px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:0}
+.leaves{display:flex;gap:12px;margin-top:0;flex-wrap:wrap;justify-content:center;max-width:520px}
+
+/* الغلاف */
+.cover{background:linear-gradient(140deg,#5F4275 0%,#8E6BA8 55%,#B294C9 100%);color:#fff;
+  padding:0;align-items:center;justify-content:center;text-align:center}
+.cover .inner{display:flex;flex-direction:column;align-items:center;gap:20px;padding:40px}
+.cover .kicker{font-size:28px;letter-spacing:1px;opacity:.92}
+.cover h1{font-size:94px;font-weight:700;line-height:1.2;text-shadow:0 4px 18px rgba(0,0,0,.28)}
+.cover .rule{width:230px;height:6px;background:#fff;opacity:.85;border-radius:4px;margin:6px 0}
+.cover .meta{font-size:31px;opacity:.96;line-height:1.9}
+.cover .by{margin-top:14px;font-size:26px;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.45);padding:9px 30px;border-radius:30px}
+
+/* الشريحة الختامية */
+.endS{background:linear-gradient(140deg,#5F4275,#8E6BA8);color:#fff;align-items:center;justify-content:center;text-align:center}
+.endS h1{font-size:72px;font-weight:700;margin-bottom:24px}
+.endS .name{font-size:44px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);
+  padding:16px 56px;border-radius:20px}
+.endS .small{margin-top:26px;font-size:26px;opacity:.9;line-height:1.9}
+
+
+/* ================= المحاكاة التفاعلية ================= */
+.sim{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:20px 26px;display:flex;gap:26px;align-items:center}
+.simSide{flex:0 0 330px;display:flex;flex-direction:column;gap:12px}
+.simStage{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tgl{display:flex;align-items:center;gap:14px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 18px;font-size:29px;cursor:pointer;font-family:inherit;color:var(--ink);transition:.18s}
+.tgl .dot{width:24px;height:24px;border-radius:50%;background:#C9CFD8;flex:0 0 auto}
+.tgl.on{border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.tgl.on .dot{background:var(--ok)}
+.simBtn{background:var(--g);color:#fff;border:none;border-radius:14px;padding:13px 26px;font-size:28px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.18s}
+.simBtn:hover{background:var(--g-dark)}
+.simBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.simBtn:disabled{background:#C9CFD8;cursor:default}
+.simMsg{font-size:31px;font-weight:700;text-align:center;line-height:1.5;min-height:46px}
+.simMsg.good{color:var(--ok)} .simMsg.bad{color:var(--no)} .simMsg.neutral{color:var(--ink2)}
+.simCap{font-size:26px;color:var(--ink2);text-align:center}
+.dayPill{background:var(--g);color:#fff;border-radius:30px;padding:8px 26px;font-size:29px;font-weight:700;display:inline-block}
+.simRow{display:flex;gap:80px;align-items:flex-end;justify-content:center}
+.simCell{display:flex;flex-direction:column;align-items:center;gap:8px}
+.simCell h4{font-size:29px;color:var(--g-dark)}
+.simCell .st{font-size:25px;color:var(--ink2)}
+.simTag{background:#EAF0FF;color:#24406E;border:2px solid #B9CCEB;border-radius:10px;
+  padding:5px 16px;font-size:22px;font-weight:700;display:inline-block}
+.sortCard{background:#fff;border:3px solid #D8DEE6;border-radius:18px;padding:14px 22px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.sortCard .nm{font-size:34px;font-weight:700;color:var(--ink)}
+.sortBtns{display:flex;gap:18px;justify-content:center}
+.sortBtns .simBtn{min-width:250px}
+.score{font-size:26px;color:var(--ink2);font-weight:700}
+
+/* ================= شريط التحكم ================= */
+#bar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#FAFBFC;border-top:2px solid #E4E8ED;
+  display:flex;align-items:center;gap:12px;padding:0 22px;z-index:5}
+#bar button{background:var(--g);color:#fff;border:none;border-radius:10px;padding:9px 18px;
+  font-size:22px;font-family:inherit;cursor:pointer;font-weight:700;transition:.18s;white-space:nowrap}
+#bar button:hover{background:var(--g-dark)}
+#bar button:disabled{background:#C9CFD8;cursor:default}
+#counter{font-size:22px;color:var(--ink2);font-weight:700;margin-inline-start:auto;white-space:nowrap}
+#brand{font-size:20px;color:var(--ink2);white-space:nowrap}
+#prog{position:absolute;left:0;right:0;bottom:66px;height:7px;background:#E4E8ED;z-index:5}
+#prog i{display:block;height:100%;background:var(--g);width:0;transition:width .3s ease}
+
+/* رسوم SVG داخلية */
+svg.ill{display:block;margin:0 auto}
+
+:root{--g:#DD8E22;--g-dark:#8C5709;--g-light:#FDF2E1}
+.card{border-color:#F3D9AE}
+.cover{background:linear-gradient(140deg,#8C5709 0%,#DD8E22 55%,#F0B65E 100%)}
+.endS{background:linear-gradient(140deg,#8C5709,#DD8E22)}
+</style>
+<style id="enrichCSS">
+/* ============ الإثراء: رسوم ومحاكاات (إضافة غير هادمة) ============ */
+.slide.eSlide{padding:44px 60px 86px}
+.slide.eSlide .head{padding-bottom:10px;margin-bottom:16px}
+.eWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;flex:1 1 auto;min-height:0}
+.eWrap>*{flex:0 0 auto}
+.eFig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:100%;flex:1 1 auto;min-height:0}
+.eFig svg{display:block;max-width:100%;max-height:400px;width:auto;height:auto;flex:0 1 auto;min-height:0}
+.eFig .eCap{flex:0 0 auto}
+.eCap{font-size:24px;color:var(--ink2);text-align:center;line-height:1.4;max-width:1340px}
+.eRow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.eLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eChip{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #D8DEE6;
+  border-radius:10px;padding:4px 13px;font-size:22px;color:var(--ink);font-weight:700}
+.eChip i{width:17px;height:17px;border-radius:5px;display:block;flex:0 0 auto}
+.eBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.eBtns .simBtn{padding:9px 22px;font-size:25px;border-radius:12px}
+.eInfo{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:14px;padding:9px 22px;
+  font-size:27px;color:var(--ink);line-height:1.4;text-align:center;width:100%;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+.eInfo b{color:var(--g-dark)}
+.eHot{cursor:pointer}
+.eHot:hover{opacity:.82}
+.eHot.sel .hitBox{stroke:var(--g-dark);stroke-width:5;stroke-dasharray:9 6}
+.eGal{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.eCard{background:var(--g-light);border:3px solid #DCCFE8;border-radius:16px;
+  padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;min-width:210px}
+.eCard h4{font-size:28px;color:var(--g-dark);text-align:center}
+.eCard p{font-size:23px;color:var(--ink);text-align:center;line-height:1.4}
+.eSteps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.eStepPill{background:#fff;border:2px solid #D8DEE6;border-radius:26px;padding:5px 16px;
+  font-size:22px;font-weight:700;color:var(--ink2);cursor:pointer}
+.eStepPill.on{background:var(--g);border-color:var(--g);color:#fff}
+.eNote{background:var(--amber-bg);border-right:10px solid var(--amber);color:#6B4B10;
+  border-radius:14px;padding:10px 20px;font-size:24px;line-height:1.45;text-align:center}
+</style>
+<style id="enrichCSS2">
+/* ============ إثراء (٢): حقائق وبطاقات وألعاب ============ */
+.fWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;flex:1 1 auto;min-height:0}
+.fCap{font-size:25px;color:var(--ink2);text-align:center;line-height:1.45;max-width:1320px}
+
+/* هل تعلم؟ */
+.fFacts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+.fFact{flex:1 1 0;min-width:250px;background:#FFF8E6;border:3px solid #E8C46A;border-radius:18px;
+  padding:16px 18px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.fFact .n{width:52px;height:52px;border-radius:50%;background:#B7791F;color:#fff;font-size:28px;
+  font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fFact p{font-size:26px;color:#5C4410;line-height:1.5}
+.fFact b{color:#8A5F06}
+
+/* بطاقات المفردات */
+.fFlash{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;width:100%}
+.fCard{flex:1 1 0;min-width:230px;height:186px;perspective:1000px;cursor:pointer}
+.fIn{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.fCard.on .fIn{transform:rotateY(180deg)}
+.fF,.fB{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:14px 16px;text-align:center;gap:8px}
+.fF{background:var(--g);color:#fff;border:3px solid var(--g-dark)}
+.fF span{font-size:31px;font-weight:700;line-height:1.35}
+.fF i{font-style:normal;font-size:21px;opacity:.9}
+.fB{background:#fff;color:var(--ink);border:3px solid var(--g);transform:rotateY(180deg)}
+.fB span{font-size:24px;line-height:1.45}
+.fB i{font-style:normal;font-size:20px;color:var(--ink2);direction:ltr}
+
+/* لوحة اللعبة */
+.fGame{background:#F7F8FA;border:3px solid #E2E6EC;border-radius:18px;padding:14px 22px;
+  width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.fQ{font-size:31px;font-weight:700;color:var(--ink);text-align:center;line-height:1.45;min-height:44px}
+.fOpts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fOpt{flex:1 1 210px;max-width:420px;background:#fff;border:3px solid #D8DEE6;border-radius:14px;
+  padding:11px 16px;font-size:27px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:.16s}
+.fOpt:hover{border-color:var(--g);background:var(--g-light)}
+.fOpt.ok{background:#EAF6F0;border-color:var(--ok);color:#12503A;font-weight:700}
+.fOpt.no{background:#FDEEEE;border-color:var(--no);color:#7A2018}
+.fOpt.dim{opacity:.45}
+.fFb{font-size:25px;font-weight:700;min-height:36px;text-align:center;line-height:1.4}
+.fFb.ok{color:var(--ok)} .fFb.no{color:var(--no)}
+.fBar{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fPill{background:var(--g);color:#fff;border-radius:26px;padding:6px 20px;font-size:24px;font-weight:700}
+.fPill.warn{background:#B7791F}
+.fPill.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+.fBtn{background:var(--g);color:#fff;border:none;border-radius:12px;padding:9px 24px;font-size:25px;
+  font-family:inherit;font-weight:700;cursor:pointer}
+.fBtn:hover{background:var(--g-dark)}
+.fBtn.ghost{background:#fff;color:var(--g-dark);border:3px solid var(--g)}
+
+/* ترتيب الخطوات */
+.fPool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;width:100%}
+.fChip{background:#fff;border:3px solid #D8DEE6;border-radius:14px;padding:10px 18px;font-size:26px;
+  cursor:pointer;font-family:inherit;color:var(--ink);transition:.16s}
+.fChip:hover{border-color:var(--g);background:var(--g-light)}
+.fChip.used{opacity:.35;pointer-events:none}
+.fChip.bad{background:#FDEEEE;border-color:var(--no)}
+.fSlots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.fSlot{min-width:180px;min-height:60px;border:3px dashed #C9D2DA;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#98A4AE;padding:6px 12px;text-align:center}
+.fSlot.full{border-style:solid;border-color:var(--ok);background:#EAF6F0;color:#12503A;font-weight:700}
+.fArrow{font-size:30px;color:#98A4AE;align-self:center}
+
+/* بطاقة تطبيق ومشروع */
+.fApply{display:flex;gap:18px;width:100%;justify-content:center;flex-wrap:wrap}
+.fBox{flex:1 1 0;min-width:280px;background:#fff;border:3px solid #DCE3E8;border-radius:18px;padding:16px 20px}
+.fBox h4{font-size:29px;color:var(--g-dark);margin-bottom:8px}
+.fBox p{font-size:25px;color:var(--ink);line-height:1.5}
+.fBox.warm{background:#FFF8E6;border-color:#E8C46A}
+.fBox.cool{background:#EAF4FB;border-color:#9FC4DE}
+.fBox.safe{background:#FDEEEE;border-color:#E2A8A2}
+.fBox.safe h4{color:#8E2018}
+</style>
+<!--SCIENCE-PLUS:STYLE:START-->
+<link rel="stylesheet" href="../../../../assets/enrichment/enrichment.css">
+<!--SCIENCE-PLUS:STYLE:END-->
+
+
+
+<link rel="stylesheet" href="../../../../assets/present/present.css?v=5">
+<meta name="description" content="درس تفاعلي في علوم الصف الثالث الابتدائي: شرح ومحاكاة وأسئلة تطبيق واستدلال مع نتيجة فورية.">
+<meta name="theme-color" content="#0F4A3F">
+<link rel="canonical" href="https://naifmutiri.github.io/science-portal/03_%D8%A7%D9%84%D8%B5%D9%81_%D8%A7%D9%84%D8%AB%D8%A7%D9%84%D8%AB_%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A/00_%D8%A3%D8%B9%D9%85%D9%84_%D9%83%D8%A7%D9%84%D8%B9%D9%84%D9%85%D8%A7%D8%A1/00_%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9_%D8%A7%D9%84%D8%B9%D9%84%D9%85%D9%8A%D8%A9/01_%D8%A3%D8%B9%D9%85%D9%84_%D9%83%D8%A7%D9%84%D8%B9%D9%84%D9%85%D8%A7%D8%A1/%D8%B9%D9%84%D9%88%D9%85_%D8%AB%D8%A7%D9%84%D8%AB_%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A_%D9%811_%D8%A3%D8%B9%D9%85%D9%84_%D9%83%D8%A7%D9%84%D8%B9%D9%84%D9%85%D8%A7%D8%A1.html">
+<meta property="og:type" content="article"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="منصة العلوم">
+<meta property="og:title" content="أعمل كالعلماء — علوم الصف الثالث"><meta property="og:description" content="درس تفاعلي في علوم الصف الثالث الابتدائي: شرح ومحاكاة وأسئلة تطبيق واستدلال مع نتيجة فورية.">
+<meta property="og:image" content="https://naifmutiri.github.io/science-portal/assets/share/g3t1.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://naifmutiri.github.io/science-portal/3100/">
+<link rel="icon" href="../../../../assets/icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../../../assets/icons/icon-180.png"><link rel="manifest" href="../../../../manifest.webmanifest">
+<link rel="stylesheet" href="../../../../assets/learn/learn.css?v=5">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+<section class="slide cover on" data-h="1" data-core="o"><div class="inner">
+<div class="kicker">المملكة العربية السعودية — وزارة التعليم</div>
+<div class="kicker">كتاب العلوم — الجزء الأول من المقرر — طبعة ١٤٤٧ / ٢٠٢٥</div>
+<div class="rule"></div><h1>أَعْمَلُ كَالْعُلَمَاءِ</h1><div class="rule"></div>
+<div class="meta">الصف الثالث الابتدائي<br>مدخل الكتاب<br>الطريقة العلمية والمهارات العلمية</div>
+<div class="by">إعداد: نايف المطيري</div>
+<nav class="lxHs" aria-label="حصص الدرس"><button type="button" data-goh="1"><b>الحصة ١</b><span>أُلَاحِظُ وَأَسْأَلُ</span></button><button type="button" data-goh="2"><b>الحصة ٢</b><span>أَخْتَبِرُ وَأَسْتَنْتِجُ</span></button><button type="button" data-goh="3"><b>الحصة ٣</b><span>الْمَهَارَاتُ</span></button><button type="button" data-goh="4"><b>الحصة ٤</b><span>أُصَمِّمُ وَأُرَاجِعُ</span></button></nav></div></section>
+<section class="slide lxS lxH" data-h="1" data-lx="open" data-open="1"><div class="head"><span class="tag">الحصة الأولى</span><h2>أُلَاحِظُ وَأَسْأَلُ وَأَضَعُ فَرْضِيَّةً</h2><span class="src">كتاب الطالب ص ٨ – ١١</span></div>
+<div class="body"><ol class="lxSteps"><li class="now"><b>١</b><span>أُلَاحِظُ وَأَسْأَلُ</span></li><li class=""><b>٢</b><span>أَخْتَبِرُ وَأَسْتَنْتِجُ</span></li><li class=""><b>٣</b><span>الْمَهَارَاتُ</span></li><li class=""><b>٤</b><span>أُصَمِّمُ وَأُرَاجِعُ</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>أَنْظُرُ وَأَتَسَاءَلُ</li><li>نَشَاطٌ مُسَانِدٌ: كَمْ قِطْعَةً تَتَّسِعُ لَهَا الْكَأْسُ؟</li><li>مَاذَا يَعْمَلُ الْعُلَمَاءُ؟</li><li>خُطُوَاتُ الطَّرِيقَةِ الْعِلْمِيَّةِ</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="8"><b>٨<small> د</small></b><span>أسترجع وأتهيأ</span></button><button type="button" class="lxMin" data-min="16"><b>١٦<small> د</small></b><span>أستكشف</span></button><button type="button" class="lxMin" data-min="15"><b>١٥<small> د</small></b><span>أقرأ وأتعلّم</span></button><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>بطاقة خروج الحصة</span></button></div></div></div></section>
+<section class="slide bkS" data-st="1" data-h="1"><div class="head"><span class="tag">موقع الدرس</span><h2>أَيْنَ نَحْنُ فِي الْكِتَابِ؟</h2><span class="src">ص ٨ – ٢٢</span></div>
+<div class="body"><table class="cmp bkT"><tr><th>فِي الْكِتَابِ</th><th>الصَّفَحَاتُ</th><th>الْحِصَّةُ</th></tr><tr><td>الطَّرِيقَةُ الْعِلْمِيَّةُ</td><td>٨ – ١٧</td><td>الْأُولَى وَالثَّانِيَةُ</td></tr><tr><td>الْمَهَارَاتُ الْعِلْمِيَّةُ</td><td>١٨ – ١٩</td><td>الثَّالِثَةُ</td></tr><tr><td>مَهَارَةُ التَّصْمِيمِ وَالسَّلَامَةُ</td><td>٢٠ – ٢٢</td><td>الرَّابِعَةُ</td></tr></table></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الأهداف</span><h2>أَهْدَافُ التَّعَلُّمِ</h2><span class="src">ص ٨ – ٢٢</span></div>
+<div class="body"><ul class="list num"><li><span class="lxLi">أُرَتِّبُ خُطُوَاتِ الطَّرِيقَةِ الْعِلْمِيَّةِ، وَأَصِفُ كُلَّ خُطْوَةٍ.</span></li><li><span class="lxLi">أُفَرِّقُ بَيْنَ الْمُلَاحَظَةِ وَالسُّؤَالِ وَالْفَرْضِيَّةِ.</span></li><li><span class="lxLi">أَقْرَأُ بَيَانَاتِ بَاحِثٍ، وَأَسْتَنْتِجُ مِنْهَا.</span></li><li><span class="lxLi">أَسْتَعْمِلُ مَهَارَةَ التَّصْمِيمِ لِحَلِّ مُشْكِلَةٍ.</span></li></ul></div></section>
+<section class="slide lxS" data-h="1" data-lx="out" data-core="o"><div class="head"><span class="tag">نواتج التعلم</span><h2>كيف أعرف أنني تعلّمت؟</h2><span class="src">معايير النجاح</span></div>
+<div class="body"><ol class="lxOut"><li data-l="k"><span class="lxLv k">معرفة</span><p>أَذْكُرُ خُطُوَاتِ الطَّرِيقَةِ الْعِلْمِيَّةِ وَمَهَارَاتِ الْعُلَمَاءِ.</p></li><li data-l="a"><span class="lxLv a">تطبيق</span><p>أُحَدِّدُ فِي تَجْرِبَةٍ بَسِيطَةٍ مَا أُغَيِّرُهُ وَمَا أُثَبِّتُهُ.</p></li><li data-l="r"><span class="lxLv r">استدلال</span><p>أَحْكُمُ مِنَ الْبَيَانَاتِ: هَلْ تَدْعَمُ الْفَرْضِيَّةَ؟</p></li></ol><p class="lxTip">في نهاية الدرس أقيس نفسي على هذه النواتج في شريحة «نتيجتي».</p></div></section>
+<section class="slide bkS" data-h="1" data-core="o"><div class="head"><span class="tag">التهيئة</span><h2>أَنْظُرُ وَأَتَسَاءَلُ</h2><span class="src">ص ٨ – ٩</span></div>
+<div class="body center"><p class="t"><b>جَزِيرَةُ الْفَنَاتِيرِ</b> قُرْبَ مَدِينَةِ الْجُبَيْلِ الصِّنَاعِيَّةِ عَلَى الْخَلِيجِ الْعَرَبِيِّ. صَنَعَهَا الْإِنْسَانُ مِنْ رِمَالِ حَفْرِ قَنَاةٍ لِلْقَوَارِبِ، وَهِيَ الْيَوْمَ مَحْمِيَّةٌ طَبِيعِيَّةٌ.</p></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">التهيئة</span><h2>أَنْظُرُ وَأَتَسَاءَلُ</h2><span class="src">ص ٨ – ٩</span></div>
+<div class="body"><div class="qa"><p class="q">مَا الْحَيَوَانَاتُ الَّتِي أَتَوَقَّعُ أَنْ أَرَاهَا فِيهَا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>طُيُورُ الْخَرْشَنَةِ وَطُيُورٌ بَحْرِيَّةٌ أُخْرَى، وَحَوْلَهَا فِي الْمَاءِ السُّلَحْفَاةُ الْخَضْرَاءُ وَالْإِسْفَنْجُ وَالْأَسْمَاكُ.</div></div><div class="qa"><p class="q">مَا الَّذِي يَحْتَاجُ إِلَيْهِ الْحَيَوَانُ لِكَيْ يَتَكَاثَرَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>مَكَانٌ آمِنٌ، وَغِذَاءٌ، وَمَاءٌ، وَدَرَجَةُ حَرَارَةٍ مُنَاسِبَةٌ.</div></div></div></section>
+<section class="slide bkS" data-h="1" data-core="o"><div class="head"><span class="tag">المفردات</span><h2>الْمُفْرَدَاتُ الْعِلْمِيَّةُ</h2><span class="src">ص ١٠ – ١٢</span></div>
+<div class="body center"><div class="cards bkK"><div class="card"><h3>الطَّرِيقَةُ الْعِلْمِيَّةُ</h3><p>خُطُوَاتٌ يَتَّبِعُهَا الْعُلَمَاءُ لِيَدْرُسُوا الْعَالَمَ وَيُجِيبُوا عَنْ أَسْئِلَتِهِمْ.</p></div><div class="card"><h3>الْفَرْضِيَّةُ</h3><p>إِجَابَةٌ مُتَوَقَّعَةٌ عَنِ السُّؤَالِ يُمْكِنُ اخْتِبَارُهَا.</p></div><div class="card"><h3>الْبَيَانَاتُ</h3><p>مَعْلُومَاتٌ نَجْمَعُهَا بِالْمُلَاحَظَةِ أَوِ الْقِيَاسِ.</p></div><div class="card"><h3>الِاسْتِنْتَاجُ</h3><p>فِكْرَةٌ أَصِلُ إِلَيْهَا مِنَ الْحَقَائِقِ وَالْمُلَاحَظَاتِ.</p></div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="1" data-core="e"><div class="head"><span class="tag">أستكشف</span><h2>نَشَاطٌ مُسَانِدٌ: كَمْ قِطْعَةً تَتَّسِعُ لَهَا الْكَأْسُ؟</h2></div>
+<div class="body"><div class="box idea">أَحْتَاجُ إِلَى: كَأْسِ مَاءٍ، وَ١٠ قِطَعِ نَقْدٍ، وَمِنْدِيلٍ.</div><ul class="list num"><li><span class="lxLi">أَمْلَأُ الْكَأْسَ إِلَى الْحَافَّةِ تَمَامًا، وَأُلَاحِظُ سَطْحَ الْمَاءِ.</span></li><li><span class="lxLi">أَكْتُبُ سُؤَالًا: كَمْ قِطْعَةً أَضَعُ قَبْلَ أَنْ يَنْسَكِبَ الْمَاءُ؟</span></li><li><span class="lxLi">أَكْتُبُ تَوَقُّعِي، ثُمَّ أَضَعُ الْقِطَعَ بِرِفْقٍ وَاحِدَةً بَعْدَ أُخْرَى.</span></li><li><span class="lxLi">أُسَجِّلُ الْعَدَدَ، وَأُقَارِنُهُ بِتَوَقُّعِي.</span></li></ul></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">أستكشف</span><h2>نَشَاطٌ مُسَانِدٌ: كَمْ قِطْعَةً تَتَّسِعُ لَهَا الْكَأْسُ؟</h2></div>
+<div class="body"><div class="qa"><p class="q">مَاذَا لَاحَظْتُ عَلَى سَطْحِ الْمَاءِ قَبْلَ أَنْ يَنْسَكِبَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>ارْتَفَعَ السَّطْحُ قَلِيلًا فَوْقَ الْحَافَّةِ مِثْلَ الْقُبَّةِ، ثُمَّ انْسَكَبَ الْمَاءُ. وَقَدِ اتَّسَعَتِ الْكَأْسُ لِقِطَعٍ أَكْثَرَ مِمَّا تَوَقَّعْتُ.</div></div></div></section>
+<section class="slide bkS" data-st="3" data-h="1" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>مَاذَا يَعْمَلُ الْعُلَمَاءُ؟</h2><span class="src">ص ١٠</span></div>
+<div class="body"><p class="t"><b>عَبْدُ اللَّهِ</b> بَاحِثٌ فِي الطُّيُورِ. يَدْرُسُ طَائِرَ <b>الْخَرْشَنَةِ الْأَبْيَضَ الْخَدِّ</b>: طَائِرٌ بَحْرِيٌّ يَتَغَذَّى عَلَى الْأَسْمَاكِ، وَيُعَشِّشُ عَلَى جُزُرِ الْخَلِيجِ الْعَرَبِيِّ وَالْبَحْرِ الْأَحْمَرِ.</p><div class="box idea">يَتَّبِعُ الْعُلَمَاءُ <b>الطَّرِيقَةَ الْعِلْمِيَّةَ</b>، لَكِنَّهُمْ قَدْ لَا يَسْتَعْمِلُونَ خُطُوَاتِهَا كُلَّهَا، وَقَدْ لَا يَتَّبِعُونَهَا بِالتَّرْتِيبِ نَفْسِهِ.</div></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الشرح</span><h2>خُطُوَاتُ الطَّرِيقَةِ الْعِلْمِيَّةِ</h2><span class="src">ص ١٠</span></div>
+<div class="body"><ol class="bkFlow"><li><span>أُلَاحِظُ</span></li><li><span>أَسْأَلُ</span></li><li><span>أَتَوَقَّعُ وَأَضَعُ فَرْضِيَّةً</span></li><li><span>أَضَعُ خُطَّةً</span></li><li><span>أَتَّبِعُ الْخُطَّةَ</span></li><li><span>أُسَجِّلُ النَّتَائِجَ</span></li><li><span>أَسْتَنْتِجُ</span></li><li><span>أَضَعُ أَسْئِلَةً جَدِيدَةً</span></li></ol></div></section>
+<section class="slide bkS" data-h="1" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>الْخُطْوَةُ الْأُولَى: أُلَاحِظُ</h2><span class="src">ص ١١</span></div>
+<div class="body"><p class="t">تَصِلُ طُيُورُ الْخَرْشَنَةِ إِلَى جَزِيرَتِنَا الْعَرَبِيَّةِ <b>فِي الرَّبِيعِ</b> قَادِمَةً مِنْ جَنُوبِ شَرْقِ آسِيَا وَجَنُوبِ إِفْرِيقِيَا، وَتَتَجَمَّعُ بِالْآلَافِ.</p><p class="t">تَخْتَارُ الْجُزُرَ لِتَضَعَ بَيْضَهَا؛ لِأَنَّهَا <b>أَكْثَرُ أَمَانًا</b>، وَقَرِيبَةٌ مِنَ الْأَسْمَاكِ الصَّغِيرَةِ.</p><div class="box idea">لَاحَظَ عَبْدُ اللَّهِ أَنَّ الطُّيُورَ تَضَعُ بَيْضَهَا عَلَى الْجَزِيرَةِ الْمُنَاسِبَةِ لِيَفْقِسَ. هَذِهِ <b>مُلَاحَظَةٌ</b>.</div></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الشرح</span><h2>الْخُطْوَتَانِ الثَّانِيَةُ وَالثَّالِثَةُ: سُؤَالٌ وَفَرْضِيَّةٌ</h2><span class="src">ص ١١</span></div>
+<div class="body"><div class="box note"><b>سُؤَالُ عَبْدِ اللَّهِ:</b> كَيْفَ تَحْمِي طُيُورُ الْخَرْشَنَةِ بَيْضَهَا مِنَ الْحَرَارَةِ الْعَالِيَةِ حَتَّى يَفْقِسَ؟</div><div class="box idea"><b>فَرْضِيَّتُهُ:</b> يُحَافِظُ الطَّائِرُ عَلَى حَرَارَةِ بَيْضِهِ فِي حُدُودٍ مُعَيَّنَةٍ حَتَّى يَفْقِسَ.</div></div></section>
+<section class="slide bkS" data-h="1"><div class="head"><span class="tag">الشرح</span><h2>الْخُطْوَتَانِ الثَّانِيَةُ وَالثَّالِثَةُ: سُؤَالٌ وَفَرْضِيَّةٌ</h2><span class="src">ص ١١</span></div>
+<div class="body"><div class="qa"><p class="q">هَلْ يُمْكِنُ اخْتِبَارُ هَذِهِ الْفَرْضِيَّةِ؟ كَيْفَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>نَعَمْ. نَقِيسُ حَرَارَةَ الْبَيْضِ فِي أَوْقَاتٍ مُخْتَلِفَةٍ، وَنَرَى: هَلْ تَبْقَى فِي حُدُودٍ مُعَيَّنَةٍ؟</div></div><div class="qa"><p class="q">لِمَاذَا لَا تَصْلُحُ جُمْلَةُ «الْخَرْشَنَةُ أَجْمَلُ الطُّيُورِ» فَرْضِيَّةً؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>لِأَنَّهَا رَأْيٌ لَا يُمْكِنُ قِيَاسُهُ أَوِ اخْتِبَارُهُ.</div></div></div></section>
+<section class="slide lxS lxH" data-st="4" data-h="1" data-lx="exit" data-exit="1"><div class="head"><span class="tag">بطاقة خروج</span><h2>قبل أن نُنهي الحصة</h2><span class="src">الحصة الأولى</span></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">«إِذَا سَقَيْتُ النَّبْتَةَ كُلَّ يَوْمٍ زَادَ طُولُهَا». مَا هَذِهِ الْجُمْلَةُ؟</p><div class="opts"><button class="opt" type="button">سُؤَالٌ</button><button class="opt" type="button">فَرْضِيَّةٌ</button><button class="opt" type="button">مُلَاحَظَةٌ</button><button class="opt" type="button">رَأْيٌ</button></div><div class="fb"></div><div class="why">إِجَابَةٌ مُتَوَقَّعَةٌ يُمْكِنُ اخْتِبَارُهَا بِالْقِيَاسِ.</div></div><div class="quiz lxQ" data-right="2" data-lv="k"><p class="q">رَأَيْتُ أَنَّ النَّمْلَ يَسِيرُ فِي صَفٍّ وَاحِدٍ. مَا الْخُطْوَةُ التَّالِيَةُ فِي الطَّرِيقَةِ الْعِلْمِيَّةِ؟</p><div class="opts"><button class="opt" type="button">أُسَجِّلُ النَّتَائِجَ</button><button class="opt" type="button">أَسْتَنْتِجُ</button><button class="opt" type="button">أَطْرَحُ سُؤَالًا</button><button class="opt" type="button">أُعِيدُ التَّجْرِبَةَ</button></div><div class="fb"></div><div class="why">بَعْدَ الْمُلَاحَظَةِ أَسْأَلُ: لِمَاذَا يَسِيرُ فِي صَفٍّ وَاحِدٍ؟</div></div><div class="lxHw"><p><b>واجبي:</b> أُلَاحِظُ شَيْئًا فِي بَيْتِي، وَأَكْتُبُ عَنْهُ سُؤَالًا وَفَرْضِيَّةً يُمْكِنُ اخْتِبَارُهَا.</p><p class="nx"><b>الحصة القادمة:</b> أَخْتَبِرُ وَأُحَلِّلُ وَأَسْتَنْتِجُ</p></div></div></section>
+<section class="slide lxS lxH" data-h="2" data-lx="open" data-open="2"><div class="head"><span class="tag">الحصة الثانية</span><h2>أَخْتَبِرُ وَأُحَلِّلُ وَأَسْتَنْتِجُ</h2><span class="src">كتاب الطالب ص ١٢ – ١٧</span></div>
+<div class="body"><ol class="lxSteps"><li class="done"><b>١</b><span>أُلَاحِظُ وَأَسْأَلُ</span></li><li class="now"><b>٢</b><span>أَخْتَبِرُ وَأَسْتَنْتِجُ</span></li><li class=""><b>٣</b><span>الْمَهَارَاتُ</span></li><li class=""><b>٤</b><span>أُصَمِّمُ وَأُرَاجِعُ</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>كَيْفَ يَخْتَبِرُ الْعُلَمَاءُ فَرْضِيَّاتِهِمْ؟</li><li>يَجْمَعُ الْبَيَانَاتِ</li><li>صَفَحَاتٌ مِنْ دَفْتَرِ الْبَاحِثِ</li><li>أَقِيسُ مَعَ الْبَاحِثِ</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>أسترجع الحصة السابقة</span></button><button type="button" class="lxMin" data-min="24"><b>٢٤<small> د</small></b><span>أقرأ وأتعلّم</span></button><button type="button" class="lxMin" data-min="9"><b>٩<small> د</small></b><span>أختبر نفسي</span></button><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>بطاقة خروج الحصة</span></button></div></div></div></section>
+<section class="slide lxS lxH" data-st="1" data-h="2" data-lx="rec"><div class="head"><span class="tag">أسترجع</span><h2>ماذا أتذكّر من الحصة السابقة؟</h2><span class="src">دون الرجوع إلى الكتاب</span></div>
+<div class="body"><div class="qa"><p class="q">لِمَاذَا لَا تَصْلُحُ جُمْلَةُ «الْخَرْشَنَةُ أَجْمَلُ الطُّيُورِ» فَرْضِيَّةً؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>لِأَنَّهَا رَأْيٌ لَا يُمْكِنُ قِيَاسُهُ أَوِ اخْتِبَارُهُ.</div></div><div class="qa"><p class="q">هَلْ يُمْكِنُ اخْتِبَارُ هَذِهِ الْفَرْضِيَّةِ؟ كَيْفَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>نَعَمْ. نَقِيسُ حَرَارَةَ الْبَيْضِ فِي أَوْقَاتٍ مُخْتَلِفَةٍ، وَنَرَى: هَلْ تَبْقَى فِي حُدُودٍ مُعَيَّنَةٍ؟</div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="2" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>كَيْفَ يَخْتَبِرُ الْعُلَمَاءُ فَرْضِيَّاتِهِمْ؟</h2><span class="src">ص ١٢</span></div>
+<div class="body"><p class="t">يَعْمَلُ كَثِيرٌ مِنَ الْعُلَمَاءِ فِي <b>الْمُخْتَبَرِ</b>. أَمَّا سُلُوكُ الْحَيَوَانِ فَيُدْرَسُ فِي <b>مَكَانِهِ الطَّبِيعِيِّ</b>.</p><table class="cmp bkT"><tr><th>خُطَّةُ عَبْدِ اللَّهِ</th><th>لِمَاذَا؟</th></tr><tr><td>يُرَاقِبُ الطُّيُورَ بِالْمِنْظَارِ مِنْ مَخْبَأٍ</td><td>حَتَّى لَا تَخَافَ وَتَتْرُكَ بَيْضَهَا</td></tr><tr><td>يَقِيسُ حَرَارَةَ الْجَوِّ وَالتُّرْبَةِ وَالْبَيْضِ</td><td>لِيُقَارِنَ بَيْنَهَا</td></tr><tr><td>يَكْتُبُ الْوَقْتَ وَكُلَّ مَا يُلَاحِظُهُ</td><td>لِيَسْتَطِيعَ غَيْرُهُ إِعَادَةَ الْبَحْثِ</td></tr></table></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">الشرح</span><h2>يَجْمَعُ الْبَيَانَاتِ</h2><span class="src">ص ١٣</span></div>
+<div class="body"><p class="t">وَضَعَ عَبْدُ اللَّهِ أَجْهِزَةَ قِيَاسٍ عِنْدَ بَيْضِ <b>ثَلَاثَةِ طُيُورٍ</b>، وَوَصَلَهَا بِالْحَاسُوبِ، وَرَاقَبَهَا مِنَ السَّاعَةِ ٤:٣٠ صَبَاحًا حَتَّى ٦ مَسَاءً.</p><div class="qa"><p class="q">لِمَاذَا رَاقَبَ ثَلَاثَةَ طُيُورٍ وَلَمْ يَكْتَفِ بِوَاحِدٍ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>لِيَتَأَكَّدَ أَنَّ هَذَا سُلُوكُ الطُّيُورِ كُلِّهَا، وَلَيْسَ سُلُوكَ طَائِرٍ وَاحِدٍ.</div></div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">أقرأ الجدول</span><h2>صَفَحَاتٌ مِنْ دَفْتَرِ الْبَاحِثِ</h2><span class="src">ص ١٤ – ١٥</span></div>
+<div class="body"><div class="bkSide"><div class="bkData"><table class="cmp bkT"><tr><th>الْوَقْتُ</th><th>حَرَارَةُ الْجَوِّ</th><th>مَاذَا يَفْعَلُ الطَّائِرُ؟</th></tr><tr><td>٦ صَبَاحًا</td><td>٢٨°</td><td>يَحْتَضِنُ الْبَيْضَ لِيُدَفِّئَهُ</td></tr><tr><td>١٠ صَبَاحًا</td><td>٤٠°</td><td>يَقِفُ وَيَفْتَحُ جَنَاحَيْهِ لِيُظَلِّلَ الْبَيْضَ</td></tr><tr><td>١ ظُهْرًا</td><td>٤٥°</td><td>يَبُلُّ رِيشَهُ فِي الْبَحْرِ، وَيُسْقِطُ قَطَرَاتِ الْمَاءِ عَلَى الْبَيْضِ</td></tr></table></div><div class="qa"><p class="q">كَيْفَ يَتَغَيَّرُ سُلُوكُ الطَّائِرِ حِينَ يَشْتَدُّ الْحَرُّ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>يَنْتَقِلُ مِنَ التَّدْفِئَةِ إِلَى التَّظْلِيلِ، ثُمَّ إِلَى التَّبْرِيدِ بِالْمَاءِ.</div></div></div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">محاكاة</span><h2>أَقِيسُ مَعَ الْبَاحِثِ</h2><span class="src">ص ١٤ – ١٦</span></div>
+<div class="body"><div class="lxLab"><p class="labq">هَلْ تَتْبَعُ حَرَارَةُ الْبَيْضِ حَرَارَةَ الْجَوِّ؟ <small>دَرَجَةُ الْحَرَارَةِ (مِئَوِيَّةٌ) — حَرَارَةُ الْبَيْضِ أَمْثِلَةٌ فِي الْمَدَى الْمَذْكُورِ فِي الْكِتَابِ</small></p><table class="cmp bkT" style="--n:3"><tr><th>الحالة</th><th>٦ صَبَاحًا</th><th>١٠ صَبَاحًا</th><th>١ ظُهْرًا</th><th><span class="vh">تجربة</span></th></tr><tr><td class="ln">☀️ الْجَوُّ<i class="bar"><u></u></i></td><td class="lc" data-h="٦ صَبَاحًا" data-v="٢٨" data-w="62">؟</td><td class="lc" data-h="١٠ صَبَاحًا" data-v="٤٠" data-w="89">؟</td><td class="lc" data-h="١ ظُهْرًا" data-v="٤٥" data-w="100">؟</td><td><button type="button" class="lxBtn lxTryB">أجرّب</button></td></tr><tr><td class="ln">🥚 الْبَيْضُ<i class="bar"><u></u></i></td><td class="lc" data-h="٦ صَبَاحًا" data-v="٣٧" data-w="82">؟</td><td class="lc" data-h="١٠ صَبَاحًا" data-v="٣٨" data-w="84">؟</td><td class="lc" data-h="١ ظُهْرًا" data-v="٤٠" data-w="89">؟</td><td><button type="button" class="lxBtn lxTryB">أجرّب</button></td></tr></table></div><div class="qa"><p class="q">ماذا أستنتج من هذه البيانات؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>ارْتَفَعَتْ حَرَارَةُ الْجَوِّ كَثِيرًا، وَبَقِيَتْ حَرَارَةُ الْبَيْضِ بَيْنَ ٣٧ وَ٤٠. الْبَيَانَاتُ تُؤَيِّدُ الْفَرْضِيَّةَ.</div></div></div></section>
+<section class="slide bkS" data-h="2" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>كَيْفَ يُحَلِّلُ الْعُلَمَاءُ الْبَيَانَاتِ؟</h2><span class="src">ص ١٥</span></div>
+<div class="body"><ul class="list num"><li><span class="lxLi">أُنَظِّمُ الْبَيَانَاتِ فِي جَدْوَلٍ أَوْ رَسْمٍ بَيَانِيٍّ أَوْ صُوَرٍ.</span></li><li><span class="lxLi">أَبْحَثُ عَنْ نَمَطٍ يَتَكَرَّرُ.</span></li><li><span class="lxLi">أُقَارِنُ بَيَانَاتِي بِبَيَانَاتٍ مِنْ مَصَادِرَ أُخْرَى لِأَتَأَكَّدَ.</span></li></ul><div class="box idea">وَصَلَتْ حَرَارَةُ التُّرْبَةِ إِلَى <b>٦٠ دَرَجَةً</b>، وَمَعَ ذَلِكَ حَمَى الطَّائِرُ بَيْضَهُ طَوَالَ الْيَوْمِ.</div></div></section>
+<section class="slide bkS" data-h="2"><div class="head"><span class="tag">الشرح</span><h2>كَيْفَ يَسْتَنْتِجُ الْعُلَمَاءُ؟</h2><span class="src">ص ١٦</span></div>
+<div class="body center"><p class="t">بَقِيَتْ حَرَارَةُ الْبَيْضِ بَيْنَ <b>٣٧ وَ٤٠ دَرَجَةً</b>، وَفَقَسَ بَيْضُ الطُّيُورِ الثَّلَاثَةِ كُلُّهُ. إِذَنِ النَّتَائِجُ <b>تَدْعَمُ</b> الْفَرْضِيَّةَ.</p></div></section>
+<section class="slide bkS" data-st="3" data-h="2"><div class="head"><span class="tag">الشرح</span><h2>كَيْفَ يَسْتَنْتِجُ الْعُلَمَاءُ؟</h2><span class="src">ص ١٦</span></div>
+<div class="body"><div class="qa"><p class="q">كَيْفَ تُسَاعِدُ هَذِهِ النَّتِيجَةُ عَلَى حِمَايَةِ الطَّائِرِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>نَطْلُبُ مِنَ الزُّوَّارِ أَلَّا يَدْخُلُوا الْجَزِيرَةَ وَقْتَ احْتِضَانِ الْبَيْضِ؛ حَتَّى لَا يَبْتَعِدَ الطَّائِرُ عَنْ عُشِّهِ.</div></div><div class="qa"><p class="q">مَاذَا أَفْعَلُ إِذَا لَمْ تَدْعَمِ النَّتَائِجُ فَرْضِيَّتِي؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>أُعِيدُ التَّفْكِيرَ، وَأَضَعُ فَرْضِيَّةً جَدِيدَةً أَوْ خُطَّةً أُخْرَى. هَذَا جُزْءٌ مِنَ الْعِلْمِ، وَلَيْسَ فَشَلًا.</div></div></div></section>
+<section class="slide bkS" data-h="2" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>أُشَارِكُ وَأَسْأَلُ مِنْ جَدِيدٍ</h2><span class="src">ص ١٧</span></div>
+<div class="body"><p class="t">نَشَرَ عَبْدُ اللَّهِ نَتَائِجَهُ لِيَتَعَلَّمَ مِنْهَا الْبَاحِثُونَ، ثُمَّ سَأَلَ: مَا الَّذِي يُؤَثِّرُ أَيْضًا فِي تَكَاثُرِ الْخَرْشَنَةِ؟ وَهَلْ تَفْعَلُ حَيَوَانَاتُ الْجَزِيرَةِ الْأُخْرَى مِثْلَهَا؟</p><div class="box idea"><b>رُؤْيَةُ ٢٠٣٠:</b> حِمَايَةُ الْمَنَاطِقِ الطَّبِيعِيَّةِ وَتَهْيِئَتُهَا، مِثْلَ الشَّوَاطِئِ وَالْجُزُرِ وَالْمَحْمِيَّاتِ.</div></div></section>
+<section class="slide bkS" data-h="2" data-core="p"><div class="head"><span class="tag">أختبر نفسي</span><h2>أُفَكِّرُ وَأَتَحَدَّثُ وَأَكْتُبُ</h2><span class="src">ص ١٧</span></div>
+<div class="body"><div class="qa"><p class="q">مَا أَهَمِّيَّةُ الطَّرِيقَةِ الْعِلْمِيَّةِ لِلْعُلَمَاءِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>تُسَاعِدُهُمْ عَلَى الْوُصُولِ إِلَى إِجَابَاتٍ مَوْثُوقَةٍ بِالْأَدِلَّةِ، وَيَسْتَطِيعُ غَيْرُهُمْ إِعَادَةَ الْعَمَلِ وَالتَّأَكُّدَ مِنْهُ.</div></div><div class="qa"><p class="q">أَخْتَارُ حَيَوَانًا، وَأَطْرَحُ عَنْهُ سُؤَالًا يُمْكِنُ اخْتِبَارُهُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>مِثَالٌ: هَلْ تَأْكُلُ الْقِطَّةُ طَعَامًا أَكْثَرَ فِي الشِّتَاءِ؟ أَخْتَبِرُهُ بِوَزْنِ الطَّعَامِ كُلَّ يَوْمٍ.</div></div></div></section>
+<section class="slide lxS lxH" data-st="4" data-h="2" data-lx="exit" data-exit="2"><div class="head"><span class="tag">بطاقة خروج</span><h2>قبل أن نُنهي الحصة</h2><span class="src">الحصة الثانية</span></div>
+<div class="body"><div class="quiz lxQ" data-right="3" data-lv="k"><p class="q">لِمَاذَا جَلَسَ الْبَاحِثُ فِي مَخْبَأٍ؟</p><div class="opts"><button class="opt" type="button">لِيَنَامَ</button><button class="opt" type="button">لِيَحْمِيَ نَفْسَهُ مِنَ الطُّيُورِ</button><button class="opt" type="button">لِيَصِيدَ السَّمَكَ</button><button class="opt" type="button">حَتَّى لَا يَتَغَيَّرَ سُلُوكُ الطُّيُورِ</button></div><div class="fb"></div><div class="why">إِذَا خَافَتِ الطُّيُورُ تَغَيَّرَ سُلُوكُهَا، فَلَا تَكُونُ الْبَيَانَاتُ صَحِيحَةً.</div></div><div class="quiz lxQ" data-right="0" data-lv="k"><p class="q">مَا الدَّلِيلُ عَلَى أَنَّ الْفَرْضِيَّةَ صَحِيحَةٌ؟</p><div class="opts"><button class="opt" type="button">بَقِيَتْ حَرَارَةُ الْبَيْضِ بَيْنَ ٣٧ وَ٤٠</button><button class="opt" type="button">ارْتَفَعَتْ حَرَارَةُ الْجَوِّ إِلَى ٤٥</button><button class="opt" type="button">وَصَلَتِ الطُّيُورُ فِي الرَّبِيعِ</button><button class="opt" type="button">الطُّيُورُ تَأْكُلُ السَّمَكَ</button></div><div class="fb"></div><div class="why">الْفَرْضِيَّةُ عَنْ حَرَارَةِ الْبَيْضِ، فَالدَّلِيلُ هُوَ قِيَاسُ حَرَارَةِ الْبَيْضِ.</div></div><div class="lxHw"><p><b>واجبي:</b> أَخْتَارُ فَرْضِيَّتِي مِنَ الْحِصَّةِ السَّابِقَةِ، وَأَكْتُبُ خُطَّةً مِنْ ثَلَاثِ خُطُوَاتٍ لِاخْتِبَارِهَا.</p><p class="nx"><b>الحصة القادمة:</b> الْمَهَارَاتُ الْعِلْمِيَّةُ</p></div></div></section>
+<section class="slide lxS lxH" data-h="3" data-lx="open" data-open="3"><div class="head"><span class="tag">الحصة الثالثة</span><h2>الْمَهَارَاتُ الْعِلْمِيَّةُ</h2><span class="src">كتاب الطالب ص ١٨ – ١٩</span></div>
+<div class="body"><ol class="lxSteps"><li class="done"><b>١</b><span>أُلَاحِظُ وَأَسْأَلُ</span></li><li class="done"><b>٢</b><span>أَخْتَبِرُ وَأَسْتَنْتِجُ</span></li><li class="now"><b>٣</b><span>الْمَهَارَاتُ</span></li><li class=""><b>٤</b><span>أُصَمِّمُ وَأُرَاجِعُ</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>مَهَارَاتٌ أَسْتَعْمِلُهَا دَائِمًا</li><li>مَهَارَاتُ التَّجْرِبَةِ</li><li>أُلَاحِظُ وَأَتَوَاصَلُ</li><li>صِغَارُ الْحَيَوَانِ</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>أسترجع الحصة السابقة</span></button><button type="button" class="lxMin" data-min="24"><b>٢٤<small> د</small></b><span>أقرأ وأتعلّم</span></button><button type="button" class="lxMin" data-min="9"><b>٩<small> د</small></b><span>أطبّق وأتدرّب</span></button><button type="button" class="lxMin" data-min="6"><b>٦<small> د</small></b><span>بطاقة خروج الحصة</span></button></div></div></div></section>
+<section class="slide lxS lxH" data-st="1" data-h="3" data-lx="rec"><div class="head"><span class="tag">أسترجع</span><h2>ماذا أتذكّر من الحصة السابقة؟</h2><span class="src">دون الرجوع إلى الكتاب</span></div>
+<div class="body"><div class="qa"><p class="q">أَخْتَارُ حَيَوَانًا، وَأَطْرَحُ عَنْهُ سُؤَالًا يُمْكِنُ اخْتِبَارُهُ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>مِثَالٌ: هَلْ تَأْكُلُ الْقِطَّةُ طَعَامًا أَكْثَرَ فِي الشِّتَاءِ؟ أَخْتَبِرُهُ بِوَزْنِ الطَّعَامِ كُلَّ يَوْمٍ.</div></div><div class="qa"><p class="q">مَا أَهَمِّيَّةُ الطَّرِيقَةِ الْعِلْمِيَّةِ لِلْعُلَمَاءِ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>تُسَاعِدُهُمْ عَلَى الْوُصُولِ إِلَى إِجَابَاتٍ مَوْثُوقَةٍ بِالْأَدِلَّةِ، وَيَسْتَطِيعُ غَيْرُهُمْ إِعَادَةَ الْعَمَلِ وَالتَّأَكُّدَ مِنْهُ.</div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="3"><div class="head"><span class="tag">الشرح</span><h2>مَهَارَاتٌ أَسْتَعْمِلُهَا دَائِمًا</h2><span class="src">ص ١٨</span></div>
+<div class="body"><table class="cmp bkT"><tr><th>الْمَهَارَةُ</th><th>مَاذَا أَفْعَلُ؟</th></tr><tr><td>أُلَاحِظُ</td><td>أَسْتَعْمِلُ حَوَاسِّي لِأَتَعَرَّفَ الْأَشْيَاءَ وَالْأَحْدَاثَ</td></tr><tr><td>أُصَنِّفُ</td><td>أَضَعُ الْأَشْيَاءَ الْمُتَشَابِهَةَ فِي مَجْمُوعَاتٍ</td></tr><tr><td>أَعْمَلُ نَمُوذَجًا</td><td>أَعْمَلُ شَيْئًا يُمَثِّلُ جِسْمًا أَوْ حَدَثًا</td></tr><tr><td>أَسْتَخْدِمُ الْأَرْقَامَ</td><td>أُرَتِّبُ الْبَيَانَاتِ وَأَحْسُبُ</td></tr><tr><td>أَتَوَاصَلُ</td><td>أُشَارِكُ الْآخَرِينَ فِي الْمَعْلُومَاتِ</td></tr></table></div></section>
+<section class="slide bkS" data-h="3" data-core="x"><div class="head"><span class="tag">الشرح</span><h2>مَهَارَاتُ التَّجْرِبَةِ</h2><span class="src">ص ١٩</span></div>
+<div class="body"><table class="cmp bkT"><tr><th>الْمَهَارَةُ</th><th>مَاذَا أَفْعَلُ؟</th></tr><tr><td>أَتَوَقَّعُ</td><td>أَقُولُ مَا أَظُنُّ أَنَّهُ سَيَحْدُثُ</td></tr><tr><td>أُجَرِّبُ</td><td>أَعْمَلُ تَجْرِبَةً لِأُجِيبَ عَنْ سُؤَالِي</td></tr><tr><td>أَسْتَخْدِمُ الْمُتَغَيِّرَاتِ</td><td>أُحَدِّدُ مَا أُغَيِّرُهُ وَمَا أُثَبِّتُهُ</td></tr><tr><td>أَقِيسُ</td><td>أَجِدُ الطُّولَ وَالزَّمَنَ وَالْكُتْلَةَ وَالْحَرَارَةَ بِالْأَدَاةِ الْمُنَاسِبَةِ</td></tr><tr><td>أَسْتَنْتِجُ</td><td>أُكَوِّنُ فِكْرَةً مِنَ الْحَقَائِقِ وَالْمُلَاحَظَاتِ</td></tr></table></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>أُلَاحِظُ وَأَتَوَاصَلُ</h2><span class="src">ص ١٨</span></div>
+<div class="body"><p class="t">أَنْظُرُ إِلَى صُوَرِ الْحَيَوَانَاتِ فِي الْكِتَابِ: نَجْمُ الْبَحْرِ، وَالْيَعْسُوبُ، وَالسَّمَكَةُ، وَالْبُلْبُلُ.</p><table class="cmp bkT"><tr><th>الْحَيَوَانُ</th><th>مَاذَا لَاحَظْتُ؟</th></tr><tr><td>نَجْمُ الْبَحْرِ</td><td><span class="bkDots"></span></td></tr><tr><td>الْيَعْسُوبُ</td><td><span class="bkDots"></span></td></tr><tr><td>الْبُلْبُلُ</td><td><span class="bkDots"></span></td></tr></table></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>أُلَاحِظُ وَأَتَوَاصَلُ</h2><span class="src">ص ١٨</span></div>
+<div class="body"><div class="qa"><p class="q">أُعْطِي مِثَالًا لِمُلَاحَظَةٍ عَنْ كُلِّ حَيَوَانٍ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>نَجْمُ الْبَحْرِ لَهُ خَمْسُ أَذْرُعٍ، وَالْيَعْسُوبُ لَهُ أَرْبَعَةُ أَجْنِحَةٍ شَفَّافَةٍ، وَالْبُلْبُلُ يَكْسُوهُ الرِّيشُ وَلَهُ مِنْقَارٌ.</div></div></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">أقرأ الجدول</span><h2>صِغَارُ الْحَيَوَانِ</h2><span class="src">ص ١٩</span></div>
+<div class="body"><div class="bkSide"><div class="bkData"><table class="cmp bkT"><tr><th>الْحَيَوَانُ</th><th>مُتَوَسِّطُ عَدَدِ الصِّغَارِ</th></tr><tr><td>نَجْمُ الْبَحْرِ</td><td>٢٬٠٠٠٬٠٠٠</td></tr><tr><td>خُنْفُسَاءُ</td><td>٧٥</td></tr><tr><td>سِحْلِيَةٌ</td><td>١٤</td></tr><tr><td>قُنْفُذٌ</td><td>٤</td></tr><tr><td>غَزَالٌ</td><td>١</td></tr></table></div><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">مَاذَا أَسْتَنْتِجُ مِنَ الْجَدْوَلِ؟</p><div class="opts"><button class="opt" type="button">كُلُّ الْحَيَوَانَاتِ تُنْجِبُ الْعَدَدَ نَفْسَهُ</button><button class="opt" type="button">الْغَزَالُ أَكْبَرُهَا وَأَقَلُّهَا صِغَارًا</button><button class="opt" type="button">الْحَيَوَانُ الْكَبِيرُ يُنْجِبُ أَكْثَرَ</button><button class="opt" type="button">الْقُنْفُذُ يُنْجِبُ أَكْثَرَ مِنَ السِّحْلِيَةِ</button></div><div class="fb"></div><div class="why">يُنْجِبُ الْغَزَالُ صَغِيرًا وَاحِدًا وَيَعْتَنِي بِهِ، أَمَّا نَجْمُ الْبَحْرِ فَيَضَعُ بَيْضًا كَثِيرًا جِدًّا لَا يَعِيشُ مُعْظَمُهُ.</div></div></div></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">تدريب إضافي</span><h2>أَيُّ مَهَارَةٍ هَذِهِ؟</h2></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">اسْتَعْمَلَ رَاكَانُ مِيزَانَ الْحَرَارَةِ وَكَتَبَ: ٣٦ دَرَجَةً.</p><div class="opts"><button class="opt" type="button">أُصَنِّفُ</button><button class="opt" type="button">أَقِيسُ</button><button class="opt" type="button">أَتَوَقَّعُ</button><button class="opt" type="button">أَعْمَلُ نَمُوذَجًا</button></div><div class="fb"></div><div class="why">اسْتِعْمَالُ أَدَاةٍ لِمَعْرِفَةِ دَرَجَةِ الْحَرَارَةِ قِيَاسٌ.</div></div><div class="quiz lxQ" data-right="2" data-lv="k"><p class="q">صَنَعَتِ الْمَجْمُوعَةُ كُرَةً أَرْضِيَّةً مِنَ الصَّلْصَالِ.</p><div class="opts"><button class="opt" type="button">أُجَرِّبُ</button><button class="opt" type="button">أَسْتَخْدِمُ الْأَرْقَامَ</button><button class="opt" type="button">أَعْمَلُ نَمُوذَجًا</button><button class="opt" type="button">أَسْتَنْتِجُ</button></div><div class="fb"></div><div class="why">الْكُرَةُ تُمَثِّلُ الْأَرْضَ وَلَيْسَتِ الْأَرْضَ نَفْسَهَا.</div></div></div></section>
+<section class="slide bkS" data-st="3" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>الْمُتَغَيِّرَاتُ: مَا أُغَيِّرُهُ وَمَا أُثَبِّتُهُ</h2><span class="src">ص ١٩</span></div>
+<div class="body"><p class="t">أُرِيدُ أَنْ أَعْرِفَ: هَلْ يَذُوبُ السُّكَّرُ أَسْرَعَ فِي الْمَاءِ الدَّافِئِ؟</p><table class="cmp bkT"><tr><th>أُغَيِّرُ شَيْئًا وَاحِدًا</th><th>أُثَبِّتُ الْبَاقِيَ</th><th>أَقِيسُ</th></tr><tr><td>حَرَارَةَ الْمَاءِ</td><td>كَمِّيَّةَ الْمَاءِ وَالسُّكَّرِ، وَالتَّحْرِيكَ</td><td>زَمَنَ الذَّوَبَانِ</td></tr></table></div></section>
+<section class="slide bkS" data-h="3"><div class="head"><span class="tag">نشاط</span><h2>الْمُتَغَيِّرَاتُ: مَا أُغَيِّرُهُ وَمَا أُثَبِّتُهُ</h2><span class="src">ص ١٩</span></div>
+<div class="body"><div class="qa"><p class="q">لِمَاذَا أُغَيِّرُ شَيْئًا وَاحِدًا فَقَطْ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>لِأَعْرِفَ أَنَّهُ هُوَ سَبَبُ النَّتِيجَةِ. فَإِذَا غَيَّرْتُ شَيْئَيْنِ لَمْ أَعْرِفْ أَيُّهُمَا السَّبَبُ.</div></div><div class="box safe">⚠️ أَسْتَعْمِلُ مَاءً دَافِئًا لَا سَاخِنًا، وَلَا أَتَذَوَّقُ مَوَادَّ التَّجْرِبَةِ.</div></div></section>
+<section class="slide lxS lxH" data-st="4" data-h="3" data-lx="exit" data-exit="3"><div class="head"><span class="tag">بطاقة خروج</span><h2>قبل أن نُنهي الحصة</h2><span class="src">الحصة الثالثة</span></div>
+<div class="body"><div class="quiz lxQ" data-right="0" data-lv="k"><p class="q">أُرِيدُ أَنْ أَعْرِفَ أَثَرَ الضَّوْءِ فِي نُمُوِّ نَبْتَتَيْنِ. مَا الَّذِي أُغَيِّرُهُ؟</p><div class="opts"><button class="opt" type="button">كَمِّيَّةَ الضَّوْءِ</button><button class="opt" type="button">كَمِّيَّةَ الْمَاءِ</button><button class="opt" type="button">نَوْعَ النَّبَاتِ</button><button class="opt" type="button">كُلَّ شَيْءٍ</button></div><div class="fb"></div><div class="why">أُغَيِّرُ الْمُتَغَيِّرَ الَّذِي أَسْأَلُ عَنْهُ، وَأُثَبِّتُ الْبَاقِيَ.</div></div><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">وَضَعَتْ سَارَةُ الْأَزْرَارَ الْحَمْرَاءَ مَعًا وَالزَّرْقَاءَ مَعًا. أَيُّ مَهَارَةٍ اسْتَعْمَلَتْ؟</p><div class="opts"><button class="opt" type="button">الْقِيَاسُ</button><button class="opt" type="button">التَّصْنِيفُ</button><button class="opt" type="button">التَّوَقُّعُ</button><button class="opt" type="button">الِاسْتِنْتَاجُ</button></div><div class="fb"></div><div class="why">جَمَعَتِ الْأَشْيَاءَ الْمُتَشَابِهَةَ فِي اللَّوْنِ.</div></div><div class="lxHw"><p><b>واجبي:</b> أَسْتَعْمِلُ مَهَارَتَيْنِ عِلْمِيَّتَيْنِ فِي الْبَيْتِ، وَأَكْتُبُ مَاذَا فَعَلْتُ.</p><p class="nx"><b>الحصة القادمة:</b> أُصَمِّمُ حَلًّا وَأُرَاجِعُ</p></div></div></section>
+<section class="slide lxS lxH" data-h="4" data-lx="open" data-open="4"><div class="head"><span class="tag">الحصة الرابعة</span><h2>أُصَمِّمُ حَلًّا وَأُرَاجِعُ</h2><span class="src">كتاب الطالب ص ٢٠ – ٢٢</span></div>
+<div class="body"><ol class="lxSteps"><li class="done"><b>١</b><span>أُلَاحِظُ وَأَسْأَلُ</span></li><li class="done"><b>٢</b><span>أَخْتَبِرُ وَأَسْتَنْتِجُ</span></li><li class="done"><b>٣</b><span>الْمَهَارَاتُ</span></li><li class="now"><b>٤</b><span>أُصَمِّمُ وَأُرَاجِعُ</span></li></ol><div class="lxPlan"><div class="lxGoals"><h3>في هذه الحصة</h3><ul><li>مَهَارَةُ التَّصْمِيمِ</li><li>مُشْكِلَةُ جَاسِمٍ</li><li>أُسَاعِدُ أَحْمَدَ</li><li>مَاذَا تَعَلَّمْتُ؟</li></ul></div><div class="lxTime"><h3>خطة الحصة: ٤٥ دقيقة</h3><button type="button" class="lxMin" data-min="5"><b>٥<small> د</small></b><span>أسترجع الحصة السابقة</span></button><button type="button" class="lxMin" data-min="12"><b>١٢<small> د</small></b><span>أراجع الدرس</span></button><button type="button" class="lxMin" data-min="16"><b>١٦<small> د</small></b><span>أطبّق وأقيس مستواي</span></button><button type="button" class="lxMin" data-min="8"><b>٨<small> د</small></b><span>أتوسّع</span></button><button type="button" class="lxMin" data-min="4"><b>٤<small> د</small></b><span>بطاقة الخروج</span></button></div></div></div></section>
+<section class="slide lxS lxH" data-st="1" data-h="4" data-lx="rec"><div class="head"><span class="tag">أسترجع</span><h2>ماذا أتذكّر من الحصة السابقة؟</h2><span class="src">دون الرجوع إلى الكتاب</span></div>
+<div class="body"><div class="qa"><p class="q">لِمَاذَا أُغَيِّرُ شَيْئًا وَاحِدًا فَقَطْ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>لِأَعْرِفَ أَنَّهُ هُوَ سَبَبُ النَّتِيجَةِ. فَإِذَا غَيَّرْتُ شَيْئَيْنِ لَمْ أَعْرِفْ أَيُّهُمَا السَّبَبُ.</div></div><div class="qa"><p class="q">أُعْطِي مِثَالًا لِمُلَاحَظَةٍ عَنْ كُلِّ حَيَوَانٍ.</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">الإجابة</span>نَجْمُ الْبَحْرِ لَهُ خَمْسُ أَذْرُعٍ، وَالْيَعْسُوبُ لَهُ أَرْبَعَةُ أَجْنِحَةٍ شَفَّافَةٍ، وَالْبُلْبُلُ يَكْسُوهُ الرِّيشُ وَلَهُ مِنْقَارٌ.</div></div></div></section>
+<section class="slide bkS" data-st="2" data-h="4"><div class="head"><span class="tag">التركيز على المهارات</span><h2>مَهَارَةُ التَّصْمِيمِ</h2><span class="src">ص ٢٠</span></div>
+<div class="body"><p class="t"><b>مَهَارَةُ التَّصْمِيمِ</b> خُطُوَاتٌ مُتَتَابِعَةٌ لِحَلِّ الْمُشْكِلَاتِ. أُحَدِّدُ الْمُشْكِلَةَ، ثُمَّ أَضَعُ أَكْثَرَ مِنْ حَلٍّ مُمْكِنٍ.</p><ol class="bkFlow"><li><span>أُحَدِّدُ الْمُشْكِلَةَ</span></li><li><span>أُحَدِّدُ الْحُلُولَ الْمُمْكِنَةَ</span></li><li><span>أُصَمِّمُ الْحَلَّ</span></li><li><span>أَخْتَبِرُهُ</span></li><li><span>أُحَسِّنُهُ</span></li></ol></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">التركيز على المهارات</span><h2>مَهَارَةُ التَّصْمِيمِ</h2><span class="src">ص ٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">لِمَاذَا لَا يَصْلُحُ أَجْمَلُ حَلٍّ دَائِمًا؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>قَدْ يَكُونُ مُكْلِفًا، أَوْ مَوَادُّهُ غَيْرَ مُتَوَافِرَةٍ، أَوْ يَضُرُّ أَحَدًا.</div></div></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">التركيز على المهارات</span><h2>مُشْكِلَةُ جَاسِمٍ</h2><span class="src">ص ٢١</span></div>
+<div class="body"><p class="t">وَقَعَ بُرْغِيُّ دَرَّاجَةِ جَاسِمٍ فِي مَصْرِفِ الْمِيَاهِ، وَلَا يَسْتَطِيعُ أَنْ يَصِلَ إِلَيْهِ بِيَدِهِ.</p><table class="cmp bkT"><tr><th>الْحَلُّ ١</th><th>الْحَلُّ ٢</th><th>الْحَلُّ ٣</th></tr><tr><td>مِسْطَرَةٌ فِي طَرَفِهَا عِلْكَةٌ أَوْ مَعْجُونٌ لَاصِقٌ</td><td>مِلْقَطٌ مُثَبَّتٌ عَلَى مِسْطَرَتَيْنِ</td><td>مِغْنَاطِيسٌ مَرْبُوطٌ بِخَيْطٍ</td></tr></table></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">التركيز على المهارات</span><h2>مُشْكِلَةُ جَاسِمٍ</h2><span class="src">ص ٢١</span></div>
+<div class="body"><div class="bkSide"><div class="bkData"><table class="cmp bkT"><tr><th>الْحَلُّ ١</th><th>الْحَلُّ ٢</th><th>الْحَلُّ ٣</th></tr><tr><td>مِسْطَرَةٌ فِي طَرَفِهَا عِلْكَةٌ أَوْ مَعْجُونٌ لَاصِقٌ</td><td>مِلْقَطٌ مُثَبَّتٌ عَلَى مِسْطَرَتَيْنِ</td><td>مِغْنَاطِيسٌ مَرْبُوطٌ بِخَيْطٍ</td></tr></table></div><div class="qa"><p class="q">لَيْسَ عِنْدَ جَاسِمٍ مِغْنَاطِيسٌ وَلَا مِلْقَطٌ. أَيُّ حَلٍّ يُنَاسِبُهُ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>الْحَلُّ ١. وَقَدِ اسْتَعْمَلَ عَصًا مُسَطَّحَةً بَدَلَ الْمِسْطَرَةِ، فَنَجَحَ الْحَلُّ.</div></div></div></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">نشاط</span><h2>أُسَاعِدُ أَحْمَدَ</h2><span class="src">ص ٢٠</span></div>
+<div class="body"><p class="t">عَلَّقَ أَحْمَدُ نَشْرَةً عَنْ رِحْلَةٍ مَدْرَسِيَّةٍ فِي الْخَارِجِ، لَكِنَّهَا تَتَحَرَّكُ بِاسْتِمْرَارٍ.</p><ul class="list num"><li><span class="lxLi">أُحَدِّدُ الْمُشْكِلَةَ بِجُمْلَةٍ وَاحِدَةٍ.</span></li><li><span class="lxLi">أَرْسُمُ ثَلَاثَةَ حُلُولٍ، وَأَكْتُبُ أَجْزَاءَ كُلِّ حَلٍّ.</span></li><li><span class="lxLi">أَخْتَارُ وَاحِدًا، وَأَخْتَبِرُهُ بَعْدَ مُوَافَقَةِ مُعَلِّمِي.</span></li></ul></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">نشاط</span><h2>أُسَاعِدُ أَحْمَدَ</h2><span class="src">ص ٢٠</span></div>
+<div class="body"><div class="qa"><p class="q">مَا الْحُلُولُ الْمُمْكِنَةُ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>أَمْثِلَةٌ: تَثْبِيتُ زَوَايَاهَا بِشَرِيطٍ لَاصِقٍ، أَوْ وَضْعُهَا عَلَى لَوْحٍ مِنَ الْكَرْتُونِ، أَوْ تَثْقِيلُ أَسْفَلِهَا بِمَشَابِكَ.</div></div></div></section>
+<section class="slide bkS" data-h="4"><div class="head"><span class="tag">السلامة</span><h2>تَعْلِيمَاتُ السَّلَامَةِ</h2><span class="src">ص ٢٢</span></div>
+<div class="body"><ul class="list"><li><span class="lxLi">أُصْغِي إِلَى تَوْجِيهَاتِ السَّلَامَةِ، وَأَنْتَبِهُ عِنْدَ إِشَارَةِ «أَحْذَرُ».</span></li><li><span class="lxLi">أَغْسِلُ يَدَيَّ قَبْلَ النَّشَاطِ وَبَعْدَهُ، وَأُجَفِّفُهُمَا قَبْلَ لَمْسِ الْأَجْهِزَةِ الْكَهْرَبَائِيَّةِ.</span></li><li><span class="lxLi">أَلْبَسُ النَّظَّارَةَ الْوَاقِيَةَ مَعَ السَّوَائِلِ، وَأُبْعِدُ مَلَابِسِي وَشَعْرِي عَنِ اللَّهَبِ.</span></li><li><span class="lxLi">لَا آكُلُ وَلَا أَشْرَبُ فِي أَثْنَاءِ التَّجْرِبَةِ، وَلَا أَلْمِسُ حَيَوَانًا أَوْ نَبَاتًا إِلَّا بِإِذْنٍ.</span></li><li><span class="lxLi">أُخْبِرُ مُعَلِّمِي عَنْ أَيِّ حَادِثٍ، وَأُعِيدُ الْأَدَوَاتِ إِلَى أَمَاكِنِهَا.</span></li></ul></div></section>
+<section class="slide bkS" data-h="4" data-core="c"><div class="head"><span class="tag">الملخص</span><h2>مَاذَا تَعَلَّمْتُ؟</h2><span class="src">ص ٨ – ٢٢</span></div>
+<div class="body"><ul class="list"><li><span class="lxLi">أُلَاحِظُ وَأَسْأَلُ وَأَضَعُ فَرْضِيَّةً يُمْكِنُ اخْتِبَارُهَا.</span></li><li><span class="lxLi">أَجْمَعُ الْبَيَانَاتِ وَأُنَظِّمُهَا، ثُمَّ أَسْتَنْتِجُ: هَلْ تَدْعَمُ فَرْضِيَّتِي؟</span></li><li><span class="lxLi">أُغَيِّرُ شَيْئًا وَاحِدًا وَأُثَبِّتُ الْبَاقِيَ.</span></li><li><span class="lxLi">أُصَمِّمُ أَكْثَرَ مِنْ حَلٍّ، وَأَخْتَبِرُ، ثُمَّ أُحَسِّنُ.</span></li></ul></div></section>
+<section class="slide lxS" data-st="3" data-h="4" data-lx="mis" data-core="p"><div class="head"><span class="tag">خطأ شائع</span><h2>من المصيب؟</h2><span class="src">أناقش وأقدّم دليلي</span></div>
+<div class="body"><p class="lxAsk">أختار الرأي الذي أوافقه، وأذكر دليلي قبل أن أضغط عليه.</p><div class="lxTalk"><button type="button" class="lxSay" data-ok="1"><span class="who"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#FBEFE2"/><path d="M14 58c2-11 9-15 18-15s16 4 18 15" fill="#fff" stroke="#C9D2DA" stroke-width="1.6"/><circle cx="32" cy="29" r="11.5" fill="#EDC19B"/><path d="M18 33c-1-15 5-22 14-22s15 7 14 22c0 7 1 11 3 14-5 0-8-2-8.500-6 1.500-4 1.500-9 .5-12.500-3-2.500-14-2.500-17 0-1 3.500-1 8.500.5 12.500C24 45 21 47 15 47c2-3 3-7 3-14z" fill="#fff" stroke="#C0392B" stroke-width="1.6" stroke-dasharray="2.600 2"/><path d="M20 20c4-3 20-3 24 0" fill="none" stroke="#22282F" stroke-width="3"/><circle cx="28" cy="30" r="1.500" fill="#22282F"/><circle cx="36" cy="30" r="1.500" fill="#22282F"/><path d="M28 35.500c2.500 2 5.500 2 8 0" fill="none" stroke="#9A5B3C" stroke-width="1.700" stroke-linecap="round"/></svg>راشد</span><span class="say">«الْفَرْضِيَّةُ إِجَابَةٌ مُتَوَقَّعَةٌ نَخْتَبِرُهَا.»</span></button><button type="button" class="lxSay" data-ok="0"><span class="who"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#E6F1EC"/><path d="M14 58c2-11 9-15 18-15s16 4 18 15" fill="#fff" stroke="#C9D2DA" stroke-width="1.6"/><circle cx="32" cy="29" r="11.5" fill="#EDC19B"/><path d="M18 33c-1-15 5-22 14-22s15 7 14 22c0 7 1 11 3 14-5 0-8-2-8.500-6 1.500-4 1.500-9 .5-12.500-3-2.500-14-2.500-17 0-1 3.500-1 8.500.5 12.500C24 45 21 47 15 47c2-3 3-7 3-14z" fill="#fff" stroke="#0F4A3F" stroke-width="1.6" stroke-dasharray="none"/><path d="M20 20c4-3 20-3 24 0" fill="none" stroke="#22282F" stroke-width="3"/><circle cx="28" cy="30" r="1.500" fill="#22282F"/><circle cx="36" cy="30" r="1.500" fill="#22282F"/><path d="M28 35.500c2.500 2 5.500 2 8 0" fill="none" stroke="#9A5B3C" stroke-width="1.700" stroke-linecap="round"/></svg>بدر</span><span class="say">«الْفَرْضِيَّةُ رَأْيُ الْعَالِمِ وَلَا تَحْتَاجُ إِلَى دَلِيلٍ.»</span></button></div><div class="lxWhy" role="status"><p><b>التفسير العلمي:</b> لَا نَقْبَلُ الْفَرْضِيَّةَ حَتَّى تَدْعَمَهَا الْبَيَانَاتُ، وَقَدْ تُبَيِّنُ الْبَيَانَاتُ أَنَّهَا غَيْرُ صَحِيحَةٍ.</p><p><b>كيف نتحقق؟</b> نَكْتُبُ فَرْضِيَّةً عَنْ شَيْءٍ فِي الصَّفِّ، ثُمَّ نَقِيسُ وَنُقَارِنُ.</p></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="q" data-core="p"><div class="head"><span class="tag">أطبّق وأستدل</span><h2>أستدلّ وأفسّر</h2><span class="src">سؤال ١ من ٤</span></div>
+<div class="body"><div class="quiz lxQ" data-right="3" data-lv="r" data-o="3"><p class="q"><span class="lxLv r">استدلال</span>فَرْضِيَّةُ يَاسِرٍ: «يَذُوبُ السُّكَّرُ أَسْرَعَ فِي الْمَاءِ الدَّافِئِ». مَاذَا تَقُولُ بَيَانَاتُهُ؟</p><table class="lxTbl"><tr><th>الْمَاءُ</th><th>زَمَنُ الذَّوَبَانِ</th></tr><tr><td>بَارِدٌ</td><td>٩٠ ثَانِيَةً</td></tr><tr><td>دَافِئٌ</td><td>٣٠ ثَانِيَةً</td></tr></table><div class="opts"><button class="opt" type="button">تَدْعَمُ الْفَرْضِيَّةَ؛ لِأَنَّ زَمَنَ الدَّافِئِ أَكْثَرُ</button><button class="opt" type="button">لَا تَدْعَمُهَا؛ لِأَنَّ زَمَنَ الْبَارِدِ أَكْثَرُ</button><button class="opt" type="button">لَا تَدْعَمُهَا؛ لِأَنَّ الزَّمَنَيْنِ مُخْتَلِفَانِ</button><button class="opt" type="button">تَدْعَمُ الْفَرْضِيَّةَ؛ لِأَنَّ زَمَنَ الدَّافِئِ أَقَلُّ</button></div><div class="fb"></div><div class="why">الزَّمَنُ الْأَقَلُّ يَعْنِي ذَوَبَانًا أَسْرَعَ.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="q" data-core="p"><div class="head"><span class="tag">أطبّق وأستدل</span><h2>أطبّق ما تعلّمت</h2><span class="src">سؤال ٢ من ٤</span></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="a" data-o="2"><p class="q"><span class="lxLv a">تطبيق</span>تُرِيدُ نُورَةُ أَنْ تَعْرِفَ أَثَرَ الْمَاءِ فِي نُمُوِّ نَبْتَتَيْنِ. مَاذَا تَفْعَلُ؟</p><div class="opts"><button class="opt" type="button">تَسْقِي وَاحِدَةً وَتَضَعُ الْأُخْرَى فِي الظَّلَامِ</button><button class="opt" type="button">تُغَيِّرُ مِقْدَارَ الْمَاءِ فَقَطْ وَتُثَبِّتُ الْبَاقِيَ</button><button class="opt" type="button">تَسْقِي النَّبْتَتَيْنِ بِالْمِقْدَارِ نَفْسِهِ</button><button class="opt" type="button">تَسْتَعْمِلُ نَبْتَتَيْنِ مِنْ نَوْعَيْنِ مُخْتَلِفَيْنِ</button></div><div class="fb"></div><div class="why">إِذَا تَغَيَّرَ شَيْءٌ آخَرُ لَمْ نَعْرِفْ سَبَبَ الْفَرْقِ.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="q"><div class="head"><span class="tag">أطبّق وأستدل</span><h2>أستدلّ وأفسّر</h2><span class="src">سؤال ٣ و٤ من ٤</span></div>
+<div class="body"><div class="quiz lxQ" data-right="3" data-lv="r" data-o="3"><p class="q"><span class="lxLv r">استدلال</span>رَاقَبَ بَاحِثٌ طَائِرًا وَاحِدًا يَوْمًا وَاحِدًا، ثُمَّ قَالَ: «كُلُّ الطُّيُورِ تَفْعَلُ هَذَا». مَا الْخَطَأُ؟</p><div class="opts"><button class="opt" type="button">لَمْ يَسْتَعْمِلْ حَاسُوبًا</button><button class="opt" type="button">كَانَ يَجِبُ أَنْ يَصِيدَ الطَّائِرَ</button><button class="opt" type="button">لَا يُمْكِنُ دِرَاسَةُ الطُّيُورِ</button><button class="opt" type="button">بَيَانَاتُهُ قَلِيلَةٌ لَا تَكْفِي لِلْحُكْمِ</button></div><div class="fb"></div><div class="why">نَحْتَاجُ إِلَى طُيُورٍ أَكْثَرَ وَأَيَّامٍ أَكْثَرَ قَبْلَ أَنْ نُعَمِّمَ.</div></div><div class="quiz lxQ" data-right="1" data-lv="a" data-o="1"><p class="q"><span class="lxLv a">تطبيق</span>كَتَبَ سَعْدٌ: «سَيَذُوبُ الثَّلْجُ فِي الشَّمْسِ قَبْلَ الظِّلِّ». أَيُّ خُطْوَةٍ هَذِهِ؟</p><div class="opts"><button class="opt" type="button">تَسْجِيلُ النَّتَائِجِ</button><button class="opt" type="button">وَضْعُ الْفَرْضِيَّةِ</button><button class="opt" type="button">الْمُلَاحَظَةُ</button><button class="opt" type="button">الِاسْتِنْتَاجُ</button></div><div class="fb"></div><div class="why">يَقُولُ مَا يَتَوَقَّعُهُ قَبْلَ أَنْ يُجَرِّبَ.</div></div></div></section>
+<section class="slide" data-h="4"><div class="head"><span class="tag">تقويم ختامي</span><h2>أختار الإجابة الصحيحة</h2></div>
+<div class="body"><div class="quiz lxQ" data-right="1" data-lv="k"><p class="q">مَا أَوَّلُ خُطْوَةٍ فِي مَهَارَةِ التَّصْمِيمِ؟</p><div class="opts"><button class="opt" type="button">اخْتِبَارُ الْحَلِّ</button><button class="opt" type="button">تَحْدِيدُ الْمُشْكِلَةِ</button><button class="opt" type="button">بِنَاءُ النَّمُوذَجِ</button><button class="opt" type="button">شِرَاءُ الْمَوَادِّ</button></div><div class="fb"></div><div class="why">لَا أَسْتَطِيعُ أَنْ أَحُلَّ مُشْكِلَةً لَمْ أَفْهَمْهَا.</div></div><div class="quiz lxQ" data-right="2" data-lv="k"><p class="q">لِمَاذَا يَنْشُرُ الْعُلَمَاءُ نَتَائِجَهُمْ؟</p><div class="opts"><button class="opt" type="button">لِأَنَّ الْبَحْثَ انْتَهَى وَلَنْ يَتَغَيَّرَ</button><button class="opt" type="button">لِيَمْنَعُوا غَيْرَهُمْ مِنَ الْبَحْثِ</button><button class="opt" type="button">لِيَتَعَلَّمَ مِنْهَا الْآخَرُونَ وَيَتَأَكَّدُوا مِنْهَا</button><button class="opt" type="button">لِيَنْسَوْا أَسْئِلَتَهُمْ</button></div><div class="fb"></div><div class="why">الْمُشَارَكَةُ تُسَاعِدُ عَلَى التَّأَكُّدِ وَعَلَى طَرْحِ أَسْئِلَةٍ جَدِيدَةٍ.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="res" data-core="c" data-fix="أَسْأَلُ عَنْ كُلِّ تَجْرِبَةٍ: مَاذَا أُغَيِّرُ؟ مَاذَا أُثَبِّتُ؟ مَاذَا أَقِيسُ؟ ثُمَّ أَعُودُ إِلَى دَفْتَرِ الْبَاحِثِ عَبْدِ اللَّهِ وَأُطَبِّقُ هَذِهِ الْأَسْئِلَةَ."><div class="head"><span class="tag">نتيجتي</span><h2>أين أنا الآن؟ وما خطوتي التالية؟</h2><span class="src">لا تُرسل إلى أحد</span></div>
+<div class="body"><div class="lxResBox" style="width:100%;display:flex;flex-direction:column;gap:18px"><div class="lxNext">أجب عن أسئلة التقويم وأسئلة التطبيق والاستدلال لتظهر نتيجتك هنا.</div></div></div></section>
+<section class="slide lxS" data-st="4" data-h="4" data-lx="up"><div class="head"><span class="tag">تحدٍّ</span><h2>أفكّر كالعلماء</h2><span class="src">إثراء للمتمكّنين</span></div>
+<div class="body"><div class="qa"><p class="q">لَوْ قِسْنَا عِنْدَ الظُّهْرِ حَرَارَةَ بَيْضٍ لَا يَحْمِيهِ طَائِرٌ، فَمَاذَا تَتَوَقَّعُ؟ وَكَيْفَ تُفِيدُ هَذِهِ الْمُقَارَنَةُ الْبَاحِثَ؟</p><button class="ansBtn" type="button">إظهار الإجابة</button><div class="ans"><span class="lbl">إجابة مقترحة</span>أَتَوَقَّعُ أَنْ تَرْتَفِعَ كَثِيرًا لِتَقْتَرِبَ مِنْ حَرَارَةِ التُّرْبَةِ. وَالْمُقَارَنَةُ تُبَيِّنُ أَنَّ الطَّائِرَ هُوَ سَبَبُ ثَبَاتِ حَرَارَةِ الْبَيْضِ.</div></div></div></section>
+<section class="slide lxS" data-h="4" data-lx="home"><div class="head"><span class="tag">للأسرة</span><h2>اسألوا ابنكم وجرّبوا معه</h2><span class="src">امتداد التعلم في المنزل</span></div>
+<div class="body"><div class="lxHome"><div><h3>اسألوه</h3><p>• لماذا راقب الباحث الطيور من مخبأ؟</p><p>• ما الفرضية؟ أعطنا مثالًا.</p></div><div class="do"><h3>جرّبوا معًا</h3><p>دعوه يختبر: أيهما يجف أسرع، منديل مفرود أم منديل مطوي؟ يتوقع أولًا، ثم يقيس الزمن ويسجّل.</p></div></div><p class="lxTip">لا يلزم أن تعرفوا الإجابة: دعوه يشرح لكم، ثم اسألوه «كيف عرفت؟».</p></div></section>
+<section class="slide bkS" data-st="5" data-h="4" data-core="c"><div class="head"><span class="tag">بطاقة الخروج</span><h2>قَبْلَ أَنْ أُغَادِرَ الصَّفَّ</h2></div>
+<div class="body"><ul class="list num"><li><span class="lxLi">أُرَتِّبُ: أَسْتَنْتِجُ، أَسْأَلُ، أَخْتَبِرُ، أُلَاحِظُ، أَضَعُ فَرْضِيَّةً.</span></li><li><span class="lxLi">مَا الْفَرْقُ بَيْنَ الْمُلَاحَظَةِ وَالْفَرْضِيَّةِ؟</span></li><li><span class="lxLi">مَا الْمُشْكِلَةُ الَّتِي أُرِيدُ أَنْ أُصَمِّمَ لَهَا حَلًّا؟</span></li></ul></div></section>
+<section class="slide endS" data-h="4" data-core="c"><div class="body center" style="justify-content:center">
+<h1>انتهى الدرس</h1><div class="name">إعداد: نايف المطيري</div>
+<div class="small">العلوم — الصف الثالث الابتدائي — الجزء الأول من المقرر<br>مدخل الكتاب: الطريقة العلمية والمهارات العلمية<br>المصدر: كتاب الطالب، صفحات الكتاب: ٨–٢٢ — طبعة ١٤٤٧ / ٢٠٢٥</div>
+</div></section>
+<div id="tPanel"></div><div id="prog"><i></i></div>
+<div id="bar">
+  <button id="bHome" type="button">&#8634; البداية</button>
+  <button id="bPrev" type="button">&#9654; السابق</button>
+  <button id="bNext" type="button">التالي &#9664;</button>
+  <button id="bAns" type="button">إظهار كل الإجابات</button>
+  <button id="bFull" type="button">&#9974; ملء الشاشة</button>
+  <span id="brand">إعداد: نايف المطيري</span>
+  <span id="counter"></span>
+</div>
+</div>
+</div>
+<script>
+
+(function(){
+  "use strict";
+  var stage    = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+  var slides   = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter  = document.getElementById('counter');
+  var progBar  = document.querySelector('#prog i');
+  var i = 0, total = slides.length, allAns = false;
+
+  /* ---- تحجيم المسرح ليملأ الشاشة دون تمرير ---- */
+  function fit(){
+    var w = viewport.clientWidth, h = viewport.clientHeight;
+    var s = Math.min(w/1600, h/900);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,120); });
+
+  /* ---- التنقل ---- */
+  function show(n){
+    if(n < 0) n = 0;
+    if(n > total-1) n = total-1;
+    slides[i].classList.remove('on');
+    i = n;
+    slides[i].classList.add('on');
+    counter.textContent = 'الشريحة ' + (i+1) + ' من ' + total;
+    progBar.style.width = ((i+1)/total*100) + '%';
+    document.getElementById('bPrev').disabled = (i === 0);
+    document.getElementById('bNext').disabled = (i === total-1);
+    if(window.LX&&LX.onShow) LX.onShow(i);
+  }
+  function next(){ show(window.LX&&LX.step?LX.step(i,1):i+1); }
+  function prev(){ show(window.LX&&LX.step?LX.step(i,-1):i-1); }
+
+  document.getElementById('bNext').addEventListener('click', next);
+  document.getElementById('bPrev').addEventListener('click', prev);
+  document.getElementById('bHome').addEventListener('click', function(){ show(0); });
+
+  /* ---- ملء الشاشة ---- */
+  document.getElementById('bFull').addEventListener('click', function(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement && !document.webkitFullscreenElement){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+    setTimeout(fit, 220);
+  });
+  document.addEventListener('fullscreenchange', function(){ setTimeout(fit,120); });
+
+  /* ---- إظهار/إخفاء الإجابات ---- */
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.ansBtn') : null;
+    if(!b) return;
+    var box = b.parentNode.querySelector('.ans');
+    if(!box) return;
+    var open = box.classList.toggle('show');
+    b.textContent = open ? 'إخفاء الإجابة' : 'إظهار الإجابة';
+  });
+
+  document.getElementById('bAns').addEventListener('click', function(){
+    allAns = !allAns;
+    document.querySelectorAll('.ans').forEach(function(a){ a.classList.toggle('show', allAns); });
+    document.querySelectorAll('.ansBtn').forEach(function(b){ b.textContent = allAns ? 'إخفاء الإجابة' : 'إظهار الإجابة'; });
+    this.textContent = allAns ? 'إخفاء كل الإجابات' : 'إظهار كل الإجابات';
+  });
+
+  /* ---- التقويم التفاعلي ---- */
+  document.querySelectorAll('.quiz').forEach(function(q){
+    var right = parseInt(q.getAttribute('data-right'), 10);
+    var opts  = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+    var fb    = q.querySelector('.fb');
+    opts.forEach(function(o, idx){
+      o.addEventListener('click', function(){
+        opts.forEach(function(x){ x.classList.remove('right','wrong'); });
+        if(idx === right){
+          o.classList.add('right');
+          fb.textContent = '✔ إجابة صحيحة، أحسنت!';
+          fb.style.color = '#1F8A5F';
+        } else {
+          o.classList.add('wrong');
+          opts[right].classList.add('right');
+          fb.textContent = '✖ الإجابة الصحيحة موضّحة باللون الأخضر.';
+          fb.style.color = '#C0392B';
+        }
+      });
+    });
+  });
+
+  /* ---- لوحة المفاتيح ---- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k === 'ArrowLeft' || k === 'PageDown' || k === ' '){ e.preventDefault(); next(); }
+    else if(k === 'ArrowRight' || k === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(k === 'Home'){ e.preventDefault(); show(0); }
+    else if(k === 'End'){ e.preventDefault(); show(total-1); }
+  });
+
+  /* ---- اللمس والسحب ---- */
+  var x0 = null, y0 = null;
+  viewport.addEventListener('touchstart', function(e){
+    x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+  }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    var dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      if(dx < 0) prev(); else next();   /* RTL: السحب لليسار = السابق */
+    }
+    x0 = null; y0 = null;
+  }, {passive:true});
+
+  /* ---- عجلة الفأرة ---- */
+  var wheelLock = false;
+  viewport.addEventListener('wheel', function(e){
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 24) return;
+    wheelLock = true;
+    if(e.deltaY > 0) next(); else prev();
+    setTimeout(function(){ wheelLock = false; }, 380);
+  }, {passive:true});
+
+  fit();
+  show(0);
+  window.LXnav={show:show,index:function(){return i;},total:total,slides:slides};
+})();
+
+</script>
+<script type="application/json" id="lx-data">{"site": "منصة العلوم", "id": "3100", "g": 3, "gn": "الثالث", "gl": "الصف الثالث", "tl": "الفصل الدراسي الأول", "title": "أعمل كالعلماء", "unit": "أعمل كالعلماء › الطريقة العلمية", "root": "../../../../", "home": "../../../../index.html", "grade": "../../../index.html", "short": "https://naifmutiri.github.io/science-portal/3100/", "qr": "../../../../3100/qr.svg", "prev": null, "next": ["المخلوقات الحية وحاجاتها", "../../../01_%D8%A7%D9%84%D9%85%D8%AE%D9%84%D9%88%D9%82%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D9%8A%D8%A9/01_%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%81_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D9%85%D8%AE%D9%84%D9%88%D9%82%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D9%8A%D8%A9/01_%D8%A7%D9%84%D9%85%D8%AE%D9%84%D9%88%D9%82%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D9%8A%D8%A9_%D9%88%D8%AD%D8%A7%D8%AC%D8%A7%D8%AA%D9%87%D8%A7/%D8%B9%D9%84%D9%88%D9%85_%D8%AB%D8%A7%D9%84%D8%AB_%D8%A7%D8%A8%D8%AA%D8%AF%D8%A7%D8%A6%D9%8A_%D9%811_%D8%A7%D9%84%D8%AF%D8%B1%D8%B3_%D8%A7%D9%84%D8%A3%D9%88%D9%84_%D8%A7%D9%84%D9%85%D8%AE%D9%84%D9%88%D9%82%D8%A7%D8%AA_%D8%A7%D9%84%D8%AD%D9%8A%D8%A9_%D9%88%D8%AD%D8%A7%D8%AC%D8%A7%D8%AA%D9%87%D8%A7.html"], "ses": [[1, "ألاحظ وأسأل وأضع فرضية", "ص ٨ – ١١"], [2, "أختبر وأحلل وأستنتج", "ص ١٢ – ١٧"], [3, "المهارات العلمية", "ص ١٨ – ١٩"], [4, "أصمم حلا وأراجع", "ص ٢٠ – ٢٢"]]}</script>
+<script src="../../../../assets/present/present.js?v=5"></script>
+<script src="../../../../assets/learn/learn.js?v=5"></script>
+</body>
+</html>
