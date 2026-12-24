@@ -1,5 +1,5 @@
 /* ==========================================================
-   منصة العلوم — حصص الدرس الأربع، نواتج التعلم، وضع القراءة، أدوات المعلم
+   بوابة العلوم — حصص الدرس الأربع، نواتج التعلم، وضع القراءة، أدوات المعلم
    ملف مشترك لجميع دروس الفصلين. لا يجمع أي بيانات عن الطلاب:
    كل ما يُحفظ يبقى في متصفح الجهاز نفسه.
    إعداد: نايف المطيري
@@ -407,7 +407,7 @@ function qText(q){ var x=q.querySelector('.q').cloneNode(true); all('.lxLv',x).f
 function extra(q){ var h=''; all('table,svg.lxFig',q).forEach(function(t){ h+=t.outerHTML; }); return h; }
 function pick(){ var n=all('.lxQ[data-o]:not(.lxPrev)'),o=quizzes.filter(function(q){ return n.indexOf(q)<0; }); return o.slice(0,n.length>3?2:3).concat(n); }
 function head(t){ return '<div class="hd"><div><h1>'+t+'</h1><p>'+esc(cfg.title)+' — '+esc(cfg.unit||'')+'</p></div><p style="text-align:left">علوم '+esc(cfg.gl||'')+'<br>'+esc(cfg.tl||'')+'</p></div>'; }
-var FT='<p class="ft">'+esc(cfg.site||'منصة العلوم')+' — إعداد: نايف المطيري · '+esc((cfg.short||'').replace(/^https?:\/\//,''))+'</p>';
+var FT='<p class="ft">'+esc(cfg.site||'بوابة العلوم')+' — إعداد: نايف المطيري · '+esc((cfg.short||'').replace(/^https?:\/\//,''))+'</p>';
 function sheet(k){
   var outs=all('.lxOut li').map(function(li){ return {l:li.getAttribute('data-l'),t:li.querySelector('p').textContent}; }),mis=D.querySelector('.lxTalk'),up=D.querySelector('[data-lx="up"]'),fix=(D.querySelector('[data-lx="res"]')||D.body).getAttribute('data-fix')||'',home=D.querySelector('.lxHome'),qs=pick(),h='',L='أبجده';
   if(k==='ws'){

@@ -42,14 +42,14 @@ def teacher_main(SVG,I): return f'''
       </ol>
       <h3 class="t-sub">اختصارات لوحة المفاتيح</h3>
       <div class="keys"><span><kbd>←</kbd> <kbd>مسافة</kbd> التالي</span><span><kbd>→</kbd> السابق</span><span><kbd>↓</kbd> <kbd>↑</kbd> التمرير داخل الشريحة</span><span><kbd>A</kbd> إظهار الإجابات</span><span><kbd>F</kbd> ملء الشاشة</span><span><kbd>B</kbd> عرض بعيد</span><span><kbd>Z</kbd> العدسة</span><span><kbd>T</kbd> المؤقّت</span><span><kbd>M</kbd> القائمة</span><span><kbd>١</kbd> – <kbd>٥</kbd> الانتقال إلى الحصة</span></div></section>
-    <section class="t-sec" id="offline" aria-labelledby="h-off"><div class="t-head"><div><h2 id="h-off">العمل بلا إنترنت</h2><p>احفظ الدروس قبل الحصة، ثم اعرضها ولو انقطع الاتصال.</p></div><button type="button" class="btn" id="installBtn" hidden>تثبيت المنصة على هذا الجهاز</button></div>
+    <section class="t-sec" id="offline" aria-labelledby="h-off"><div class="t-head"><div><h2 id="h-off">العمل بلا إنترنت</h2><p>احفظ الدروس قبل الحصة، ثم اعرضها ولو انقطع الاتصال.</p></div><button type="button" class="btn" id="installBtn" hidden>تثبيت البوابة على هذا الجهاز</button></div>
       <ol class="t-steps two">
         <li><h3>حفظ صف كامل</h3><p>افتح صفحة الصف، ثم اضغط <b>«حفظ دروس الصف»</b> وانتظر حتى يكتمل العدّ. يُحفظ الدرس في هذا المتصفح وهذا الجهاز فقط.</p></li>
         <li><h3>حفظ درس واحد</h3><p>من داخل الدرس: <b>القائمة ← حفظ بلا إنترنت</b>.</p></li>
-        <li><h3>التثبيت على الحاسب</h3><p>في متصفح كروم أو إيدج: افتح قائمة المتصفح، ثم اختر <b>تثبيت</b>. تظهر المنصة أيقونةً على سطح المكتب.</p></li>
+        <li><h3>التثبيت على الحاسب</h3><p>في متصفح كروم أو إيدج: افتح قائمة المتصفح، ثم اختر <b>تثبيت</b>. تظهر البوابة أيقونةً على سطح المكتب.</p></li>
         <li><h3>التثبيت على الجوال</h3><p>في آيفون: زر المشاركة، ثم <b>إضافة إلى الشاشة الرئيسية</b>. وفي أندرويد: قائمة المتصفح، ثم <b>تثبيت التطبيق</b>.</p></li>
       </ol></section>
-    <section class="t-sec" aria-labelledby="h-priv"><div class="t-head"><div><h2 id="h-priv">الخصوصية</h2></div></div><p class="t-note plain">لا تطلب المنصة اسمًا ولا حسابًا، ولا تجمع بيانات عن الطلاب. تُحفظ نتيجة الطالب في متصفح جهازه فقط، ويستطيع أن يرسلها إلى معلمه بنفسه. ومن يمسح بيانات المتصفح يمسحها.</p></section>
+    <section class="t-sec" aria-labelledby="h-priv"><div class="t-head"><div><h2 id="h-priv">الخصوصية</h2></div></div><p class="t-note plain">لا تطلب البوابة اسمًا ولا حسابًا، ولا تجمع بيانات عن الطلاب. تُحفظ نتيجة الطالب في متصفح جهازه فقط، ويستطيع أن يرسلها إلى معلمه بنفسه. ومن يمسح بيانات المتصفح يمسحها.</p></section>
   </div></div>
 '''
 def not_found(BASE,SITE,VER): return f'''<!DOCTYPE html>

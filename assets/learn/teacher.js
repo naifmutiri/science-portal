@@ -1,4 +1,4 @@
-/* منصة العلوم — صفحة المعلم: مصفوفة النواتج، وبطاقات الرموز، وسجل الإتقان. إعداد: نايف المطيري */
+/* بوابة العلوم — صفحة المعلم: مصفوفة النواتج، وبطاقات الرموز، وسجل الإتقان. إعداد: نايف المطيري */
 (function(){"use strict";
 var D=document,W=window,E=function(i){ return D.getElementById(i); },ROOT=D.body.getAttribute('data-root')||'../',GN=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس'],LV={k:'معرفة',a:'تطبيق',r:'استدلال'};
 function ar(n){ return String(n).replace(/\d/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
@@ -8,7 +8,7 @@ var u=new URLSearchParams(location.search),now=new Date(),TERM=(now.getMonth()>=
 var g=+u.get('g')||+mem('lxTeachG')||4,t=+u.get('t')||TERM,DATA={},L=[],SHORT='https://naifmutiri.github.io/science-portal/'; if(!(g>=1&&g<=6)) g=4; if(t!==1&&t!==2) t=1;
 function chips(box,items,cur,fn){ box.innerHTML=items.map(function(x){ return '<button type="button" class="chip" role="radio" aria-checked="'+(x[0]===cur)+'" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join(''); box.onclick=function(e){ var b=e.target.closest('.chip'); if(b) fn(+b.getAttribute('data-v')); }; }
 function top(){ chips(E('tG'),[1,2,3,4,5,6].map(function(x){ return [x,'الصف '+GN[x]]; }),g,function(v){ g=v; mem('lxTeachG',String(v)); go(); }); chips(E('tT'),[[1,'الفصل الأول'],[2,'الفصل الثاني']],t,function(v){ t=v; go(); }); }
-function go(){ top(); if(DATA[g]){ draw(); return; } var k=g,s=D.createElement('script'); s.src=ROOT+'bank/data/g'+k+'.js?v=5'; s.onload=function(){ DATA[k]=W.LXD[k]; if(k===g) draw(); }; s.onerror=function(){ s.remove(); E('outTable').innerHTML='<p class="notice">تعذّر تحميل البيانات. تأكد من الاتصال ثم أعد فتح الصفحة.</p>'; }; D.head.appendChild(s); }
+function go(){ top(); if(DATA[g]){ draw(); return; } var k=g,s=D.createElement('script'); s.src=ROOT+'bank/data/g'+k+'.js?v=6'; s.onload=function(){ DATA[k]=W.LXD[k]; if(k===g) draw(); }; s.onerror=function(){ s.remove(); E('outTable').innerHTML='<p class="notice">تعذّر تحميل البيانات. تأكد من الاتصال ثم أعد فتح الصفحة.</p>'; }; D.head.appendChild(s); }
 function draw(){
   L=DATA[g].L.filter(function(x){ return x.t===t; }); var name='علوم الصف '+GN[g]+' الابتدائي، الفصل الدراسي '+GN[t]; E('outSub').textContent=name;
   E('outTable').innerHTML='<table class="tb"><caption class="ponly">مصفوفة نواتج التعلم — '+name+'</caption><thead><tr><th>الرقم</th><th>الدرس</th><th>المجال</th><th>المستوى</th><th>ناتج التعلم</th></tr></thead>'+L.map(function(x){ return '<tbody>'+x.o.map(function(o,i){ return '<tr>'+(i?'':'<td rowspan="3" class="n">'+ar(x.id)+'</td><td rowspan="3" class="ti"><a href="'+ROOT+encodeURI(x.h)+'">'+esc(x.ti)+'</a><small>'+esc(x.u)+'</small></td><td rowspan="3" class="dm">'+esc(x.d)+'<small>'+esc(x.s)+'</small></td>')+'<td><span class="lv '+o[0]+'">'+LV[o[0]]+'</span></td><td class="ot">'+o[1]+'</td></tr>'; }).join('')+'</tbody>'; }).join('')+'</table>';

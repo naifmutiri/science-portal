@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""يبني صفحات المنصة: بيانات بنك الأسئلة، وصفحة البنك، وصفحة المعلم، ويطوّر الصفحة الرئيسة وصفحات الصفوف.
+"""يبني صفحات البوابة: بيانات بنك الأسئلة، وصفحة البنك، وصفحة المعلم، ويطوّر الصفحة الرئيسة وصفحات الصفوف.
 يُشغَّل بعد tools/build.py. الاستعمال: python3 tools/pages.py <جذر الموقع>"""
 import re,os,sys,json,html
 from urllib.parse import quote
 import build as B, book as K, ses as H
-from build import CAT,GN,TN,LV,ROOT,BASE,SITE,VER,ar,strip,esc,rich,fig,parse_packs,domain
+from build import CAT,GN,TN,LV,ROOT,BASE,SITE,SUB,FULL,VER,ar,strip,esc,rich,fig,parse_packs,domain
 UNIT_ORD=['','الأولى','الثانية','الثالثة','الرابعة']
 SVG=lambda p,c='':f'<svg {c}viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
 I=dict(book='<path d="M12 6.5C9.5 4.5 6 4 3 5v14c3-1 6.5-.5 9 1.5m0-14c2.5-2 6-2.5 9-1.5v14c-3-1-6.5-.5-9 1.5m0-14v14"/>',arrow='<path d="M19 12H5m6-6-6 6 6 6"/>',
@@ -126,7 +126,7 @@ def page(r,cur,title,desc,img,url,main,scripts,badge):
   <div class="shell header-inner">
     <a class="brand" href="{r}index.html" aria-label="{SITE} — الصفحة الرئيسية">
       <span class="brand-mark">{SVG(I['book'])}</span>
-      <span><span class="brand-name">{SITE}</span><span class="brand-caption">العروض التعليمية التفاعلية</span></span>
+      <span><span class="brand-name">{SITE}</span><span class="brand-caption">{SUB}</span></span>
     </a>
     {nav(r,cur)}
     <span class="term-badge">{SVG(I['grid'])}{badge}</span>
@@ -135,7 +135,7 @@ def page(r,cur,title,desc,img,url,main,scripts,badge):
 {main}
 <footer class="site-footer">
   <div class="shell footer-inner">
-    <div><p class="footer-title">{SITE} التفاعلية</p><p class="footer-note">المرحلة الابتدائية · الفصلان الدراسيان الأول والثاني</p>{NOTE}</div>
+    <div><p class="footer-title">{FULL}</p><p class="footer-note">المرحلة الابتدائية · الفصلان الدراسيان الأول والثاني</p>{NOTE}</div>
     <div class="footer-signature"><p class="footer-note">إعداد وتقديم <span>نايف المطيري</span></p><p class="footer-note">نتعلّم، نتساءل، نكتشف.</p></div>
   </div>
 </footer>
@@ -155,17 +155,22 @@ def once(s,a,b,w):
     return s.replace(a,b)
 def clean(s): return re.sub(r'[ \t]*<!--LX:(\w+):START-->.*?<!--LX:\1:END-->\n?','',s,flags=re.S)
 
+# ---------------------------------------------------------------- الاسم المعتمد
+def identity(s):
+    """الاسم الرسمي «بوابة العلوم بالإثراءات التعليمية»، ومختصره «بوابة العلوم». كان الموقع باسم «منصة العلوم» حتى ٢٤ ديسمبر ٢٠٢٦."""
+    s=s.replace('منصة العلوم التفاعلية',FULL).replace('منصة العلوم',SITE)
+    return re.sub(r'(<span class="brand-caption">)[^<]*(</span>)',lambda m:m.group(1)+SUB+m.group(2),s)
 # ---------------------------------------------------------------- الصفحة الرئيسة
 def counts(s):
     """بعد إضافة دروس «أعمل كالعلماء» في الفصل الأول للصفوف من الثاني إلى السادس."""
     s=s.replace('١٤٣ درسًا',ar(len(CAT))+' درسًا').replace('٧١ درسًا','٧٦ درسًا')
     return re.sub(r'(?s)<a [^>]*href="0[2-6]_[^"]*index\.html"[^>]*>.*?</a>',lambda m:m.group(0).replace('١٢ درسًا','١٣ درسًا'),s)
 def home(P,tot):
-    f=os.path.join(ROOT,'index.html'); s=clean(open(f,encoding='utf-8').read()); n=sum(tot.values())
+    f=os.path.join(ROOT,'index.html'); s=identity(clean(open(f,encoding='utf-8').read())); n=sum(tot.values())
     s=re.sub(r'<nav class="header-links".*?</nav>',lambda m:nav('','home'),s,count=1,flags=re.S)
     s=re.sub(r'assets/portal\.css\?v=\d+','assets/portal.css?v='+VER,s); s=s.replace('science-globe.png','science-globe.webp'); s=counts(s)
     desc=re.search(r'<meta name="description" content="([^"]*)"',s).group(1)
-    s=once(s,'</head>',headx('','منصة العلوم للمرحلة الابتدائية',desc,'portal',BASE)+'</head>','home'); s=s.replace('<body id="top">','<body id="top" data-root="">')
+    s=once(s,'</head>',headx('',FULL,desc,'portal',BASE)+'</head>','home'); s=s.replace('<body id="top">','<body id="top" data-root="">')
     s=once(s,'درسًا بعد درس.</p>\n','درسًا بعد درس.</p>\n'+f'''<!--LX:FIND:START-->
         <form class="find" id="find" role="search" action="#" onsubmit="return false">
           <label class="vh" for="q">ابحث عن درس باسمه أو برقمه</label>{SVG(I['find'])}
@@ -180,7 +185,7 @@ def home(P,tot):
       <div class="tool-grid">
         <a class="tool-card" href="bank/index.html"><span class="tool-icon">{SVG(I['quiz'])}</span><h3>بنك الأسئلة</h3><p>{Q(n)} في المعرفة والتطبيق والاستدلال. تدريب بتفسير فوري، أو اختبار يبيّن مستوى التمكّن.</p><span class="card-cta">ابدأ التدريب {SVG(I['arrow'])}</span></a>
         <a class="tool-card" href="teacher/index.html"><span class="tool-icon">{SVG(I['teach'])}</span><h3>صفحة المعلم</h3><p>مصفوفة نواتج التعلم، وأوراق اختبار بنماذج متعددة، وبطاقات رموز الدروس، وسجل متابعة الإتقان.</p><span class="card-cta">افتح أدوات المعلم {SVG(I['arrow'])}</span></a>
-        <a class="tool-card" href="teacher/index.html#offline" id="install"><span class="tool-icon">{SVG(I['down'])}</span><h3>تعمل بلا إنترنت</h3><p>ثبّت المنصة على الجهاز، واحفظ دروس صفك قبل الحصة، ثم اعرضها ولو انقطع الاتصال.</p><span class="card-cta">طريقة التثبيت {SVG(I['arrow'])}</span></a>
+        <a class="tool-card" href="teacher/index.html#offline" id="install"><span class="tool-icon">{SVG(I['down'])}</span><h3>تعمل بلا إنترنت</h3><p>ثبّت البوابة على الجهاز، واحفظ دروس صفك قبل الحصة، ثم اعرضها ولو انقطع الاتصال.</p><span class="card-cta">طريقة التثبيت {SVG(I['arrow'])}</span></a>
       </div>
       <!--LX:TOOLS:END-->
 '''
@@ -193,7 +198,7 @@ def grades(P,tot):
     for g in range(1,7):
         for t in (1,2):
             C=sorted([c for c in CAT if c['g']==g and c['t']==t],key=lambda c:c['n']); d=C[0]['href'].split('/')[1 if t==2 else 0]; pre=('term2/' if t==2 else '')+d+'/'; r='../'*(1+(t==2)); f=os.path.join(ROOT,pre+'index.html'); w=f'g{g}t{t}'
-            s=clean(open(f,encoding='utf-8').read()); s=re.sub(r'<nav class="header-links".*?</nav>',lambda m:nav(r,'grades'),s,count=1,flags=re.S); s=re.sub(r'assets/portal\.css\?v=\d+','assets/portal.css?v='+VER,s)
+            s=identity(clean(open(f,encoding='utf-8').read())); s=re.sub(r'<nav class="header-links".*?</nav>',lambda m:nav(r,'grades'),s,count=1,flags=re.S); s=re.sub(r'assets/portal\.css\?v=\d+','assets/portal.css?v='+VER,s)
             title=f'علوم الصف {GN[g]} الابتدائي — الفصل الدراسي {TN[t]}'; desc=re.search(r'<meta name="description" content="([^"]*)"',s).group(1)
             s=once(s,'</head>',headx(r,title,desc,w,BASE+quote(pre))+'</head>',w); s=re.sub(r'<body id="top"[^>]*>',f'<body id="top" data-root="{r}" data-g="{g}" data-t="{t}">',s)
             intro=next((c for c in C if c['n']==0),None)
@@ -233,5 +238,5 @@ if __name__=='__main__':
     write('bank/index.html',page('../','bank','بنك الأسئلة','أسئلة علوم للصفوف الابتدائية في المعرفة والتطبيق والاستدلال: تدريب بتفسير فوري، واختبار يبيّن مستوى التمكّن، وأوراق اختبار جاهزة للطباعة.','bank',BASE+'bank/','<main id="main">\n'+hero('../','تدريب واختبار','بنك الأسئلة','أختار دروسي، ثم أتدرّب أو أختبر نفسي في ثلاثة مستويات: المعرفة والتطبيق والاستدلال. تبقى نتيجتي في جهازي ولا تُرسل إلى أحد.',[('quiz',Q(n)),('book',L(len(CAT))),('layers','٣ مستويات')],'بنك الأسئلة')+bank_main(SVG,I)+'</main>',f'<script src="../assets/learn/bank.js?v={VER}"></script>\n<script src="../assets/learn/site.js?v={VER}"></script>','الفصلان الدراسيان الأول والثاني'))
     write('teacher/index.html',page('../','teacher','صفحة المعلم','أدوات معلم العلوم: مصفوفة نواتج التعلم، وأوراق اختبار بنماذج متعددة، وبطاقات رموز الدروس، وسجل متابعة الإتقان، ودليل العرض في الصف.','portal',BASE+'teacher/','<main id="main">\n'+hero('../','أدوات التخطيط والتقويم','صفحة المعلم','نواتج التعلم لكل درس، وأوراق جاهزة للطباعة، ودليل مختصر للعرض في الصف. كل ما هنا مجاني ولا يحتاج إلى تسجيل.',[('teach',L(len(CAT))),('layers',cnt(3*len(CAT),'','','نواتج','ناتج','ناتج')+' تعلم'),('quiz',Q(n))],'للمعلم')+teacher_main(SVG,I)+'</main>',f'<script src="../assets/learn/teacher.js?v={VER}"></script>\n<script src="../assets/learn/site.js?v={VER}"></script>','الفصلان الدراسيان الأول والثاني'))
     write('404.html',not_found(BASE,SITE,VER))
-    write('manifest.webmanifest',json.dumps(dict(name=SITE+' — المرحلة الابتدائية',short_name=SITE,description='عروض وأسئلة علوم تفاعلية للصفوف الابتدائية الستة. إعداد: نايف المطيري',lang='ar',dir='rtl',start_url='./index.html',scope='./',display='standalone',background_color='#05231f',theme_color='#05231f',icons=[dict(src='assets/icons/icon-192.png',sizes='192x192',type='image/png'),dict(src='assets/icons/icon-512.png',sizes='512x512',type='image/png'),dict(src='assets/icons/icon-mask.png',sizes='512x512',type='image/png',purpose='maskable')],shortcuts=[dict(name='بنك الأسئلة',url='./bank/index.html'),dict(name='صفحة المعلم',url='./teacher/index.html')]),ensure_ascii=False,indent=1))
+    write('manifest.webmanifest',json.dumps(dict(name=FULL,short_name=SITE,description='عروض وأسئلة علوم تفاعلية للصفوف الابتدائية الستة. إعداد: نايف المطيري',lang='ar',dir='rtl',start_url='./index.html',scope='./',display='standalone',background_color='#05231f',theme_color='#05231f',icons=[dict(src='assets/icons/icon-192.png',sizes='192x192',type='image/png'),dict(src='assets/icons/icon-512.png',sizes='512x512',type='image/png'),dict(src='assets/icons/icon-mask.png',sizes='512x512',type='image/png',purpose='maskable')],shortcuts=[dict(name='بنك الأسئلة',url='./bank/index.html'),dict(name='صفحة المعلم',url='./teacher/index.html')]),ensure_ascii=False,indent=1))
     print('بنك الأسئلة:',n,lv,'| الصفحات جاهزة')

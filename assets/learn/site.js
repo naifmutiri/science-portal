@@ -1,4 +1,4 @@
-/* منصة العلوم — الصفحة الرئيسة وصفحات الصفوف: البحث، والتقدّم، والحفظ بلا إنترنت. إعداد: نايف المطيري */
+/* بوابة العلوم — الصفحة الرئيسة وصفحات الصفوف: البحث، والتقدّم، والحفظ بلا إنترنت. إعداد: نايف المطيري */
 (function(){"use strict";
 var D=document,W=window,E=function(i){ return D.getElementById(i); },ROOT=D.body.getAttribute('data-root')||'',GN=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس'];
 function ar(n){ return String(n).replace(/\d/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
@@ -6,7 +6,7 @@ function en(s){ return String(s||'').replace(/[٠-٩]/g,function(d){ return '٠�
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function mem(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function norm(s){ return en(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064A0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
-var LIST=null; var wait=null; function list(cb){ if(LIST){ cb(LIST); return; } if(wait){ wait.push(cb); return; } wait=[cb]; var s=D.createElement('script'); s.src=ROOT+'assets/learn/lessons.js?v=5'; s.onerror=function(){ wait=null; s.remove(); }; s.onload=function(){ LIST=W.LXL.map(function(x){ return {id:x[0],ti:x[1],g:x[2],t:x[3],u:x[4],h:x[5],k:norm(x[1]),ku:norm(x[4]),kw:' '+(x[6]||'')}; }); var c=wait; wait=null; c.forEach(function(f){ f(LIST); }); }; D.head.appendChild(s); }
+var LIST=null; var wait=null; function list(cb){ if(LIST){ cb(LIST); return; } if(wait){ wait.push(cb); return; } wait=[cb]; var s=D.createElement('script'); s.src=ROOT+'assets/learn/lessons.js?v=6'; s.onerror=function(){ wait=null; s.remove(); }; s.onload=function(){ LIST=W.LXL.map(function(x){ return {id:x[0],ti:x[1],g:x[2],t:x[3],u:x[4],h:x[5],k:norm(x[1]),ku:norm(x[4]),kw:' '+(x[6]||'')}; }); var c=wait; wait=null; c.forEach(function(f){ f(LIST); }); }; D.head.appendChild(s); }
 
 /* ============ البحث في الدروس ============ */
 var q=E('q'),hits=E('hits'),sel=-1;
@@ -29,7 +29,7 @@ var rs=E('resume'),last=mem('lxLast'); if(rs&&last) list(function(L){ var x=L.fi
 /* ============ التثبيت والعمل بلا إنترنت ============ */
 var WEB=/^http/.test(location.protocol)&&W.isSecureContext;
 if('serviceWorker' in navigator&&WEB) W.addEventListener('load',function(){ navigator.serviceWorker.register(ROOT+'sw.js',{scope:ROOT||'./'}).catch(function(){}); });
-var ip=null; W.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); ip=e; var c=E('install'),b=E('installBtn'); if(c) c.querySelector('.card-cta').firstChild.nodeValue='ثبّت المنصة الآن '; if(b) b.hidden=false; });
+var ip=null; W.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); ip=e; var c=E('install'),b=E('installBtn'); if(c) c.querySelector('.card-cta').firstChild.nodeValue='ثبّت البوابة الآن '; if(b) b.hidden=false; });
 [E('install'),E('installBtn')].forEach(function(b){ if(b) b.addEventListener('click',function(e){ if(!ip) return; e.preventDefault(); ip.prompt(); ip=null; if(b.id==='installBtn') b.hidden=true; }); });
 var sv=E('saveGrade'); if(sv){ var m=E('saveMsg'),busy=false;
   if(mem('lxSaved:'+D.body.getAttribute('data-g')+D.body.getAttribute('data-t'))) m.textContent='محفوظة على هذا الجهاز. اضغط للتحديث';
@@ -40,6 +40,6 @@ var sv=E('saveGrade'); if(sv){ var m=E('saveMsg'),busy=false;
       function one(url){ return put(url).then(function(r){ return r?r.text():''; }).then(function(tx){ var R=[],x=/(?:src|href)="([^"#]+\.(?:css|js|jpe?g|png|webp|svg)(?:\?[^"]*)?)"/g,k; while((k=x.exec(tx))) R.push(put(abs(k[1].replace(/&amp;/g,'&'),url))); return Promise.all(R); }).then(function(){ done++; m.textContent='حُفظ '+ar(done)+' من '+ar(L.length)+'…'; }); }
       var i=0; function lane(){ return i<L.length?one(L[i++]).then(lane):Promise.resolve(); }
       m.textContent='يبدأ الحفظ…';
-      Promise.all([put(location.href.split(/[?#]/)[0]),put(abs(ROOT+'index.html')),put(abs(ROOT+'bank/index.html')),put(abs(ROOT+'bank/data/g'+D.body.getAttribute('data-g')+'.js?v=5')),put(abs(ROOT+'assets/learn/fonts/naskh-arabic.woff2')),put(abs(ROOT+'assets/learn/fonts/naskh-latin.woff2')),put(abs(ROOT+'assets/cairo-arabic.woff2')),put(abs(ROOT+'assets/cairo-latin.woff2')),put(abs(ROOT+'assets/portal.css?v=5')),put(abs(ROOT+'assets/learn/site.css?v=5')),put(abs(ROOT+'assets/learn/site.js?v=5')),put(abs(ROOT+'assets/learn/bank.js?v=5'))]).then(function(){ return Promise.all([lane(),lane(),lane()]); }).then(function(){ busy=false; m.textContent=fail?'حُفظت الدروس، وتعذّر حفظ '+ar(fail)+' من الملفات. أعد المحاولة':'اكتمل الحفظ. تعمل الدروس الآن بلا إنترنت'; try{ if(!fail) localStorage.setItem('lxSaved:'+D.body.getAttribute('data-g')+D.body.getAttribute('data-t'),'1'); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){} });
+      Promise.all([put(location.href.split(/[?#]/)[0]),put(abs(ROOT+'index.html')),put(abs(ROOT+'bank/index.html')),put(abs(ROOT+'bank/data/g'+D.body.getAttribute('data-g')+'.js?v=6')),put(abs(ROOT+'assets/learn/fonts/naskh-arabic.woff2')),put(abs(ROOT+'assets/learn/fonts/naskh-latin.woff2')),put(abs(ROOT+'assets/cairo-arabic.woff2')),put(abs(ROOT+'assets/cairo-latin.woff2')),put(abs(ROOT+'assets/portal.css?v=6')),put(abs(ROOT+'assets/learn/site.css?v=6')),put(abs(ROOT+'assets/learn/site.js?v=6')),put(abs(ROOT+'assets/learn/bank.js?v=6'))]).then(function(){ return Promise.all([lane(),lane(),lane()]); }).then(function(){ busy=false; m.textContent=fail?'حُفظت الدروس، وتعذّر حفظ '+ar(fail)+' من الملفات. أعد المحاولة':'اكتمل الحفظ. تعمل الدروس الآن بلا إنترنت'; try{ if(!fail) localStorage.setItem('lxSaved:'+D.body.getAttribute('data-g')+D.body.getAttribute('data-t'),'1'); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){} });
     }).catch(function(){ busy=false; m.textContent='تعذّر الحفظ. تحقق من المساحة المتاحة'; }); }); }
 })();

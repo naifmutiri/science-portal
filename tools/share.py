@@ -18,14 +18,15 @@ def page(kick,title,sub,foot,num,col): return f'''<html dir="rtl"><style>@font-f
 .t{{position:absolute;right:74px;top:0;bottom:0;width:760px;display:flex;flex-direction:column;justify-content:center;gap:12px}}
 .k{{color:#E3CB92;font-size:30px;font-weight:600;display:flex;align-items:center;gap:16px}}.k::before{{content:"";width:46px;height:3px;background:{col}}}
 h1{{font-size:74px;font-weight:800;line-height:1.42;letter-spacing:-1px}}h1 b{{color:{col};font-weight:800}}
+h1 small{{display:block;font-size:44px;font-weight:600;letter-spacing:0;line-height:1.5}}
 .s{{font-size:33px;color:#D9E5DE;line-height:1.7}}
 .b{{margin-top:16px;font-size:27px;color:#BFD0C6}}.b b{{color:#E3CB92}}
 .n{{position:absolute;left:64px;bottom:44px;font:400 150px/1 Georgia,serif;color:{col};opacity:.95;direction:ltr;text-shadow:0 6px 30px #000}}</style><body><img class="g" src="{G}"><div class="v"></div><div class="f"></div><div class="t"><div class="k">{kick}</div><h1>{title}</h1><div class="s">{sub}</div><div class="b">{foot}</div></div>{f'<div class="n">{num}</div>' if num else ''}</body></html>'''
 async def main():
     async with async_playwright() as p:
         br=await p.chromium.launch(); pg=await br.new_page(viewport={'width':1200,'height':630}); os.makedirs(A+'/share',exist_ok=True)
-        FT='إعداد: <b>نايف المطيري</b>'
-        J=[('portal',page('المرحلة الابتدائية','منصة <b>العلوم</b>',cnt(len(CAT))+' تفاعليًا للصفوف الستة،<br>للفصلين الدراسيين الأول والثاني',FT,'','#E3CB92')),('bank',page('تدريب واختبارات وأوراق عمل','بنك <b>الأسئلة</b>','معرفة وتطبيق واستدلال،<br>مع التفسير ونتيجة فورية',FT,'','#E3CB92'))]
+        FT='بوابة العلوم — إعداد: <b>نايف المطيري</b>'
+        J=[('portal',page('المرحلة الابتدائية','بوابة <b>العلوم</b><small>بالإثراءات التعليمية</small>',cnt(len(CAT))+' تفاعليًا للصفوف الستة،<br>للفصلين الدراسيين الأول والثاني','إعداد: <b>نايف المطيري</b>','','#E3CB92')),('bank',page('تدريب واختبارات وأوراق عمل','بنك <b>الأسئلة</b>','معرفة وتطبيق واستدلال،<br>مع التفسير ونتيجة فورية',FT,'','#E3CB92'))]
         for g in range(1,7):
             for t in (1,2):
                 n=sum(c['g']==g and c['t']==t for c in CAT); J.append((f'g{g}t{t}',page('الفصل الدراسي '+TN[t],f'علوم الصف <b>{GN[g]}</b><br>الابتدائي',cnt(n)+': شرح ومحاكاة وأسئلة<br>تطبيق واستدلال بنتيجة فورية',FT,'0%d'%g,COL[g])))

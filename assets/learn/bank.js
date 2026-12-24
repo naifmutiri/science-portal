@@ -1,5 +1,5 @@
 /* ==========================================================
-   منصة العلوم — بنك الأسئلة: تدريب، واختبار، وورقة مطبوعة
+   بوابة العلوم — بنك الأسئلة: تدريب، واختبار، وورقة مطبوعة
    لا يُرسل شيئًا إلى أي خادم: النتائج تبقى في متصفح الجهاز.
    إعداد: نايف المطيري
    ========================================================== */
@@ -25,7 +25,7 @@ var ICN={x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 var now=new Date(),TERM=(now.getMonth()>=7||(now.getMonth()===0&&now.getDate()<17))?1:2;
 var S={g:0,t:TERM,ids:{},lv:{k:true,a:true,r:true},n:10,upto:''},DATA={},cur=null;
 function load(g,cb){ if(DATA[g]){ cb(DATA[g]); return; } E('fL').innerHTML='<p class="notice">يجري تحميل الدروس…</p>';
-  var s=D.createElement('script'); s.src=ROOT+'bank/data/g'+g+'.js?v=5'; s.onload=function(){ DATA[g]=W.LXD[g]; cb(DATA[g]); }; s.onerror=function(){ s.remove(); E('fL').innerHTML='<p class="notice">تعذّر تحميل الأسئلة. تأكد من الاتصال، ثم اختر الصف مرة أخرى.</p>'; }; D.head.appendChild(s); }
+  var s=D.createElement('script'); s.src=ROOT+'bank/data/g'+g+'.js?v=6'; s.onload=function(){ DATA[g]=W.LXD[g]; cb(DATA[g]); }; s.onerror=function(){ s.remove(); E('fL').innerHTML='<p class="notice">تعذّر تحميل الأسئلة. تأكد من الاتصال، ثم اختر الصف مرة أخرى.</p>'; }; D.head.appendChild(s); }
 function lessons(){ return cur?cur.L.filter(function(x){ return S.ids[x.id]; }):[]; }
 function pool(){ var P=[]; lessons().forEach(function(x){ x.q.forEach(function(q,i){ if(S.lv[q[0]]) P.push({L:x,i:i,l:q[0],q:q[1],f:q[2],o:q[3],r:q[4],w:q[5]}); }); }); return P; }
 function key(q){ return q.L.id+':'+q.i; }

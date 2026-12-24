@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""بناء منصة العلوم: يضيف إلى كل درس نواتج التعلم والأسئلة ومحتوى الكتاب، ويرتبه على أربع حصص.
+"""بناء بوابة العلوم: يضيف إلى كل درس نواتج التعلم والأسئلة ومحتوى الكتاب، ويرتبه على أربع حصص.
 آمن للتكرار: يقرأ الدروس الأصلية من tools/base.tar.xz ويكتب الناتج في جذر الموقع، فلا يبني فوق ناتج سابق.
 الاستعمال: python3 tools/build.py <جذر الموقع> [أرقام دروس]"""
 import re,sys,os,json,random,html,hashlib,glob,tarfile
 from urllib.parse import quote
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'..'))
 ONLY=set(sys.argv[2].split(',')) if len(sys.argv)>2 else None
-BASE='https://naifmutiri.github.io/science-portal/'; VER='5'; SITE='منصة العلوم'
+BASE='https://naifmutiri.github.io/science-portal/'; VER='6'; SITE='بوابة العلوم'; SUB='بالإثراءات التعليمية'; FULL=SITE+' '+SUB
 CAT=json.load(open(os.path.join(HERE,'catalog.json'),encoding='utf-8')); BY={c['id']:c for c in CAT}
 GN=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس']; TN=['','الأول','الثاني']
 LV={'k':'معرفة','a':'تطبيق','r':'استدلال'}

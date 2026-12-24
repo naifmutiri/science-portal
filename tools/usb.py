@@ -43,5 +43,5 @@ for d,ds,fs in os.walk(R):
         else:
             for a,b in M.items(): s=s.replace('"'+a+'"','"'+b+'"')
         open(o,'w',encoding='utf-8').write(s); n+=1
-open(os.path.join(OUT,'اقرأني.txt'),'w',encoding='utf-8-sig').write('منصة العلوم — نسخة تعمل بلا إنترنت\r\n\r\nافتح الملف index.html في متصفح كروم أو إيدج.\r\nانسخ المجلد كاملًا إلى الفلاش، ولا تنقل ملفًا واحدًا وحده.\r\nلا تتحدّث هذه النسخة تلقائيًّا. أحدث نسخة دائمًا على: https://naifmutiri.github.io/science-portal/\r\n\r\nإعداد: نايف المطيري\r\n')
+open(os.path.join(OUT,'اقرأني.txt'),'w',encoding='utf-8-sig').write('بوابة العلوم بالإثراءات التعليمية — نسخة تعمل بلا إنترنت\r\n\r\nافتح الملف index.html في متصفح كروم أو إيدج.\r\nانسخ المجلد كاملًا إلى الفلاش، ولا تنقل ملفًا واحدًا وحده.\r\nلا تتحدّث هذه النسخة تلقائيًّا. أحدث نسخة دائمًا على: https://naifmutiri.github.io/science-portal/\r\n\r\nإعداد: نايف المطيري\r\n')
 print('صفحات:',n)
