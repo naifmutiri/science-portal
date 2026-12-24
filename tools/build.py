@@ -7,7 +7,7 @@ import re,sys,os,json,random,html,hashlib,glob
 from urllib.parse import quote
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'..'))
 ONLY=set(sys.argv[2].split(',')) if len(sys.argv)>2 else None
-BASE='https://naifmutiri.github.io/science-portal/'; VER='3'; SITE='منصة العلوم'
+BASE='https://naifmutiri.github.io/science-portal/'; VER='4'; SITE='منصة العلوم'
 CAT=json.load(open(os.path.join(HERE,'catalog.json'),encoding='utf-8')); BY={c['id']:c for c in CAT}
 GN=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس']; TN=['','الأول','الثاني']
 LV={'k':'معرفة','a':'تطبيق','r':'استدلال'}
@@ -57,24 +57,24 @@ def scale(lo,hi):
 def fnum(v): s=('%g'%v).replace('.','٫'); return ar(s)
 def bar_svg(spec):
     parts=[p.strip() for p in spec.split('//')]; unit=parts[0]; D=[(a.split('|')[0].strip(),float(a.split('|')[1])) for a in parts[1:]]
-    W,H,l,r,t,b=920,330,74,26,44,52; st,a0,b0=scale(0,max(v for _,v in D)); mx=st*b0; n=len(D); cw=(W-l-r)/n; bw=min(96,cw*0.56); o=[]
+    W,H,l,r,t,b=780 if len(D)<5 else 900,392,92,14,86,58; st,a0,b0=scale(0,max(v for _,v in D)); mx=st*b0; n=len(D); cw=(W-l-r)/n; bw=min(96,cw*0.56); o=[]
     for i in range(b0+1):
-        y=H-b-(H-b-t)*i/b0; o.append(f'<line x1="{l}" y1="{y:.0f}" x2="{W-r}" y2="{y:.0f}" stroke="#D9DFE5" stroke-width="{2 if i else 3}"/><text x="{l-10}" y="{y+7:.0f}" direction="ltr" text-anchor="end" font-size="20" fill="#5A6675">{fnum(round(st*i,6))}</text>')
+        y=H-b-(H-b-t)*i/b0; o.append(f'<line x1="{l}" y1="{y:.0f}" x2="{W-r}" y2="{y:.0f}" stroke="#D9DFE5" stroke-width="{2 if i else 3}"/><text x="{l-12}" y="{y+9:.0f}" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">{fnum(round(st*i,6))}</text>')
     for i,(a,v) in enumerate(D):
         x=W-r-cw*(i+.5); h=(H-b-t)*v/mx; y=H-b-h
-        o.append(f'<rect x="{x-bw/2:.0f}" y="{y:.0f}" width="{bw:.0f}" height="{h:.0f}" rx="7" fill="var(--g)"/><text x="{x:.0f}" y="{y-9:.0f}" text-anchor="middle" font-size="23" font-weight="700">{fnum(v)}</text><text x="{x:.0f}" y="{H-18}" text-anchor="middle" font-size="23">{esc(a)}</text>')
+        o.append(f'<rect x="{x-bw/2:.0f}" y="{y:.0f}" width="{bw:.0f}" height="{h:.0f}" rx="7" fill="var(--g)"/><text x="{x:.0f}" y="{y-11:.0f}" text-anchor="middle" font-size="30" font-weight="700">{fnum(v)}</text><text x="{x:.0f}" y="{H-17}" text-anchor="middle" font-size="29">{esc(a)}</text>')
     lab='؛ '.join(f'{a}: {fnum(v)}' for a,v in D)
-    return f'<svg class="lxFig" viewBox="0 0 {W} {H}" role="img" aria-label="رسم بياني بالأعمدة ({esc(unit)}). {esc(lab)}"><text x="{W-r}" y="24" text-anchor="start" direction="rtl" font-size="22" font-weight="700" fill="#5A6675">{esc(unit)}</text>{"".join(o)}</svg>'
+    return f'<svg class="lxFig" viewBox="0 0 {W} {H}" role="img" aria-label="رسم بياني بالأعمدة ({esc(unit)}). {esc(lab)}"><text x="{W-r}" y="28" text-anchor="start" direction="rtl" font-size="28" font-weight="700" fill="#5A6675">{esc(unit)}</text>{"".join(o)}</svg>'
 def line_svg(spec):
     parts=[p.strip() for p in spec.split('//')]; xs,ys=[x.strip() for x in parts[0].split('|')]; D=[(a.split('|')[0].strip(),float(a.split('|')[1])) for a in parts[1:]]
-    W,H,l,r,t,b=920,340,78,34,44,64; vals=[v for _,v in D]; st,a0,b0=scale(min(vals),max(vals)); mx=st*b0; mn=st*a0
+    W,H,l,r,t,b=780 if len(D)<7 else 900,412,100,18,88,92; vals=[v for _,v in D]; st,a0,b0=scale(min(vals),max(vals)); mx=st*b0; mn=st*a0
     n=len(D); X=lambda i:l+(W-l-r)*(i+.5)/n; Y=lambda v:H-b-(H-b-t)*(v-mn)/(mx-mn); o=[]
     for i in range(a0,b0+1):
-        v=st*i; y=Y(v); o.append(f'<line x1="{l}" y1="{y:.0f}" x2="{W-r}" y2="{y:.0f}" stroke="#D9DFE5" stroke-width="{3 if i==0 else 2}"/><text x="{l-10}" y="{y+7:.0f}" direction="ltr" text-anchor="end" font-size="20" fill="#5A6675">{fnum(round(v,6))}</text>')
+        v=st*i; y=Y(v); o.append(f'<line x1="{l}" y1="{y:.0f}" x2="{W-r}" y2="{y:.0f}" stroke="#D9DFE5" stroke-width="{3 if i==0 else 2}"/><text x="{l-12}" y="{y+9:.0f}" direction="ltr" text-anchor="end" font-size="26" fill="#5A6675">{fnum(round(v,6))}</text>')
     o.append('<polyline fill="none" stroke="var(--g)" stroke-width="5" stroke-linejoin="round" points="'+' '.join(f'{X(i):.0f},{Y(v):.0f}' for i,(_,v) in enumerate(D))+'"/>')
-    for i,(a,v) in enumerate(D): o.append(f'<circle cx="{X(i):.0f}" cy="{Y(v):.0f}" r="8" fill="var(--g-dark)"/><text x="{X(i):.0f}" y="{Y(v)-15:.0f}" text-anchor="middle" font-size="21" font-weight="700">{fnum(v)}</text><text x="{X(i):.0f}" y="{H-36}" text-anchor="middle" font-size="21">{esc(ar(a))}</text>')
+    for i,(a,v) in enumerate(D): o.append(f'<circle cx="{X(i):.0f}" cy="{Y(v):.0f}" r="8" fill="var(--g-dark)"/><text x="{X(i):.0f}" y="{Y(v)-17:.0f}" text-anchor="middle" font-size="28" font-weight="700">{fnum(v)}</text><text x="{X(i):.0f}" y="{H-54}" text-anchor="middle" font-size="27">{esc(ar(a))}</text>')
     lab='؛ '.join(f'{a}: {fnum(v)}' for a,v in D)
-    return f'<svg class="lxFig" viewBox="0 0 {W} {H}" role="img" aria-label="رسم بياني خطي: {esc(ys)} مع {esc(xs)}. {esc(ar(lab))}"><text x="{l}" y="24" text-anchor="end" direction="rtl" font-size="22" font-weight="700" fill="#5A6675">{esc(ys)}</text><text x="{W/2:.0f}" y="{H-6}" text-anchor="middle" font-size="22" font-weight="700" fill="#5A6675">{esc(xs)}</text>{"".join(o)}</svg>'
+    return f'<svg class="lxFig" viewBox="0 0 {W} {H}" role="img" aria-label="رسم بياني خطي: {esc(ys)} مع {esc(xs)}. {esc(ar(lab))}"><text x="{l}" y="28" text-anchor="end" direction="rtl" font-size="28" font-weight="700" fill="#5A6675">{esc(ys)}</text><text x="{(W+l)/2:.0f}" y="{H-12}" text-anchor="middle" font-size="27" font-weight="700" fill="#5A6675">{esc(xs)}</text>{"".join(o)}</svg>'
 def table(spec):
     rows=[[c.strip() for c in r.split('|')] for r in spec.split('//')]
     return '<table class="lxTbl"><tr>'+''.join(f'<th>{rich(c)}</th>' for c in rows[0])+'</tr>'+''.join('<tr>'+''.join(f'<td>{rich(c)}</td>' for c in r)+'</tr>' for r in rows[1:])+'</table>'
@@ -92,7 +92,9 @@ def lv(l): return f'<span class="lxLv {l}">{LV[l]}</span>'
 VOC={'out':('نَوَاتِجُ التَّعَلُّمِ','كَيْفَ أَعْرِفُ أَنَّنِي تَعَلَّمْتُ؟'),}
 def T(g,plain,vocal): return vocal if g<=2 else plain
 def quiz_html(q,op,pos,cls='',tag=None):
-    return f'<div class="quiz lxQ{cls}" data-right="{pos}" data-lv="{q["l"]}" data-o="{q["o"]}"><p class="q">{tag or lv(q["l"])}{rich(q["q"])}</p>{fig(q["fig"])}<div class="opts">'+''.join(f'<button class="opt" type="button">{rich(o)}</button>' for o in op)+f'</div><div class="fb"></div><div class="why">{rich(q["w"])}</div></div>'
+    # سؤال الرسم البياني: الرسم في نصف والخيارات في نصف، فيكبر الرسم وتظهر أرقامه من آخر الفصل
+    ch=bool(q["fig"]) and q["fig"][0] in 'BL'; fg=fig(q["fig"]); fg=f'<div class="lxFigW">{fg}</div>' if ch else fg
+    return f'<div class="quiz lxQ{" lxSplit" if ch else ""}{cls}" data-right="{pos}" data-lv="{q["l"]}" data-o="{q["o"]}"><p class="q">{tag or lv(q["l"])}{rich(q["q"])}</p>{fg}<div class="opts">'+''.join(f'<button class="opt" type="button">{rich(o)}</button>' for o in op)+f'</div><div class="fb"></div><div class="why">{rich(q["w"])}</div></div>'
 def recall(P):
     """لكل درس سؤالان من الدرسين السابقين له في الصف نفسه (استرجاع متباعد). السؤال لا يتكرر في درسين."""
     R={}; size=lambda q:len(strip(q['q']+''.join(q['op'])))
@@ -184,9 +186,9 @@ def core_path(S):
     return sel
 
 # ---------------------------------------------------------------- التعديلات على الدروس
-def patch(s,old,new,where):
-    if new in s: return s
-    if s.count(old)!=1: raise SystemExit(f'{where}: المتوقع مرة واحدة، والموجود {s.count(old)}: {old[:70]}')
+def patch(s,old,new,where,n=1):
+    if new in s and (old not in s or old in new): return s
+    if s.count(old)!=n: raise SystemExit(f'{where}: المتوقع {n}، والموجود {s.count(old)}: {old[:70]}')
     return s.replace(old,new)
 JS=[("function next(){ show(i+1); }","function next(){ show(window.LX&&LX.step?LX.step(i,1):i+1); }"),
     ("function prev(){ show(i-1); }","function prev(){ show(window.LX&&LX.step?LX.step(i,-1):i-1); }"),
@@ -194,7 +196,7 @@ JS=[("function next(){ show(i+1); }","function next(){ show(window.LX&&LX.step?L
     ("  fit();\n  show(0);\n})();","  fit();\n  show(0);\n  window.LXnav={show:show,index:function(){return i;},total:total,slides:slides};\n})();"),
     ("var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;","var D = cfg.data, i = 0, ok = 0, left = cfg.sec || 60, run = false, iv = null;\n    function mix(){ D = cfg.data.map(function(d){ var x=d[1].map(function(_,k){return k;}); for(var a=x.length-1;a>0;a--){ var b=Math.floor(Math.random()*(a+1)),t=x[a]; x[a]=x[b]; x[b]=t; } return [d[0], x.map(function(k){return d[1][k];}), x.indexOf(d[2])]; }); }"),
     ("st.addEventListener('click', function(){\n      i = 0; ok = 0;","st.addEventListener('click', function(){\n      mix(); i = 0; ok = 0;")]
-sys.path.insert(0,HERE); from fixes import FIX,NOTES
+sys.path.insert(0,HERE); from fixes import FIX,NOTES,ALL; from icons import fix_icons
 def domain(c):
     g,t,u,ti=c['g'],c['t'],strip(c['unit']),strip(c['title'])
     if u in('أرضنا','الأرض ومواردها'): return ('علوم الأرض والفضاء','نظام الأرض')
@@ -216,7 +218,10 @@ def build_lesson(c,p,rv=None):
     f=os.path.join(ROOT,c['href']); s=open(f,encoding='utf-8').read(); w=c['id']
     s=re.sub(r'<!--LX:(\w+):START-->.*?<!--LX:\1:END-->\n?','',s,flags=re.S); s=re.sub(r'(<section class="slide[^>]*?) data-core="\w"',r'\1',s)
     for a,b in JS: s=patch(s,a,b,w)
-    for a,b in FIX.get(w,[]): s=patch(s,a,b,w)
+    for x in FIX.get(w,[]): s=patch(s,x[0],x[1],w,*x[2:])
+    for a,b in ALL: s=s.replace(a,b)
+    s=fix_icons(s,w)
+    s=re.sub(r'(<span class="se-node-index">)(\d+)(</span>)',lambda m:m.group(1)+ar(m.group(2))+m.group(3),s)
     # علامات اقتباس غير متطابقة كانت تُلغي حجم الخط فتظهر الفقرة صغيرة جدًّا
     s=re.sub(r'class="(t(?: muted)?)\' style=\'([^"\'<>]*)"',r'class="\1" style="\2"',s)
     s=s.replace('content="width=device-width, initial-scale=1.0, user-scalable=no"','content="width=device-width, initial-scale=1, viewport-fit=cover"')

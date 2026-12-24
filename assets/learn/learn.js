@@ -63,7 +63,7 @@ LX.onShow=function(i){
 
 /* ============ التمرير داخل الشريحة: لا يختفي نص ============ */
 var chip=$('button'); chip.id='lxMore'; chip.type='button'; chip.innerHTML='المزيد أسفل الشريحة <span aria-hidden="true">▼</span>'; stage.appendChild(chip);
-function sbody(){ var s=active(); return s?PV.bodyOf(s):null; }
+function sbody(){ var s=active(); if(!s) return null; return PV.bodyOf(s)||all('.se-facts,.se-controls,.se-result',s).filter(function(e){ return e.scrollHeight>e.clientHeight+6; })[0]||null; }
 function canScroll(b){ return b&&!reading()&&b.scrollHeight>b.clientHeight+6; }
 function moreChip(){ var b=sbody(); chip.classList.toggle('on',!!(canScroll(b)&&b.scrollTop+b.clientHeight<b.scrollHeight-10)); }
 function smooth(b,y){ if(b.scrollTo) try{ b.scrollTo({top:y,behavior:'smooth'}); return; }catch(e){} b.scrollTop=y; }
@@ -143,6 +143,7 @@ stage.addEventListener('click',function(e){
   var o=t.closest('.quiz .opt');
   if(o){ var q=o.closest('.quiz'),n=quizzes.indexOf(q);
     if(n>=0&&!(n in score)){ score[n]=o.hasAttribute('data-ok')?1:0; saveRes(); }
+    if(!reading()){ var fb=q.querySelector('.fb'); if(fb) fb.textContent=o.hasAttribute('data-ok')?'✔ أحسنت!':'✖ الصحيحة بالأخضر'; }
     q.classList.add('done'); reveal(q.querySelector('.why')||q.querySelector('.fb')); return; }
   var a=t.closest('.ansBtn'); if(a){ var x=a.parentNode.querySelector('.ans'); setTimeout(function(){ if(x&&x.classList.contains('show')) reveal(x); else settle(); },20); return; }
   var s=t.closest('.lxSay'); if(s){ var w=s.parentNode; all('.lxSay',w).forEach(function(b){ var ok=b.getAttribute('data-ok')==='1'; b.classList.toggle('ok',ok); b.classList.toggle('no',b===s&&!ok); b.setAttribute('aria-pressed',b===s?'true':'false'); });
@@ -171,7 +172,7 @@ function renderRes(s){
     h+='<div class="lxBtns">'+(up?'<button type="button" class="lxBtn" data-act="up">شريحة التحدي</button>':'<button type="button" class="lxBtn" data-act="exp">أراجع الشرح</button>')+'<button type="button" class="lxBtn alt" data-act="retry">أعيد المحاولة</button><button type="button" class="lxBtn alt" data-act="send">أرسل نتيجتي للمعلم</button></div>';
     box.innerHTML=h;
   }
-  if(reading()) tuneRead(s); setTimeout(moreChip,60);
+  if(reading()) tuneRead(s); else { s.removeAttribute('data-pvf'); if(s.classList.contains('on')) PV.tune(s); } setTimeout(moreChip,60);
 }
 stage.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-act]'); if(!b) return; var a=b.getAttribute('data-act');
   if(a==='start'||a==='retry'){ if(a==='retry') resetQuiz(); jump(firstQuizSlide()); }
@@ -203,6 +204,7 @@ var PT=[[12,13],[16,14.2],[20,15.6],[24,17],[30,18.2],[34,19.2],[38,20.2],[46,23
 function mapSize(b){ for(var i=1;i<PT.length;i++) if(b<=PT[i][0]){ var p=PT[i-1],q=PT[i]; return p[1]+(Math.max(b,p[0])-p[0])/(q[0]-p[0])*(q[1]-p[1]); } return 40; }
 var rz=parseFloat(ls('lxZoom')||'1')||1;
 function tuneRead(s){ if(!s) return; var k=rz*((cfg.g&&cfg.g<=2)?1.12:1);
+  PV.bases(s); s.__pvs=true;
   all('*',s).forEach(function(el){ if(el.closest('svg')) return; var b=PV.baseSize(el); if(b){ el.style.fontSize=(mapSize(b)*k).toFixed(1)+'px'; el.style.lineHeight=''; } }); }
 function untune(){ slides.forEach(function(s){ PV.clearF(s); }); }
 function wantRead(){ var v=ls('lxView'); if(v==='slide') return false; if(v==='read') return true; return Math.min(W.innerWidth,W.innerHeight)<540; }

@@ -35,7 +35,7 @@
 .lxSay{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;border:4px solid #D8DEE6;border-radius:24px;padding:22px 26px;font-family:inherit;color:var(--ink);cursor:pointer;text-align:center;transition:border-color .18s,background .18s}
 .lxSay:hover{border-color:var(--lx-gold)}
 .lxSay .who{display:flex;align-items:center;gap:12px;font-size:27px;font-weight:700;color:var(--ink2)}
-.lxSay .who svg{width:58px;height:58px;flex:none}
+.lxSay .who svg{width:calc(58px*var(--pvz,1));height:calc(58px*var(--pvz,1));flex:none}
 .lxSay .say{font-size:35px;line-height:1.6;font-weight:700}
 .lxSay.ok{border-color:var(--ok);background:#EAF6F0}
 .lxSay.no{border-color:var(--no);background:#FDEEEE}
@@ -48,12 +48,24 @@
 /* أسئلة التطبيق والاستدلال */
 .quiz.lxQ{width:100%}
 .quiz.lxQ .q{line-height:1.6}
+html:not(.lx-read) .lxSplit{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);column-gap:28px;grid-template-areas:"q q" "fig opts" "fb fb" "why why"}
+html:not(.lx-read) .lxSplit>.q{grid-area:q} html:not(.lx-read) .lxSplit>.fb{grid-area:fb} html:not(.lx-read) .lxSplit>.why{grid-area:why}
+html:not(.lx-read) .lxSplit>.lxFigW{grid-area:fig;align-self:center;min-width:0} html:not(.lx-read) .lxSplit>.lxFigW .lxFig{margin:0 auto}
+html:not(.lx-read) .lxSplit>.opts{grid-area:opts;align-self:center;flex-direction:column;flex-wrap:nowrap;gap:12px} html:not(.lx-read) .lxSplit>.opts .opt{flex:0 0 auto;padding:10px 18px}
+/* نتيجة الإجابة في سطر السؤال نفسه: لا يزيد ارتفاع الشريحة عند الإجابة ولا يبتعد السؤال عن تفسيره */
+html:not(.lx-read) .quiz:not(.lxSplit){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}
+html:not(.lx-read) .quiz:not(.lxSplit)>*{grid-column:1/-1;min-width:0}
+html:not(.lx-read) .quiz:not(.lxSplit)>.q{grid-column:1;grid-row:1}
+html:not(.lx-read) .quiz:not(.lxSplit)>.fb{grid-column:2;grid-row:1;align-self:end;margin:0 0 14px;min-height:0;white-space:nowrap}
+html:not(.lx-read) .pv-snug .quiz:not(.lxSplit)>.fb{margin-bottom:8px}
 .quiz.lxQ .q .lxLv{margin-inline-end:8px;position:relative;top:-2px}
 .lxFrom{display:table;font-size:23px;line-height:1.5;font-weight:700;color:#7A5410;background:var(--lx-gold-bg);border:2px solid #E2C98C;border-radius:20px;padding:1px 18px;margin-bottom:8px}
 .lxFrom::before{content:"من درس: ";font-weight:400}
 .quiz .why{display:none;margin-top:10px;font-size:28px;line-height:1.6;color:#17395C;background:#E9F4FF;border-right:9px solid #2B6CB0;border-radius:12px;padding:12px 20px}
 .quiz.done .why{display:block}
 .quiz.done .opt{cursor:default}
+/* الخيار الصحيح يُبرز دون أن يتغيّر عرض كلماته، فلا ينزاح ما حوله */
+.quiz .opt.right,.fOpt.ok{font-weight:400;text-shadow:0 0 .8px currentColor,0 0 .8px currentColor}
 .quiz.done .opt:not(.right):not(.wrong){opacity:.62}
 .lxTbl{border-collapse:separate;border-spacing:0;margin:4px auto 16px;font-size:29px;border-radius:14px;overflow:hidden;border:2px solid #D8DEE6;min-width:46%}
 .lxTbl th{background:var(--g-dark);color:#fff;padding:9px 24px;font-weight:700}
@@ -61,6 +73,9 @@
 .lxTbl td:first-child{font-weight:700;background:var(--g-light)}
 .lxFig{display:block;margin:2px auto 14px;width:auto;height:290px;max-width:100%}
 .lxFig text{font-family:inherit;fill:#1E2430}
+/* الرسوم: الكتابة من اليمين تعكس معنى text-anchor، فكانت العناوين تخرج من إطار الرسم أو تقع فوق الشكل */
+.slide svg:not([style*="direction:ltr"]):not([style*="direction: ltr"]) text[text-anchor="end"]:not([direction]){text-anchor:start}
+.slide svg:not([style*="direction:ltr"]):not([style*="direction: ltr"]) text:not([text-anchor]):not([direction]):not([text-anchor] text){text-anchor:end}
 
 /* نتيجتي */
 .pv-snug .quiz .why{margin-top:6px;padding:9px 18px;line-height:1.5} .pv-snug .lxFig{height:240px} .pv-snug .lxTbl th,.pv-snug .lxTbl td{padding:5px 20px}
@@ -226,7 +241,7 @@ html.lx-read body{font-family:"Lesson Naskh","Geeza Pro","Noto Naskh Arabic","Sa
 .lx-read .slide>.body>.eWrap>:first-child,.lx-read .slide>.body>.fWrap>:first-child,.lx-read .slide>.body>.eWrap>:last-child,.lx-read .slide>.body>.fWrap>:last-child{margin-top:0;margin-bottom:0}
 .lx-read .eFig svg{max-height:none;width:100%}
 .lx-read .eInfo{min-height:0;padding:10px 14px;border-width:2px}
-.lx-read .fCard{flex:0 0 auto;height:auto;min-height:0;min-width:0} .lx-read .fIn{height:128px}
+.lx-read .slide .fCard{flex:0 0 auto;min-height:118px;min-width:0}
 .lx-read .fSlots,.lx-read .fPool{gap:8px} .lx-read .fSlot{min-width:44%;min-height:46px;flex:1 1 44%}
 .lx-read .fArrow{display:none}
 .lx-read .lxTblWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;width:100%}

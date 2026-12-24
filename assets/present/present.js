@@ -85,8 +85,8 @@ try{
   /* ======================================================
      وضع العرض البعيد
      ====================================================== */
-  var LEVELS=[1.15,1.30,1.45,1.60], CEIL=40, far=false;
-  var fl=parseInt(ls('pvFarL')||'1',10); if(!(fl>=0&&fl<LEVELS.length)) fl=1;
+  var LEVELS=[1.15,1.30,1.60,2.00], MID=1.30, CEIL=40, far=false;
+  var fl=parseInt(ls('pvFz')||{'0':'0','2':'2'}[ls('pvFarL')]||'3',10); if(!(fl>=0&&fl<LEVELS.length)) fl=3;
   function baseSize(el){
     if(el.getAttribute('data-pvb')===null)
       el.setAttribute('data-pvb', String(parseFloat(getComputedStyle(el).fontSize)||0));
@@ -99,19 +99,42 @@ try{
     }
     return parseFloat(el.getAttribute('data-pvl'));
   }
+  /* شرائح «عدسة العلوم» و«مختبر الاستكشاف»: أعمدتها تُمرَّر داخليًّا، والمصدر والحاشية يبقيان بحجمهما */
+  var INNER='.se-facts,.se-controls,.se-result,.se-photo-figure', FINE='.se-credit,.se-sources,.se-note,.se-observation-log,.se-head-note';
+  /* حتى ×١٫٣٠ يكبر ما دون ٤٠ بكسل بالنسبة نفسها. وفوقها يكبر الصغير كاملًا ويتباطأ الكبير،
+     والعنوان والأزرار بقدر أقل، فتبقى أحجام الشريحة متناسقة. */
+  var CTRL='.ansBtn,.simBtn,.fBtn,.lxBtn,.lbl,.lxLv,.eStepPill';
+  function sizeAt(b,f,hd,ctl){
+    if(f<=MID) return b<CEIL?b*f:0;
+    if(hd) return b<CEIL?b*MID:b*1.2;
+    if(ctl) return b*Math.min(f,1.45);
+    var v=b*f; if(v>58) v=58+(v-58)*0.45; return Math.max(v,b<CEIL?b*MID:b);
+  }
+  /* الأحجام الأصلية تُقاس كلها قبل أي تكبير، وإلا ورثت الكلمة الغامقة حجم سطرها المكبَّر ثم كبرت مرة أخرى */
+  function bases(sl){
+    var n=sl.querySelectorAll(':not([data-pvb])'), i, a=[]; for(i=0;i<n.length;i++) if(!n[i].ownerSVGElement&&n[i].tagName!=='svg') a.push(n[i]);
+    if(!a.length) return; if(sl.__pvs) clearF(sl); for(i=0;i<a.length;i++){ baseSize(a[i]); baseLH(a[i]); }
+  }
   function setF(sl,f){
-    var n=sl.querySelectorAll('*');
+    bases(sl); sl.__pvs=true;
+    var n=sl.querySelectorAll('*'), sp=sl.classList.contains('science-plus'), hd=sl.querySelector('.head,.se-head'), h2=hd&&hd.querySelector('h2');
     for(var i=0;i<n.length;i++){
-      var el=n[i], b=baseSize(el), l=baseLH(el);
-      if(b && b<CEIL){
-        el.style.fontSize=(b*f).toFixed(2)+'px';
-        if(l) el.style.lineHeight=(l*f*0.94).toFixed(2)+'px';
+      var el=n[i], b, l, z; if(el.ownerSVGElement||el.tagName==='svg'||(sp&&el.closest(FINE))) continue;   /* نص الرسم يكبر مع الرسم نفسه */
+      b=baseSize(el); l=baseLH(el); z=b?sizeAt(b,f,hd&&hd.contains(el),f>MID&&el.closest(CTRL)):0;
+      if(z){
+        el.style.fontSize=z.toFixed(2)+'px';
+        if(l) el.style.lineHeight=(l*z/b*(b<CEIL?0.94:1)).toFixed(2)+'px';
       } else { el.style.fontSize=''; el.style.lineHeight=''; }
     }
+    if(f>1) sl.style.setProperty('--pvz',f.toFixed(2)); else sl.style.removeProperty('--pvz');
+    if(f>MID&&h2&&h2.offsetHeight>baseSize(h2)*2.1) h2.style.fontSize=h2.style.lineHeight='';   /* عنوان طويل: يبقى بحجمه حتى لا يصير سطرين */
   }
+  /* كم عنصرًا خرج نصه عن عرضه؟ */
+  function spill(sl){ var n=(bodyOf(sl)||sl).querySelectorAll('*'), c=0, i, e; for(i=0;i<n.length;i++){ e=n[i]; if(e.ownerSVGElement||e.tagName==='svg') continue; if(e.clientWidth&&e.scrollWidth>e.clientWidth+3) c++; } return c; }
   function clearF(sl){
     var n=sl.querySelectorAll('[data-pvb]');
     for(var i=0;i<n.length;i++){ n[i].style.fontSize=''; n[i].style.lineHeight=''; }
+    sl.style.removeProperty('--pvz'); sl.__pvs=false;
   }
   /* هل يتسع محتوى الشريحة كاملًا؟ المتن حاوية قابلة للتمرير، فارتفاع محتواها قياس صادق للنص */
   function bodyOf(sl){ var k=sl.children; for(var i=0;i<k.length;i++) if(k[i].classList.contains('body')) return k[i]; return null; }
@@ -125,6 +148,7 @@ try{
       if(q.top<r.top-tol||q.bottom>r.bottom-72*sc||q.left<r.left-tol||q.right>r.right+tol) return false;
       if(k[i].scrollHeight>k[i].clientHeight+3 && getComputedStyle(k[i]).overflowY!=='visible') return false;
     }
+    k=sl.querySelectorAll(INNER); for(i=0;i<k.length;i++) if(k[i].scrollHeight>k[i].clientHeight+3) return false;
     return true;
   }
   /* إن ضاق المكان: نضمّ الفراغات أولًا، ثم تصغير طفيف لا يتجاوز ١٤٪، وما زاد يُمرَّر داخل الشريحة ولا يختفي.
@@ -135,9 +159,95 @@ try{
     var n=sl.querySelectorAll('ul.list[style*="font-size"] li,ul.list[style*="font-size"] li *');
     for(var i=0;i<n.length;i++){ n[i].removeAttribute('data-pvb'); n[i].removeAttribute('data-pvl'); }
   }
+  /* ------ الرسوم والمحاكاة: كانت تشغل ربع الشاشة وحولها فراغ؛ نكبّرها حتى تملأ المساحة المتاحة ------
+     المقاس بوحدات المسرح (لا بنسبة من ارتفاع النافذة)، فيبدو الرسم واحدًا على كل شاشة.
+     تُحسب المساحة والإجابات والتفسير ظاهرة، حتى لا يتغيّر حجم الرسم عند كشفها. */
+  var GMAX=2.6, GW=1480, GH=640;
+  function figs(sl){
+    var o=[], a=sl.querySelectorAll('svg'), i, v, r, vb, k, w, h;
+    for(i=0;i<a.length;i++){ v=a[i];
+      if(v.ownerSVGElement||v.closest('button,.eGal,.lxRing,.lxSay,.keep')) continue;
+      r=srect(v); w=r.w; h=r.h; vb=v.viewBox&&v.viewBox.baseVal;
+      if(vb&&vb.width&&vb.height&&v.getAttribute('preserveAspectRatio')!=='none'){ k=Math.min(w/vb.width,h/vb.height); w=vb.width*k; h=vb.height*k; }
+      if(w>=150&&h>=90) o.push({v:v,w:w,h:h});
+    }
+    return o;
+  }
+  function setG(q,g){ q.v.style.setProperty('--pvw',(q.w*g).toFixed(1)+'px'); q.v.style.setProperty('--pvh',(q.h*g).toFixed(1)+'px'); q.v.setAttribute('data-pvg',g.toFixed(2)); }
+  function clearG(sl){ var a=sl.querySelectorAll('[data-pvg]'),i; for(i=0;i<a.length;i++){ a[i].removeAttribute('data-pvg'); a[i].style.removeProperty('--pvw'); a[i].style.removeProperty('--pvh'); }
+    a=sl.querySelectorAll('text[data-pvt]'); for(i=0;i<a.length;i++){ a[i].style.fontSize=''; a[i].removeAttribute('data-pvt'); } }
+  /* مقدار خروج الرسم عن الحاويات التي تضمّه (بوحدات المسرح) */
+  function wide(F,sl){ var m=0, k=(stage.getBoundingClientRect().width/G.lw)||1; F.forEach(function(q){ var r=q.v.getBoundingClientRect(), p, c;
+    for(p=q.v.parentElement;p&&p!==sl;p=p.parentElement){ if(!p.clientWidth) continue; c=p.getBoundingClientRect(); m=Math.max(m,p.scrollWidth-p.clientWidth,(c.top-r.top)/k,(r.bottom-c.bottom)/k,(c.left-r.left)/k,(r.right-c.right)/k); if(p.classList.contains('body')) break; } }); return m; }
+  /* هل ما تحت الرسم في حاويته ظاهر دون تمرير؟ */
+  function seen(F,bd){ var b=bd.getBoundingClientRect().bottom+2; return F.every(function(q){ var l=q.v.parentElement.lastElementChild; return !l||l.getBoundingClientRect().bottom<=b; }); }
+  /* نصوص الرسم: كم نصًّا خرج من إطاره أو وقع فوق نص آخر؟ */
+  function clash(F){
+    var n=0; F.forEach(function(q){ var R=q.v.getBoundingClientRect(), t=q.v.querySelectorAll('text'), B=[], i, j, b, hid=getComputedStyle(q.v).overflow!=='visible';
+      for(i=0;i<t.length&&B.length<90;i++){ if(!t[i].textContent.trim()) continue; b=t[i].getBoundingClientRect(); if(b.width<1) continue;
+        B.push({l:b.left,r:b.right,t:b.top+b.height*.18,b:b.bottom-b.height*.18,x:t[i].textContent}); if(hid&&(b.left<R.left-1||b.right>R.right+1||b.top+b.height*.18<R.top||b.bottom-b.height*.18>R.bottom)) n++; }
+      for(i=0;i<B.length;i++) for(j=i+1;j<B.length;j++) if(B[i].x!==B[j].x&&Math.min(B[i].r,B[j].r)-Math.max(B[i].l,B[j].l)>1&&Math.min(B[i].b,B[j].b)-Math.max(B[i].t,B[j].t)>1) n++; });
+    return n;
+  }
+  function figText(F,m){ F.forEach(function(q){ [].forEach.call(q.v.querySelectorAll('text'),function(t){ var b=parseFloat(t.getAttribute('data-pvt')||getComputedStyle(t).fontSize); t.setAttribute('data-pvt',b); t.style.fontSize=(b*m).toFixed(2)+'px'; }); }); }
+  function grow(sl,f,live){
+    clearG(sl); if(!bodyOf(sl)) return 1;
+    var F=figs(sl), i, lo=1, hi=GMAX, g, w0, c0; if(!F.length||F.length>4) return 1;
+    var bd=bodyOf(sl), o0;
+    if(!fits(sl)){ /* ضاق المكان: تصغير طفيف للرسم خير من نص تحت حافة الشاشة */
+      for(g=0.95;g>0.74;g-=0.05){ F.forEach(function(q){ setG(q,g); }); if(fits(sl)) return g; }
+      clearG(sl); }
+    if(!live) sl.classList.add('pv-full');
+    o0=Math.max(0,bd.scrollHeight-bd.clientHeight);   /* إن كان الزائد من نص بجانب الرسم فلا يمنع ذلك تكبيره، ما دام لا يزيد الفائض */
+    {
+      w0=sl.__pvw=wide(F,sl); F.forEach(function(q){ hi=Math.min(hi,GW/q.w,GH/q.h); });
+      var ok=function(x){ F.forEach(function(q){ setG(q,x); }); return bd.scrollHeight-bd.clientHeight<=o0&&bd.scrollWidth<=bd.clientWidth+3&&wide(F,sl)<=w0+2&&(o0<=3||seen(F,bd)); };
+      if(hi>1.04){ if(ok(hi)) lo=hi; else for(i=0;i<7;i++){ g=(lo+hi)/2; if(ok(g)) lo=g; else hi=g; } }
+      if(lo<1.04){ clearG(sl); lo=1; } else ok(lo);
+    }
+    sl.classList.remove('pv-full');
+    /* العرض البعيد: إن لم يكبر الرسم بقدر النص نكبّر كلماته ما دامت لا تتداخل */
+    if(f&&f/lo>1.04){ c0=clash(F); for(g=f/lo;g>1.04;g-=0.08){ figText(F,g); if(clash(F)<=c0) break; }
+      if(g<=1.04) F.forEach(function(q){ [].forEach.call(q.v.querySelectorAll('text[data-pvt]'),function(t){ t.style.fontSize=''; t.removeAttribute('data-pvt'); }); }); }
+    return lo;
+  }
+  /* أكبر درجة بين ×١٫٤٠ و top تجتاز الاختبار (بحث ثنائي، والشريحة تبقى على الدرجة المختارة) */
+  function best(top,ok){ var lo=0, hi=Math.round((top-1.4)/0.1), m, r=-1, last=-1, at=function(k){ return Math.round((1.4+k*0.1)*100)/100; };
+    if(hi<0) return 0; if(ok(at(hi))) return at(hi); hi--;
+    while(lo<=hi){ m=(lo+hi+1)>>1; last=m; if(ok(at(m))){ r=m; lo=m+1; } else hi=m-1; }
+    if(r<0) return 0; if(last!==r) ok(at(r)); return at(r); }
+  /* قياس والإجابات والتفسير ظاهرة */
+  function full(sl,fn){ sl.classList.add('pv-full'); var v=fn(); sl.classList.remove('pv-full'); return v; }
+  /* عناصر أضافها النشاط بعد ضبط الشريحة (بطاقات، خيارات، نتيجة): تأخذ حجم بقية النص، ويصغر النص إن لم يعد يتسع */
+  function refit(sl){
+    var f=parseFloat(sl.getAttribute('data-pvf')||'1'), least=Math.min(f,far?MID:1), g=f; if(f===1&&!far) return;
+    sl.classList.add('pv-still'); clearF(sl); setF(sl,f);
+    if(f>MID&&!sl.querySelector('[data-pvg]')) while(g>least+0.001&&!fits(sl)){ g=Math.max(least,g-0.1); setF(sl,g); }
+    if(g!==f) sl.setAttribute('data-pvf',g.toFixed(2));
+    fits(sl); sl.classList.remove('pv-still'); document.dispatchEvent(new CustomEvent('pv:tuned',{detail:{slide:sl,f:g}}));
+  }
+  /* طال نص أثناء النشاط: يصغر الرسم أولًا، ثم النص حتى ×١٫٣٠، ثم تضيق الفراغات، ليبقى كل شيء ظاهرًا.
+     أما عند كشف إجابة فلا يصغر النص، بل تنتقل الشريحة إلى الإجابة (learn.js) */
+  function live(sl){
+    if(!sl||reading()||!bodyOf(sl)) return; var f=parseFloat(sl.getAttribute('data-pvf')||'1'), g=f, d=!!sl.querySelector('[data-pvg]'), sn=sl.classList.contains('pv-snug'),
+      low=!far?1:sl.querySelector('.ans.show,.quiz.done,.lxTalk.done,.lxTry')?MID:FARMIN, act=low!==MID, put=function(x){ g=x; if(x!==1||f!==1) setF(sl,x); if(d) grow(sl,far?x:0,true); };
+    if(fits(sl)&&!(d&&wide(figs(sl),sl)>(sl.__pvw||0)+3)) return; if(!d&&f<=Math.max(low,1)+0.001&&(sn||!act)) return;
+    if(d) grow(sl,far?f:0,true);
+    while(far&&g>MID+0.001&&!fits(sl)) put(Math.max(MID,g-0.1));
+    if(act&&!fits(sl)){ if(!sn){ snug(sl,true); put(g); } while(far&&g>low+0.001&&!fits(sl)) put(Math.max(low,g-0.05)); }
+    if(g!==f) sl.setAttribute('data-pvf',g.toFixed(2));
+    document.dispatchEvent(new CustomEvent('pv:tuned',{detail:{slide:sl,f:g}}));
+  }
+  /* هل يصلح تكبير النص فوق ×١٫٣٠؟ الشريحة التي فيها رسم أو صورة تُترك مساحتها لهما أولًا */
+  function roomy(sl){ var b=bodyOf(sl), a, i; if(!b) return sl.getAttribute('data-enrichment')==='diagram'; if(figs(sl).length) return false;
+    a=b.querySelectorAll('img,canvas,video'); for(i=0;i<a.length;i++) if(srect(a[i]).h>=90) return false; return true; }
+  /* الفراغ الباقي أسفل المحتوى وأعلاه (بوحدات المسرح) */
+  function spare(sl){ var b=bodyOf(sl), w=b||sl, k=[].slice.call(w.children), z=(stage.getBoundingClientRect().width/G.lw)||1, r=w.getBoundingClientRect(), t=1e9, m=-1e9, q;
+    if(b&&k.length===1&&/\b[ef]Wrap\b/.test(k[0].className)) k=[].slice.call(k[0].children);
+    k.forEach(function(e){ q=e.getBoundingClientRect(); if(q.height>1){ t=Math.min(t,q.top); m=Math.max(m,q.bottom); } }); return b?(r.height-(m-t))/z:(r.bottom-m)/z-72; }
   function tune(sl){
     if(!sl||reading()||!sl.classList.contains('on')) return;
-    var f=1, g, pass; snug(sl,false); clearF(sl);
+    var f=1, g, pass, sp0; sl.classList.add('pv-still'); sl.classList.remove('pv-trim'); snug(sl,false); clearF(sl); clearG(sl);   /* القياس بلا حركات انتقالية، وإلا قِسنا الأزرار قبل أن تكبر */
     if(!far){
       if(!fits(sl)){
         snug(sl,true);
@@ -147,25 +257,48 @@ try{
         }
       }
     } else {
-      for(pass=0; pass<2; pass++){
+      var least=bodyOf(sl)?FARMIN:1, top=LEVELS[fl], big=0;
+      /* شريحة فيها متسع: نكبّر النص فوق ×١٫٣٠ بقدر ما تتسع، والإجابات والتفسير محسوبة، فلا يتغيّر الحجم عند كشفها */
+      if(top>MID+0.01&&roomy(sl)){
+        setF(sl,MID); sp0=spill(sl); sl.classList.add('pv-full');
+        if(fits(sl)) big=best(top,function(g){ setF(sl,g); return fits(sl)&&spill(sl)<=sp0&&(bodyOf(sl)||spare(sl)>64); });
+        sl.classList.remove('pv-full');
+      }
+      /* أسئلة لا تتسع إجاباتها عند ×١٫٣٠: نضيّق الفراغات ونقبل درجة أصغر قليلًا لتبقى الأسئلة وتفسيرها أمام الطالب معًا */
+      if(!big&&bodyOf(sl)&&top>=MID-0.01&&sl.querySelector('.ans,.quiz .why,.lxWhy')){
+        setF(sl,MID); if(!full(sl,function(){ return fits(sl); })){
+          snug(sl,true); sl.classList.add('pv-full'); for(g=MID; g>=FARMIN-0.001; g-=0.05){ setF(sl,g); if(fits(sl)){ big=g; break; } } sl.classList.remove('pv-full');
+          if(!big) snug(sl,false);
+        }
+      }
+      for(pass=0; pass<2&&!big; pass++){
         if(pass) snug(sl,true);
-        f=LEVELS[fl];
-        while(f>FARMIN+0.001){ setF(sl,f); if(fits(sl)) break; f-=0.05; }
-        if(f<=FARMIN+0.001){ f=Math.min(FARMIN,LEVELS[fl]); setF(sl,f); }
+        f=Math.min(top,MID);
+        while(f>least+0.001){ setF(sl,f); if(fits(sl)) break; f-=0.05; }
+        if(f<=least+0.001){ f=Math.min(least,top); setF(sl,f); }
         if(fits(sl)) break;
       }
+      if(big) f=big;
+    }
+    var lo=grow(sl, far?f:0), lo2;
+    /* بلغ الرسم أقصاه وبقي متسع: نكبّر النص المصاحب له ما لم يصغر الرسم */
+    if(far&&LEVELS[fl]>MID+0.01&&f>=MID-0.001&&lo>1&&sl.querySelector('[data-pvg]')&&full(sl,function(){ return fits(sl)&&spare(sl)>46; })){
+      sp0=spill(sl); g=best(Math.min(LEVELS[fl],1.7),function(x){ setF(sl,x); lo2=grow(sl,x); return lo2>=lo-0.02&&full(sl,function(){ return fits(sl); })&&spill(sl)<=sp0; });
+      if(g) f=g; else { setF(sl,f); grow(sl,f); }
     }
     sl.setAttribute('data-pvf', f.toFixed(2));
+    var bd=bodyOf(sl), ov=bd?bd.scrollHeight-bd.clientHeight:0; sl.classList.toggle('pv-trim',ov>0&&ov<=6);   /* فرق بكسلات قليلة يُظهر شريط تمرير بلا داعٍ */
+    fits(sl); sl.classList.remove('pv-still');
     document.dispatchEvent(new CustomEvent('pv:tuned',{detail:{slide:sl,f:f}}));
     return f;
   }
-  function retuneAll(){ for(var i=0;i<slides.length;i++){ slides[i].removeAttribute('data-pvf'); snug(slides[i],false); clearF(slides[i]); } }
+  function retuneAll(){ for(var i=0;i<slides.length;i++){ slides[i].removeAttribute('data-pvf'); snug(slides[i],false); clearF(slides[i]); clearG(slides[i]); } }
   function farMsg(f){
-    var lvl=['خفيف','متوسط','كبير','أقصى'][fl];
+    var lvl=['خفيف','متوسط','كبير','أكبر ما تتسع له الشريحة'][fl];
     var b=active()&&bodyOf(active()), more=b&&b.scrollHeight>b.clientHeight+3;
-    say('العرض البعيد: '+lvl+(f&&f<LEVELS[fl]-0.01?' — كُبِّر النص ×'+ar(f.toFixed(2))+(more?' ومرّر لرؤية الباقي':' بقدر ما تتسع الشريحة'):''));
+    say('العرض البعيد: '+lvl+(f?' — النص هنا ×'+ar(f.toFixed(1))+(more?'، ومرّر لرؤية الباقي':''):''));
   }
-  function setFar(on,quiet){
+  function setFar(on,quiet,auto){
     far=!!on;
     stage.classList.toggle('pv-far', far);
     bFar.classList.toggle('pv-on', far);
@@ -173,12 +306,12 @@ try{
     bar.classList.toggle('pv-far-open', far); fitBar();
     retuneAll();
     var f=tune(active());
-    ls('pvFar', far?'1':'0');
+    if(!auto) ls('pvFar', far?'1':'0');
     if(!quiet){ if(far) farMsg(f); else say('العرض البعيد: متوقف'); }
   }
   function farStep(d){
     var n=clamp(fl+d,0,LEVELS.length-1); if(n===fl){ say(d>0?'هذا أكبر مستوى':'هذا أصغر مستوى'); return; }
-    fl=n; ls('pvFarL',String(fl)); retuneAll(); farMsg(tune(active()));
+    fl=n; ls('pvFz',String(fl)); retuneAll(); farMsg(tune(active()));
   }
 
   /* ======================================================
@@ -567,12 +700,23 @@ try{
     }
   });
   for(var i=0;i<slides.length;i++) mo.observe(slides[i],{attributes:true,attributeFilter:['class']});
+  /* المحاكاة تبدّل نصوصها أثناء العمل: إن ضاق المكان صغّرنا الرسم قليلًا بدل أن يختفي شيء */
+  var gT=0;
+  new MutationObserver(function(m){
+    if(reading()) return;
+    var A=active(), j, k, e; if(A&&A.getAttribute('data-pvf')&&A.getAttribute('data-pvf')!=='1.00') fresh: for(j=0;j<m.length;j++) for(k=0;k<m[j].addedNodes.length;k++){ e=m[j].addedNodes[k];
+      if(e.nodeType===1&&!e.ownerSVGElement&&e.tagName!=='svg'&&e.isConnected&&!e.hasAttribute('data-pvb')&&A.contains(e)&&e.textContent.trim()){ refit(A); break fresh; } }
+    if(gT) return;
+    for(var i=0;i<m.length;i++){ var t=m[i].target; if(t.nodeType===3) t=t.parentElement; if(!t||t.ownerSVGElement||t.tagName==='svg'||t===stage||t.classList.contains('slide')) continue;
+      gT=setTimeout(function(){ gT=0; live(active()); },90); return; }
+  }).observe(stage,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']});
 
   /* ============ البدء ============ */
   apply(false);
-  if(ls('pvFar')==='1') setFar(true,true); else tune(active());
+  /* شاشة عريضة (سبورة أو جهاز عرض أو حاسب): العرض البعيد هو الأصل ما لم يوقفه المعلم */
+  var pf=ls('pvFar'); if(pf==='1'||(pf!=='0'&&window.innerWidth>=700)) setFar(true,true,pf!=='1'); else tune(active());
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ retuneAll(); tune(active()); });
   window.PV={say:say,tune:tune,retune:function(){ retuneAll(); tune(active()); },apply:apply,later:later,blocksOf:blocksOf,bodyOf:bodyOf,
-    baseSize:baseSize,clearF:clearF,fits:fits,snug:snug,setF:setF,isFar:function(){return far;},setFar:setFar,closeLens:function(){ if(mode!=='off') closeLens(); },mode:function(){return mode;},ar:ar};
+    baseSize:baseSize,bases:bases,refit:refit,clearF:function(s){ clearF(s); clearG(s); },grow:grow,fits:fits,snug:snug,setF:setF,isFar:function(){return far;},setFar:setFar,closeLens:function(){ if(mode!=='off') closeLens(); },mode:function(){return mode;},ar:ar};
 }catch(err){ if(window.console) console.warn('present v3:', err); }
 })();
